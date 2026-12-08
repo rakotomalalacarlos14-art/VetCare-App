@@ -51,7 +51,15 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 
 ## Base de données SQLite
 
-Le modèle complet se trouve dans `database/modele.md`. Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/` (seul PHP est nécessaire, pas la commande `sqlite3`) :
+### Modèle de données (MCD)
+
+![MCD de VetCare](modele_dessin/MCD.png)
+
+Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). Le même modèle, avec le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
+
+### Création de la base
+
+Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/` (seul PHP est nécessaire, pas la commande `sqlite3`) :
 
 ```bash
 php database/init.php            # crée database/vetcare.sqlite (schema.sql puis seed.sql)

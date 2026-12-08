@@ -9,6 +9,9 @@ Application web de gestion d'une clinique vétérinaire (clients, produits, pres
 | `flightphp-1/` | Niveau 1 : authentification, rôles, gestion des clients |
 | `flightphp-2/` | Niveau 2 : produits, commandes, tri/recherche/filtres, tableau de bord, profil |
 | `Travail à faire/` | Consignes et fichiers de suivi d'avancement |
+| `docs/` | Note de recherche |
+
+Modèle de données (MCD) : [`flightphp-1/modele_dessin/MCD.png`](flightphp-1/modele_dessin/MCD.png)
 
 ## Règles de travail du binôme
 
