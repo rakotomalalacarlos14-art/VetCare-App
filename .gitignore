@@ -1,0 +1,21 @@
+# Dépendances Composer (réinstallées avec `composer install`)
+vendor/
+
+# Base SQLite générée par les scripts schema.sql + seed.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Variables d'environnement et secrets
+.env
+
+# Fichiers d'éditeur et du système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Journaux et fichiers temporaires
+*.log
+tmp/
