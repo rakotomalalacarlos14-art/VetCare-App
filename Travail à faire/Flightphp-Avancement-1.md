@@ -5,15 +5,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (usergit) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (usergit) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Champ                                       | Valeur                                                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Membre 1 (usergit)                          | Bolton017                                                                                                         |
+| ETU 1 (numéro étudiant du membre 1)       | 4172                                                                                                              |
+| Membre 2 (usergit)                          | carlos010                                                                                                         |
+| ETU 2 (numéro étudiant du membre 2)       | 4124                                                                                                              |
+| Contexte choisi (gargote, papeterie, autre) | Clinique Veterinnaire                                                                                             |
+| Nom du projet                               | VetCare                                                                                                           |
+| Adresse du dépôt Git                      | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -21,54 +21,55 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| # | Étape                                                | Statut   | Date de fin |
+| - | ----------------------------------------------------- | -------- | ----------- |
+| 1 | Organisation du binôme                               | À faire | …          |
+| 2 | Environnement installé                               | À faire | …          |
+| 3 | Premier « Hello » avec Flight                       | À faire | …          |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | …          |
+| 5 | Modèle de données et base SQLite                    | À faire | …          |
+| 6 | Première entité de bout en bout (clients)           | À faire | …          |
+| 7 | Authentification et rôles                            | À faire | …          |
+| 8 | Maquettes et retours visuels                          | À faire | …          |
+| 9 | Jalon de fin de séance                               | À faire | …          |
 
 ---
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)|
+- [X] Contexte et nom du projet choisis
+- [X] Dépôt Git partagé créé, les deux membres y ont accès
+- [X] `.gitignore` en place (au minimum `vendor/`)
+- [X] Règles de travail écrites (branches, messages de commit)|
 
 **Répartition du travail pour cette étape :** …
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées : trouver la phrase  pour le commit**
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [X] PHP installé (version : …)
+- [X] Composer installé (version : …)
+- [X] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [X] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées : on n'a pas de difficulte pour l'environnement**
 
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [X] FlightPHP installé
+- [X] Une première route répond dans le navigateur
+- [X] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [X] Le rôle de chaque dossier ou fichier principal est compris
 
-**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
-…
+**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :  Le navigateur envoie une requête HTTP (ex. GET /hello/Rex) au serveur, qui la passe à public/index.php.
+Flight::start() cherche la route correspondant à la méthode et à l'adresse, et récupère @name = « Rex ».
+La fonction de la route s'exécute et son echo est renvoyé au navigateur (200), sinon notFound renvoie une 404.
+**
 
 ---
 
@@ -81,14 +82,14 @@
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ------ | -------- | ----------- | ------------ | -------------- |
+| …     | …       | …          | …           | …             |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
-|---|---|---|
-| … | … | … |
+| ----- | ------------------------- | ----------------- |
+| …    | …                        | …                |
 
 ---
 
@@ -111,15 +112,15 @@
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Fonction                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------ | ---- | ---- | ---------------------------------------- |
+| Liste                                                  | [ ]  | …   | …                                       |
+| Pagination                                             | [ ]  | …   | …                                       |
+| Détail                                                | [ ]  | …   | …                                       |
+| Page 404 pour un identifiant inexistant                | [ ]  | …   | …                                       |
+| Formulaire de création avec validation côté serveur | [ ]  | …   | …                                       |
+| Modification                                           | [ ]  | …   | …                                       |
+| Suppression avec confirmation                          | [ ]  | …   | …                                       |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -129,13 +130,13 @@
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------- | ---- | ---- | ---------------------------------------- |
+| Inscription                           | [ ]  | …   | …                                       |
+| Connexion avec mot de passe haché    | [ ]  | …   | …                                       |
+| Déconnexion                          | [ ]  | …   | …                                       |
+| Protection des pages selon le rôle   | [ ]  | …   | …                                       |
+| Contrôle des droits sur chaque route | [ ]  | …   | …                                       |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -170,17 +171,17 @@
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ---- | ------ | --------- | -------------- | -------- |
+| …   | …     | …        | …             | …       |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre   | Principales contributions |
+| -------- | ------------------------- |
+| Membre 1 | …                        |
+| Membre 2 | …                        |
 
 ---
 
