@@ -75,15 +75,29 @@ La fonction de la route s'exécute et son echo est renvoyé au navigateur (200),
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [X] Cahier des charges lu par les deux membres
+- [X] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [X] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-| ------ | -------- | ----------- | ------------ | -------------- |
-| …     | …       | …          | …           | …             |
+| Action                                                     | Visiteur | Utilisateur                         | Gestionnaire | Administrateur |
+| ---------------------------------------------------------- | -------- | ----------------------------------- | ------------ | -------------- |
+| Voir la page d'accueil et se connecter                     | Oui      | Oui                                 | Oui          | Oui            |
+| S'inscrire (compte créé avec le rôle Utilisateur)       | Oui      | Non                                 | Non          | Non            |
+| Voir la liste et le détail des clients                    | Non      | Oui                                 | Oui          | Oui            |
+| Créer ou modifier un client                               | Non      | Oui                                 | Oui          | Oui            |
+| Supprimer un client (suppression logique)                  | Non      | Non                                 | Oui          | Oui            |
+| Gérer les animaux d'un client (ajouter, modifier)         | Non      | Oui                                 | Oui          | Oui            |
+| Voir les produits et prestations                           | Non      | Oui                                 | Oui          | Oui            |
+| Créer, modifier ou supprimer un produit ou une prestation | Non      | Non                                 | Oui          | Oui            |
+| Créer une commande (facture)                              | Non      | Oui                                 | Oui          | Oui            |
+| Modifier une commande                                      | Non      | Seulement les siennes, en brouillon | Toutes       | Toutes         |
+| Annuler une commande                                       | Non      | Non                                 | Oui          | Oui            |
+| Voir le tableau de bord                                    | Non      | Non                                 | Oui          | Oui            |
+| Modifier son profil et son mot de passe                    | Non      | Oui                                 | Oui          | Oui            |
+| Gérer les comptes et attribuer les rôles                 | Non      | Non                                 | Non          | Oui            |
+| Suppression définitive                                    | Non      | Non                                 | Non          | Oui            |
 
 **Pistes de recherche traitées :**
 
