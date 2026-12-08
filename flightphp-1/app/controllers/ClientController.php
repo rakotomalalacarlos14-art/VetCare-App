@@ -10,6 +10,26 @@ class ClientController
         return new ClientModel(Flight::db());
     }
 
+    private function formData(): array
+    {
+        $data = [];
+        foreach (['first_name', 'last_name', 'email', 'phone', 'address'] as $field) {
+            $value = $_POST[$field] ?? '';
+            $data[$field] = is_string($value) ? trim($value) : '';
+        }
+        return $data;
+    }
+
+    private function checkCsrf(): bool
+    {
+        $token = $_POST['csrf_token'] ?? '';
+        if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
+            Flight::halt(403, 'Le formulaire a expiré ou est invalide.');
+            return false;
+        }
+        return true;
+    }
+
     // ================= LECTURE (membre 1) =================
 
     /** GET /clients : liste paginée (?page=2). */
@@ -64,8 +84,18 @@ class ClientController
     /** POST /clients : valide puis crée, ou réaffiche le formulaire avec les erreurs. */
     public function store(): void
     {
-        // TODO membre 2 : validate() ; si erreurs -> réafficher le formulaire avec la saisie ;
-        // sinon create(), flash('success', ...) et redirection 303 vers la fiche.
+        if (!$this->checkCsrf()) return;
+        $data = $this->formData();
+        $model = $this->model();
+        $errors = $model->validate($data);
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            render('clients/form', ['title' => 'Nouveau client', 'client' => $data, 'errors' => $errors]);
+            return;
+        }
+        $id = $model->create($data);
+        flash('success', 'Le client a été créé.');
+        Flight::redirect('/clients/' . $id, 303);
     }
 
     /** GET /clients/@id/modifier : formulaire prérempli. */

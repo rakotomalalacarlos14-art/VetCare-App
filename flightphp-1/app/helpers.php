@@ -48,3 +48,12 @@ function date_fr(?string $date): string
     $time = strtotime($date);
     return $time === false ? '' : date('d/m/Y', $time);
 }
+
+/** Jeton de session pour les formulaires. */
+function csrf_token(): string
+{
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}

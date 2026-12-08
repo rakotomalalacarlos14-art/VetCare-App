@@ -76,15 +76,28 @@ class ClientModel
      */
     public function validate(array $data): array
     {
-        // TODO membre 2
-        return [];
+        $errors = [];
+        foreach (['first_name' => 'Le prénom', 'last_name' => 'Le nom'] as $field => $label) {
+            if (trim($data[$field] ?? '') === '') {
+                $errors[$field] = "$label est obligatoire.";
+            }
+        }
+        if (($data['email'] ?? '') !== '' && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        }
+        if (($data['phone'] ?? '') !== '' &&
+            (!preg_match('/^\+?[0-9 ()-]+$/D', $data['phone']) || !preg_match('/[0-9]/', $data['phone']))) {
+            $errors['phone'] = 'Veuillez saisir un numéro de téléphone valide.';
+        }
+        return $errors;
     }
 
     /** Crée un client et retourne son id. */
     public function create(array $data): int
     {
-        // TODO membre 2
-        throw new LogicException('ClientModel::create() pas encore écrit');
+        $stmt = $this->db->prepare('INSERT INTO clients (first_name, last_name, email, phone, address) VALUES (:first_name, :last_name, :email, :phone, :address)');
+        $stmt->execute($data);
+        return (int) $this->db->lastInsertId();
     }
 
     /** Modifie un client existant. */
