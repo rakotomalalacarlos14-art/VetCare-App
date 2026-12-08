@@ -1,0 +1,12 @@
+/* Style minimal commun. La charte graphique sera définie à l'étape 8. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background: #f7f9fa; line-height: 1.5; }
+.site-header { display: flex; align-items: center; gap: 2rem; padding: 0.75rem 1.5rem; background: #1b6b5a; }
+.site-header a { color: #fff; text-decoration: none; }
+.site-header nav { display: flex; gap: 1rem; }
+.logo { font-weight: bold; font-size: 1.25rem; }
+.container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+.btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 4px; background: #1b6b5a; color: #fff; text-decoration: none; border: 0; cursor: pointer; }
+.flash { padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+.flash-success { background: #e3f4ea; color: #155d33; }
+.flash-error { background: #fbe9e9; color: #8a1c1c; }

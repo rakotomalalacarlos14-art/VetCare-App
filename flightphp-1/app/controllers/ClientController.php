@@ -1,0 +1,69 @@
+<?php
+// Reçoit les requêtes sur /clients, utilise ClientModel, puis affiche une vue.
+
+declare(strict_types=1);
+
+class ClientController
+{
+    private function model(): ClientModel
+    {
+        return new ClientModel(Flight::db());
+    }
+
+    // ================= LECTURE (membre 1) =================
+
+    /** GET /clients : liste paginée (?page=2). */
+    public function index(): void
+    {
+        // TODO membre 1 : lire ?page, appeler findPage() et count()
+        render('clients/list', ['title' => 'Clients', 'clients' => []]);
+    }
+
+    /** GET /clients/@id : fiche détail avec les animaux. */
+    public function show(string $id): void
+    {
+        // TODO membre 1 : findById() ; si null -> Flight::notFound() ; puis findAnimals()
+        render('clients/show', ['title' => 'Fiche client', 'client' => null, 'animals' => []]);
+    }
+
+    // ================= ÉCRITURE (membre 2) =================
+
+    /** GET /clients/nouveau : formulaire vide. */
+    public function create(): void
+    {
+        render('clients/form', ['title' => 'Nouveau client', 'client' => [], 'errors' => []]);
+    }
+
+    /** POST /clients : valide puis crée, ou réaffiche le formulaire avec les erreurs. */
+    public function store(): void
+    {
+        // TODO membre 2 : validate() ; si erreurs -> réafficher le formulaire avec la saisie ;
+        // sinon create(), flash('success', ...) et redirection 303 vers la fiche.
+    }
+
+    /** GET /clients/@id/modifier : formulaire prérempli. */
+    public function edit(string $id): void
+    {
+        // TODO membre 2 : findById() ; si null -> Flight::notFound()
+        render('clients/form', ['title' => 'Modifier le client', 'client' => [], 'errors' => []]);
+    }
+
+    /** POST /clients/@id : valide puis modifie. */
+    public function update(string $id): void
+    {
+        // TODO membre 2
+    }
+
+    /** GET /clients/@id/supprimer : page « Voulez-vous vraiment supprimer… ? ». */
+    public function confirmDelete(string $id): void
+    {
+        // TODO membre 2 : findById() ; si null -> Flight::notFound()
+        render('clients/delete', ['title' => 'Supprimer le client', 'client' => null]);
+    }
+
+    /** POST /clients/@id/supprimer : suppression logique puis retour à la liste. */
+    public function delete(string $id): void
+    {
+        // TODO membre 2 : softDelete(), flash('success', ...), redirection 303 vers /clients
+    }
+}
