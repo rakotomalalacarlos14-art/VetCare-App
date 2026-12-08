@@ -101,14 +101,36 @@ class ClientController
     /** GET /clients/@id/modifier : formulaire prérempli. */
     public function edit(string $id): void
     {
-        // TODO membre 2 : findById() ; si null -> Flight::notFound()
-        render('clients/form', ['title' => 'Modifier le client', 'client' => [], 'errors' => []]);
+        $client = $this->model()->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        render('clients/form', ['title' => 'Modifier le client', 'client' => $client, 'errors' => []]);
     }
 
     /** POST /clients/@id : valide puis modifie. */
     public function update(string $id): void
     {
-        // TODO membre 2
+        if (!$this->checkCsrf()) {
+            return;
+        }
+        $model = $this->model();
+        $client = $model->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        $data = $this->formData();
+        $errors = $model->validate($data);
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            render('clients/form', ['title' => 'Modifier le client', 'client' => $data + ['id' => $client['id']], 'errors' => $errors]);
+            return;
+        }
+        $model->update((int) $id, $data);
+        flash('success', 'Le client a été modifié.');
+        Flight::redirect('/clients/' . (int) $id, 303);
     }
 
     /** GET /clients/@id/supprimer : page « Voulez-vous vraiment supprimer… ? ». */
