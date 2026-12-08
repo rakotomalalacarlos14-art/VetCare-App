@@ -38,12 +38,12 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 
 ## Base de données SQLite
 
-Le modèle complet se trouve dans `database/modele.md`. Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/`, avec la commande `sqlite3` installée :
+Le modèle complet se trouve dans `database/modele.md`. Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/` (seul PHP est nécessaire, pas la commande `sqlite3`) :
 
 ```bash
-sqlite3 database/vetcare.sqlite < database/schema.sql
-sqlite3 database/vetcare.sqlite < database/seed.sql
+php database/init.php            # crée database/vetcare.sqlite (schema.sql puis seed.sql)
+php database/init.php --reset    # supprime la base existante et la recrée
 php -r '$pdo = require "database/connection.php"; echo "Clients : " . $pdo->query("SELECT COUNT(*) FROM clients")->fetchColumn() . PHP_EOL;'
 ```
 
-Ces commandes nécessitent une base vide. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient le compte fictif `demo@example.com`, mot de passe `password` ; il ne doit pas être utilisé en production. Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères ; la validation et les droits seront implémentés avec les fonctionnalités correspondantes.
+Sans `--reset`, le script refuse d'écraser une base existante. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient le compte fictif `demo@example.com`, mot de passe `password` ; il ne doit pas être utilisé en production. Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères ; la validation et les droits seront implémentés avec les fonctionnalités correspondantes.
