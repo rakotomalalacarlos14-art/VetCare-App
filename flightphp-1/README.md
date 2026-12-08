@@ -35,3 +35,15 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 | GET | `/` | Affiche « Hello VetCare ! » |
 | GET | `/hello/@name` | Affiche « Hello `nom` ! » |
 | — | toute autre adresse | Page 404 « Page introuvable » |
+
+## Base de données SQLite
+
+Le modèle complet se trouve dans `database/modele.md`. Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/`, avec la commande `sqlite3` installée :
+
+```bash
+sqlite3 database/vetcare.sqlite < database/schema.sql
+sqlite3 database/vetcare.sqlite < database/seed.sql
+php -r '$pdo = require "database/connection.php"; echo "Clients : " . $pdo->query("SELECT COUNT(*) FROM clients")->fetchColumn() . PHP_EOL;'
+```
+
+Ces commandes nécessitent une base vide. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient le compte fictif `demo@example.com`, mot de passe `password` ; il ne doit pas être utilisé en production. Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères ; la validation et les droits seront implémentés avec les fonctionnalités correspondantes.
