@@ -143,13 +143,13 @@ Utilisateurs, clients, animaux, catégories, produits et prestations, commandes 
 
 | Fonction                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------ | ---- | ---- | ---------------------------------------- |
-| Liste                                                  | [ ]  | …   | …                                       |
-| Pagination                                             | [ ]  | …   | …                                       |
-| Détail                                                | [ ]  | …   | …                                       |
-| Page 404 pour un identifiant inexistant                | [ ]  | …   | …                                       |
-| Formulaire de création avec validation côté serveur | [ ]  | …   | …                                       |
-| Modification                                           | [ ]  | …   | …                                       |
-| Suppression avec confirmation                          | [ ]  | …   | …                                       |
+| Liste                                                  | [X]  | 08/12/26   | 4172                                       |
+| Pagination                                             | [X]  | 08/12/26   | 4172                                       |
+| Détail                                                | [X]  | 08/12/26   | 4172                                       |
+| Page 404 pour un identifiant inexistant                | [X]  | 08/12/26   | 4172                                       |
+| Formulaire de création avec validation côté serveur | [X]  | 08/12/26   | 4124                                       |
+| Modification                                           | [X]  | 08/12/26   | 4124                                       |
+| Suppression avec confirmation                          | [X]  | 08/12/26   | 4124                                       |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 

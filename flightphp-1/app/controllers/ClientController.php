@@ -136,13 +136,27 @@ class ClientController
     /** GET /clients/@id/supprimer : page « Voulez-vous vraiment supprimer… ? ». */
     public function confirmDelete(string $id): void
     {
-        // TODO membre 2 : findById() ; si null -> Flight::notFound()
-        render('clients/delete', ['title' => 'Supprimer le client', 'client' => null]);
+        $client = $this->model()->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        render('clients/delete', ['title' => 'Supprimer le client', 'client' => $client]);
     }
 
     /** POST /clients/@id/supprimer : suppression logique puis retour à la liste. */
     public function delete(string $id): void
     {
-        // TODO membre 2 : softDelete(), flash('success', ...), redirection 303 vers /clients
+        if (!$this->checkCsrf()) {
+            return;
+        }
+        $model = $this->model();
+        if ($model->findById((int) $id) === null) {
+            Flight::notFound();
+            return;
+        }
+        $model->softDelete((int) $id);
+        flash('success', 'Le client a été supprimé.');
+        Flight::redirect('/clients', 303);
     }
 }
