@@ -10,3 +10,18 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background
 .flash { padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
 .flash-success { background: #e3f4ea; color: #155d33; }
 .flash-error { background: #fbe9e9; color: #8a1c1c; }
+
+/* Listes */
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.muted { color: #52606d; }
+.table { width: 100%; border-collapse: collapse; background: #fff; }
+.table th, .table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #d9e2ec; }
+.table th { background: #eef2f5; }
+.table a { color: #1b6b5a; font-weight: 600; }
+.empty-state { padding: 2rem; text-align: center; background: #fff; border: 1px dashed #9aa5b1; border-radius: 4px; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 1rem; }
+.pagination a { color: #1b6b5a; }
+.pagination .disabled { color: #9aa5b1; }
+@media (max-width: 600px) {
+    .table th:nth-child(4), .table td:nth-child(4) { display: none; }
+}

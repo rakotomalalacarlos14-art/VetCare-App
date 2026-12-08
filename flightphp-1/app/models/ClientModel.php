@@ -15,15 +15,27 @@ class ClientModel
     /** Clients d'une page (LIMIT/OFFSET), triés par nom. */
     public function findPage(int $page, int $perPage): array
     {
-        // TODO membre 1
-        return [];
+        // Seule la page demandée est lue en base (pagination côté serveur).
+        $stmt = $this->db->prepare(
+            'SELECT id, first_name, last_name, email, phone
+             FROM clients
+             WHERE deleted_at IS NULL
+             ORDER BY last_name, first_name, id
+             LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** Nombre total de clients (non supprimés), pour calculer le nombre de pages. */
     public function count(): int
     {
-        // TODO membre 1
-        return 0;
+        return (int) $this->db
+            ->query('SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL')
+            ->fetchColumn();
     }
 
     /** Un client par son id, ou null s'il n'existe pas ou s'il est supprimé. */

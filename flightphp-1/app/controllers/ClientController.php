@@ -15,8 +15,23 @@ class ClientController
     /** GET /clients : liste paginée (?page=2). */
     public function index(): void
     {
-        // TODO membre 1 : lire ?page, appeler findPage() et count()
-        render('clients/list', ['title' => 'Clients', 'clients' => []]);
+        $perPage = 10;
+        $model = $this->model();
+
+        $total = $model->count();
+        $pageCount = max(1, (int) ceil($total / $perPage));
+
+        // ?page=… vient de l'adresse : on le force entre 1 et le nombre de pages.
+        $page = (int) (Flight::request()->query['page'] ?? 1);
+        $page = min(max($page, 1), $pageCount);
+
+        render('clients/list', [
+            'title'     => 'Clients',
+            'clients'   => $model->findPage($page, $perPage),
+            'total'     => $total,
+            'page'      => $page,
+            'pageCount' => $pageCount,
+        ]);
     }
 
     /** GET /clients/@id : fiche détail avec les animaux. */
