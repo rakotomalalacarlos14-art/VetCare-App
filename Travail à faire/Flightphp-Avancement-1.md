@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight                       | Terminé | 2026-12-08  |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-08  |
 | 5 | Modèle de données et base SQLite                    | Terminé | 2026-12-08  |
-| 6 | Première entité de bout en bout (clients)           | À faire | …          |
+| 6 | Première entité de bout en bout (clients)           | En cours | …          |
 | 7 | Authentification et rôles                            | À faire | …          |
 | 8 | Maquettes et retours visuels                          | À faire | …          |
 | 9 | Jalon de fin de séance                               | À faire | …          |
@@ -153,7 +153,11 @@ Utilisateurs, clients, animaux, catégories, produits et prestations, commandes 
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Le contrôleur reçoit les requêtes et choisit la vue ; `ClientModel` regroupe les requêtes SQL préparées et la validation. Les vues affichent les données en les échappant. La liste utilise une pagination côté serveur et les clients supprimés sont exclus des résultats.
+
+Le prénom et le nom sont obligatoires ; le format de l’e-mail et du téléphone est vérifié côté serveur s’ils sont renseignés. En cas d’erreur, le formulaire affiche un message par champ et conserve la saisie. Un client inexistant ou supprimé entraîne une page 404. Après une opération réussie, une redirection et un message confirment le résultat ; les formulaires utilisent un jeton CSRF.
+
+La suppression demande une confirmation et renseigne `deleted_at` sans effacer les données liées. Les méthodes de lecture, de validation et d’écriture ont été vérifiées avec une base SQLite temporaire.
 
 ---
 
