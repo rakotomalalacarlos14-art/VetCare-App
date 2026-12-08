@@ -15,8 +15,10 @@ session_start();
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
 // Connexion à la base, partagée par toute l'application : Flight::db().
-Flight::register('db', PDO::class, [], function () {
-    return require __DIR__ . '/../database/connection.php';
+// Elle n'est ouverte qu'au premier appel, puis réutilisée (static).
+Flight::map('db', function (): PDO {
+    static $pdo = null;
+    return $pdo ??= require __DIR__ . '/../database/connection.php';
 });
 
 // Page d'accueil.
