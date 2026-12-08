@@ -1,0 +1,45 @@
+/* Style minimal commun. La charte graphique sera définie à l'étape 8. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background: #f7f9fa; line-height: 1.5; }
+.site-header { display: flex; align-items: center; gap: 2rem; padding: 0.75rem 1.5rem; background: #1b6b5a; }
+.site-header a { color: #fff; text-decoration: none; }
+.site-header nav { display: flex; gap: 1rem; }
+.logo { font-weight: bold; font-size: 1.25rem; }
+.container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+.btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 4px; background: #1b6b5a; color: #fff; text-decoration: none; border: 0; cursor: pointer; }
+.flash { padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+.flash-success { background: #e3f4ea; color: #155d33; }
+.flash-error { background: #fbe9e9; color: #8a1c1c; }
+
+/* Listes */
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.muted { color: #52606d; }
+.table { width: 100%; border-collapse: collapse; background: #fff; }
+.table th, .table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #d9e2ec; }
+.table th { background: #eef2f5; }
+.table a { color: #1b6b5a; font-weight: 600; }
+.empty-state { padding: 2rem; text-align: center; background: #fff; border: 1px dashed #9aa5b1; border-radius: 4px; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 1rem; }
+.pagination a { color: #1b6b5a; }
+.pagination .disabled { color: #9aa5b1; }
+@media (max-width: 600px) {
+    .table th:nth-child(4), .table td:nth-child(4) { display: none; }
+}
+
+/* Fiche détail */
+.breadcrumb { font-size: 0.9rem; color: #52606d; margin-bottom: 0.5rem; }
+.breadcrumb a { color: #1b6b5a; }
+.actions { display: flex; gap: 0.5rem; }
+.btn-danger { background: #b42318; }
+.card { background: #fff; border: 1px solid #d9e2ec; border-radius: 4px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.card h2 { margin-top: 0; font-size: 1.15rem; }
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.5rem; margin: 0; }
+.details dt { font-weight: 600; color: #52606d; }
+.details dd { margin: 0; }
+
+/* Formulaires clients */
+.form-field { margin-bottom: 1rem; }
+.form-field label { display: block; font-weight: 600; }
+.form-field input { width: 100%; max-width: 32rem; padding: 0.5rem; border: 1px solid #697680; border-radius: 4px; font: inherit; }
+.form-field input[aria-invalid="true"] { border-color: #a11; }
+.form-error { color: #a11; margin: 0.25rem 0; }

@@ -69,6 +69,6 @@ erDiagram
     }
 ```
 
-Les prix sont stockés en ariary entiers. Une prestation n’a pas de stock ; un produit possède un stock entier. Le prix unitaire est copié dans chaque ligne pour conserver le prix appliqué à la commande. Le total est calculé à partir de la somme des quantités multipliées par ces prix.
+Les prix sont des entiers en ariary. Une prestation n'a pas de stock. Le prix unitaire est copié dans chaque ligne de commande pour garder le prix du jour de la vente ; le total de la commande est la somme de quantité × prix unitaire.
 
-La suppression logique utilise `deleted_at` ; les clés étrangères bloquent les suppressions physiques des données encore liées. Les listes devront masquer les données supprimées et les animaux dont le client est supprimé. La validation des champs, la protection des routes et les règles de modification des commandes restent à programmer côté serveur.
+La suppression est logique (`deleted_at`) : les données supprimées sont cachées mais restent en base. Les clés étrangères empêchent de supprimer définitivement une donnée encore liée.

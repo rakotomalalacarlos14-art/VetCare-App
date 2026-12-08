@@ -24,26 +24,47 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 | Fichier / dossier | Rôle |
 | --- | --- |
 | `public/index.php` | Point d'entrée unique : déclare les routes et lance Flight |
+| `public/css/style.css` | Style commun |
+| `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur) |
+| `app/models/` | Accès à la base (requêtes SQL), ex. `ClientModel.php` |
+| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue, ex. `ClientController.php` |
+| `app/views/` | Pages HTML ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
+| `database/` | `schema.sql`, `seed.sql`, `init.php` (création de la base), `connection.php` (PDO) |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
 | `composer.lock` | Versions exactes installées, pour que les deux membres aient les mêmes |
 | `vendor/` | Bibliothèques installées par Composer (non versionné) |
 
 ## Routes disponibles
 
-| Méthode | Adresse | Résultat |
-| --- | --- | --- |
-| GET | `/` | Affiche « Hello VetCare ! » |
-| GET | `/hello/@name` | Affiche « Hello `nom` ! » |
-| — | toute autre adresse | Page 404 « Page introuvable » |
+| Méthode | Adresse | Écran | Responsable |
+| --- | --- | --- | --- |
+| GET | `/` | Accueil | — |
+| GET | `/clients` | Liste des clients (`?page=2`) | membre 1 |
+| GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | membre 1 |
+| GET | `/clients/nouveau` | Formulaire de création | membre 2 |
+| POST | `/clients` | Enregistrement d'un nouveau client | membre 2 |
+| GET | `/clients/@id/modifier` | Formulaire de modification | membre 2 |
+| POST | `/clients/@id` | Enregistrement des modifications | membre 2 |
+| GET | `/clients/@id/supprimer` | Page de confirmation de suppression | membre 2 |
+| POST | `/clients/@id/supprimer` | Suppression logique (`deleted_at`) | membre 2 |
+| — | toute autre adresse, ou id inexistant | Page 404 « Page introuvable » | — |
 
 ## Base de données SQLite
 
-Le modèle complet se trouve dans `database/modele.md`. Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/`, avec la commande `sqlite3` installée :
+### Modèle de données (MCD)
+
+![MCD de VetCare](modele_dessin/MCD.png)
+
+Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). Le même modèle, avec le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
+
+### Création de la base
+
+Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-1/` (seul PHP est nécessaire, pas la commande `sqlite3`) :
 
 ```bash
-sqlite3 database/vetcare.sqlite < database/schema.sql
-sqlite3 database/vetcare.sqlite < database/seed.sql
+php database/init.php            # crée database/vetcare.sqlite (schema.sql puis seed.sql)
+php database/init.php --reset    # supprime la base existante et la recrée
 php -r '$pdo = require "database/connection.php"; echo "Clients : " . $pdo->query("SELECT COUNT(*) FROM clients")->fetchColumn() . PHP_EOL;'
 ```
 
-Ces commandes nécessitent une base vide. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient le compte fictif `demo@example.com`, mot de passe `password` ; il ne doit pas être utilisé en production. Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères ; la validation et les droits seront implémentés avec les fonctionnalités correspondantes.
+Sans `--reset`, le script refuse d'écraser une base existante. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient le compte fictif `demo@example.com`, mot de passe `password` ; il ne doit pas être utilisé en production. Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères ; la validation et les droits seront implémentés avec les fonctionnalités correspondantes.

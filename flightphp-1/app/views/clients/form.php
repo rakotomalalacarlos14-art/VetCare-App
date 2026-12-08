@@ -1,0 +1,31 @@
+<?php
+/** Formulaire de création. */
+$fields = [
+    'first_name' => ['Prénom', 'text', true],
+    'last_name' => ['Nom', 'text', true],
+    'email' => ['E-mail', 'email', false],
+    'phone' => ['Téléphone', 'tel', false],
+    'address' => ['Adresse', 'text', false],
+];
+?>
+<p><a href="/clients">← Retour à la liste</a></p>
+<h1><?= e($title) ?></h1>
+<?php if ($errors !== []): ?>
+    <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>
+<?php endif; ?>
+<form method="post" action="/clients">
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <?php foreach ($fields as $name => [$label, $type, $required]): ?>
+        <div class="form-field">
+            <label for="<?= e($name) ?>"><?= e($label) ?><?= $required ? ' *' : '' ?></label>
+            <input id="<?= e($name) ?>" name="<?= e($name) ?>" type="<?= e($type) ?>"
+                   value="<?= e($client[$name] ?? '') ?>" <?= $required ? 'required' : '' ?>
+                   <?= isset($errors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . e($name) . '"' : '' ?>>
+            <?php if (isset($errors[$name])): ?>
+                <p class="form-error" id="error-<?= e($name) ?>"><?= e($errors[$name]) ?></p>
+            <?php endif; ?>
+        </div>
+    <?php endforeach; ?>
+    <button class="btn" type="submit">Enregistrer</button>
+    <a href="/clients">Annuler</a>
+</form>
