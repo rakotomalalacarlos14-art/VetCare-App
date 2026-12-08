@@ -45,10 +45,9 @@ Flight::route('GET /clients/@id:[0-9]+/supprimer', [$clients, 'confirmDelete']);
 Flight::route('POST /clients/@id:[0-9]+/supprimer', [$clients, 'delete']);
 
 // Adresse inexistante ou identifiant introuvable : page 404.
+// halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.
 Flight::map('notFound', function () {
-    Flight::response()->status(404);
-    render('errors/404', ['title' => 'Page introuvable']);
-    Flight::stop();
+    Flight::halt(404, page('errors/404', ['title' => 'Page introuvable']));
 });
 
 Flight::start();

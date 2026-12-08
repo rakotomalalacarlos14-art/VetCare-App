@@ -15,8 +15,14 @@ function e(?string $value): string
  */
 function render(string $view, array $data = []): void
 {
-    Flight::render($view, $data, 'content');
-    Flight::render('layout', $data + ['flash' => take_flash()]);
+    echo page($view, $data);
+}
+
+/** Construit le HTML complet d'une page (vue + mise en page) sans l'afficher. */
+function page(string $view, array $data = []): string
+{
+    $data['content'] = Flight::view()->fetch($view, $data);
+    return Flight::view()->fetch('layout', $data + ['flash' => take_flash()]);
 }
 
 /** Enregistre un message à afficher sur la page suivante. $type : 'success' ou 'error'. */
@@ -31,4 +37,14 @@ function take_flash(): ?array
     $flash = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     return $flash;
+}
+
+/** Transforme une date SQL (2026-12-08 ou 2026-12-08 10:30:00) en date française (08/12/2026). */
+function date_fr(?string $date): string
+{
+    if ($date === null || $date === '') {
+        return '';
+    }
+    $time = strtotime($date);
+    return $time === false ? '' : date('d/m/Y', $time);
 }
