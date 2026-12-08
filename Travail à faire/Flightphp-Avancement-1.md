@@ -7,13 +7,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (usergit) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (usergit) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (usergit) | Bolton017 |
+| ETU 1 (numéro étudiant du membre 1) | 4172 |
+| Membre 2 (usergit) | carlos010 |
+| ETU 2 (numéro étudiant du membre 2) | 4124 |
+| Contexte choisi (gargote, papeterie, autre) | clinique vétérinaire |
+| Nom du projet | VetCare |
+| Adresse du dépôt Git | https://github.com/rakotomalalacarlos14-art/VetCare-App |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
