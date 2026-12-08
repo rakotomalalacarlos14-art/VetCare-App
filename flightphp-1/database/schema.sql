@@ -1,0 +1,77 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    email TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (length(trim(email)) > 0),
+    password_hash TEXT NOT NULL CHECK (length(password_hash) > 0),
+    role TEXT NOT NULL DEFAULT 'utilisateur'
+        CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE clients (
+    id INTEGER PRIMARY KEY,
+    first_name TEXT NOT NULL CHECK (length(trim(first_name)) > 0),
+    last_name TEXT NOT NULL CHECK (length(trim(last_name)) > 0),
+    email TEXT,
+    phone TEXT,
+    address TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT
+);
+
+CREATE TABLE animals (
+    id INTEGER PRIMARY KEY,
+    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE RESTRICT,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    species TEXT NOT NULL CHECK (length(trim(species)) > 0),
+    breed TEXT,
+    birth_date TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT
+);
+
+CREATE TABLE categories (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE CHECK (length(trim(name)) > 0),
+    deleted_at TEXT
+);
+
+-- Les prix sont exprimés en unités entières (ariary), sans virgule flottante.
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    kind TEXT NOT NULL CHECK (kind IN ('produit', 'prestation')),
+    price INTEGER NOT NULL CHECK (price >= 0),
+    stock INTEGER CHECK (stock IS NULL OR stock >= 0),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT,
+    CHECK ((kind = 'produit' AND stock IS NOT NULL) OR (kind = 'prestation' AND stock IS NULL))
+);
+
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE RESTRICT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    status TEXT NOT NULL DEFAULT 'brouillon' CHECK (status IN ('brouillon', 'confirmee', 'annulee')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TEXT
+);
+
+CREATE TABLE order_lines (
+    id INTEGER PRIMARY KEY,
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price INTEGER NOT NULL CHECK (unit_price >= 0)
+);
+
+CREATE INDEX idx_animals_client_id ON animals(client_id);
+CREATE INDEX idx_clients_last_name ON clients(last_name);
+CREATE INDEX idx_products_category_id ON products(category_id);
+CREATE INDEX idx_orders_client_id ON orders(client_id);
+CREATE INDEX idx_orders_user_id ON orders(user_id);
+CREATE INDEX idx_order_lines_order_id ON order_lines(order_id);
+CREATE INDEX idx_order_lines_product_id ON order_lines(product_id);

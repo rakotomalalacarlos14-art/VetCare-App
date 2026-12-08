@@ -27,7 +27,7 @@
 | 2 | Environnement installé                               | À faire | …          |
 | 3 | Premier « Hello » avec Flight                       | À faire | …          |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | …          |
-| 5 | Modèle de données et base SQLite                    | À faire | …          |
+| 5 | Modèle de données et base SQLite                    | Terminé | 2026-12-08 |
 | 6 | Première entité de bout en bout (clients)           | À faire | …          |
 | 7 | Authentification et rôles                            | À faire | …          |
 | 8 | Maquettes et retours visuels                          | À faire | …          |
@@ -124,18 +124,18 @@ Réponses complètes avec liens et sections à lire : `docs/note-de-recherche.md
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Utilisateurs, clients, animaux, catégories, produits et prestations, commandes et lignes de commande. Les clés étrangères empêchent la suppression physique des données liées ; `deleted_at` permet la suppression logique des entités concernées. Les prix sont des entiers en ariary et le prix unitaire est conservé dans chaque ligne de commande. Le schéma complet est dans `flightphp-1/database/modele.md`.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** définir le comportement des données liées et conserver le prix appliqué aux commandes. Les clés étrangères utilisent `RESTRICT` et le prix est copié dans chaque ligne. Les règles de validation et de droits restent à programmer dans les étapes suivantes.
 
 ---
 
