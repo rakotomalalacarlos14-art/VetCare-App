@@ -41,15 +41,30 @@ class ClientModel
     /** Un client par son id, ou null s'il n'existe pas ou s'il est supprimé. */
     public function findById(int $id): ?array
     {
-        // TODO membre 1
-        return null;
+        $stmt = $this->db->prepare(
+            'SELECT id, first_name, last_name, email, phone, address, created_at
+             FROM clients
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        $stmt->execute([':id' => $id]);
+        $client = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $client === false ? null : $client;
     }
 
     /** Animaux (non supprimés) d'un client, pour la fiche détail. */
     public function findAnimals(int $clientId): array
     {
-        // TODO membre 1
-        return [];
+        // Une seule requête pour tous les animaux du client (pas une requête par animal : évite le N+1).
+        $stmt = $this->db->prepare(
+            'SELECT id, name, species, breed, birth_date
+             FROM animals
+             WHERE client_id = :client_id AND deleted_at IS NULL
+             ORDER BY name'
+        );
+        $stmt->execute([':client_id' => $clientId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     // ================= ÉCRITURE (membre 2) =================

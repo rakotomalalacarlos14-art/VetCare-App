@@ -37,8 +37,20 @@ class ClientController
     /** GET /clients/@id : fiche détail avec les animaux. */
     public function show(string $id): void
     {
-        // TODO membre 1 : findById() ; si null -> Flight::notFound() ; puis findAnimals()
-        render('clients/show', ['title' => 'Fiche client', 'client' => null, 'animals' => []]);
+        $model = $this->model();
+        $client = $model->findById((int) $id);
+
+        // Client inexistant ou supprimé : page 404 (et on arrête là).
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+
+        render('clients/show', [
+            'title'   => $client['first_name'] . ' ' . $client['last_name'],
+            'client'  => $client,
+            'animals' => $model->findAnimals((int) $client['id']),
+        ]);
     }
 
     // ================= ÉCRITURE (membre 2) =================

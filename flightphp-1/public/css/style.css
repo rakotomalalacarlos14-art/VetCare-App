@@ -25,3 +25,14 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background
 @media (max-width: 600px) {
     .table th:nth-child(4), .table td:nth-child(4) { display: none; }
 }
+
+/* Fiche détail */
+.breadcrumb { font-size: 0.9rem; color: #52606d; margin-bottom: 0.5rem; }
+.breadcrumb a { color: #1b6b5a; }
+.actions { display: flex; gap: 0.5rem; }
+.btn-danger { background: #b42318; }
+.card { background: #fff; border: 1px solid #d9e2ec; border-radius: 4px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.card h2 { margin-top: 0; font-size: 1.15rem; }
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.5rem; margin: 0; }
+.details dt { font-weight: 600; color: #52606d; }
+.details dd { margin: 0; }
