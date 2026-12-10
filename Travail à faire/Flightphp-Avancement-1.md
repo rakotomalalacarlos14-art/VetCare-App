@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-08  |
 | 5 | Modèle de données et base SQLite                    | Terminé | 2026-12-08  |
 | 6 | Première entité de bout en bout (clients)           | En cours | …          |
-| 7 | Authentification et rôles                            | À faire | …          |
+| 7 | Authentification et rôles                            | Terminé | 2026-12-10  |
 | 8 | Maquettes et retours visuels                          | À faire | …          |
 | 9 | Jalon de fin de séance                               | À faire | …          |
 
@@ -165,15 +165,15 @@ La suppression demande une confirmation et renseigne `deleted_at` sans effacer l
 
 | Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Inscription                           | [ ]  | …   | …                                       |
-| Connexion avec mot de passe haché    | [ ]  | …   | …                                       |
-| Déconnexion                          | [ ]  | …   | …                                       |
-| Protection des pages selon le rôle   | [ ]  | …   | …                                       |
-| Contrôle des droits sur chaque route | [ ]  | …   | …                                       |
+| Inscription | [X]  | 10/12/26   | 4172 |
+| Connexion avec mot de passe haché | [X]  | 10/12/26   | 4172 |
+| Déconnexion | [X]  | 10/12/26   | 4172 |
+| Protection des pages selon le rôle | [X]  | 10/12/26   | 4172 |
+| Contrôle des droits sur chaque route | [X]  | 10/12/26   | 4172 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Connectés avec le compte Utilisateur, nous avons tapé directement l'adresse `/clients/1/supprimer`, puis envoyé la suppression avec `curl` : les deux sont refusés (page 403 « Accès refusé ») et le client reste en base. Un visiteur qui ouvre `/clients` est renvoyé vers la connexion. À l'inscription, un champ `role=administrateur` ajouté à la main est ignoré : le compte est créé avec le rôle Utilisateur.
 
 ---
 
