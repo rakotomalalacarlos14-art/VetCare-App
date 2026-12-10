@@ -22,11 +22,8 @@ class ClientController
 
     private function checkCsrf(): bool
     {
-        $token = $_POST['csrf_token'] ?? '';
-        if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
-            Flight::halt(403, 'Le formulaire a expiré ou est invalide.');
-            return false;
-        }
+        // csrf_check() (helpers.php) affiche une page 403 claire et arrête si le jeton est invalide.
+        csrf_check();
         return true;
     }
 

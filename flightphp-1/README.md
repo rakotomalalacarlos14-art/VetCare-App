@@ -25,28 +25,42 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 | --- | --- |
 | `public/index.php` | Point d'entrée unique : déclare les routes et lance Flight |
 | `public/css/style.css` | Style commun |
-| `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur) |
-| `app/models/` | Accès à la base (requêtes SQL), ex. `ClientModel.php` |
-| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue, ex. `ClientController.php` |
+| `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur), `csrf_check()`, et la gestion des rôles : `current_user()`, `can()`, `allow()` |
+| `app/models/` | Accès à la base (requêtes SQL) : `ClientModel.php`, `UserModel.php` |
+| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue : `ClientController.php`, `AuthController.php` |
 | `app/views/` | Pages HTML ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql`, `seed.sql`, `init.php` (création de la base), `connection.php` (PDO) |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
 | `composer.lock` | Versions exactes installées, pour que les deux membres aient les mêmes |
 | `vendor/` | Bibliothèques installées par Composer (non versionné) |
 
+## Comptes de démonstration
+
+Créés par `php database/init.php`. Mot de passe de chaque compte : `password` (démonstration uniquement).
+
+| E-mail | Rôle | Peut supprimer un client ? |
+| --- | --- | --- |
+| `utilisateur@example.com` | Utilisateur | Non (page « Accès refusé ») |
+| `gestionnaire@example.com` | Gestionnaire | Oui |
+| `admin@example.com` | Administrateur | Oui |
+
+Un compte créé par la page d'inscription a toujours le rôle Utilisateur.
+
 ## Routes disponibles
 
-| Méthode | Adresse | Écran | Responsable |
+Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/index.php`). Un visiteur non connecté est renvoyé vers `/connexion` ; un rôle insuffisant reçoit une page 403 « Accès refusé ».
+
+| Méthode | Adresse | Écran | Accès |
 | --- | --- | --- | --- |
-| GET | `/` | Accueil | — |
-| GET | `/clients` | Liste des clients (`?page=2`) | membre 1 |
-| GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | membre 1 |
-| GET | `/clients/nouveau` | Formulaire de création | membre 2 |
-| POST | `/clients` | Enregistrement d'un nouveau client | membre 2 |
-| GET | `/clients/@id/modifier` | Formulaire de modification | membre 2 |
-| POST | `/clients/@id` | Enregistrement des modifications | membre 2 |
-| GET | `/clients/@id/supprimer` | Page de confirmation de suppression | membre 2 |
-| POST | `/clients/@id/supprimer` | Suppression logique (`deleted_at`) | membre 2 |
+| GET | `/` | Accueil | tout le monde |
+| GET, POST | `/connexion` | Connexion | visiteur |
+| GET, POST | `/inscription` | Inscription (rôle Utilisateur) | visiteur |
+| POST | `/deconnexion` | Déconnexion | connecté |
+| GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
+| GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | utilisateur et plus |
+| GET, POST | `/clients/nouveau`, `/clients` | Création d'un client | utilisateur et plus |
+| GET, POST | `/clients/@id/modifier`, `/clients/@id` | Modification d'un client | utilisateur et plus |
+| GET, POST | `/clients/@id/supprimer` | Confirmation puis suppression logique (`deleted_at`) | gestionnaire et plus |
 | — | toute autre adresse, ou id inexistant | Page 404 « Page introuvable » | — |
 
 ## Base de données SQLite
@@ -67,4 +81,4 @@ php database/init.php --reset    # supprime la base existante et la recrée
 php -r '$pdo = require "database/connection.php"; echo "Clients : " . $pdo->query("SELECT COUNT(*) FROM clients")->fetchColumn() . PHP_EOL;'
 ```
 
-Sans `--reset`, le script refuse d'écraser une base existante. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient le compte fictif `demo@example.com`, mot de passe `password` ; il ne doit pas être utilisé en production. Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères ; la validation et les droits seront implémentés avec les fonctionnalités correspondantes.
+Sans `--reset`, le script refuse d'écraser une base existante. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient un compte par rôle (voir « Comptes de démonstration »). Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères.

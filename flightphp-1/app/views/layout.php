@@ -15,10 +15,25 @@
 <body>
     <header class="site-header">
         <a class="logo" href="/">VetCare</a>
+        <?php $user = current_user(); ?>
         <nav>
             <a href="/">Accueil</a>
-            <a href="/clients">Clients</a>
+            <?php if ($user !== null): ?>
+                <a href="/clients">Clients</a>
+            <?php endif; ?>
         </nav>
+        <div class="user-menu">
+            <?php if ($user === null): ?>
+                <a href="/connexion">Connexion</a>
+                <a href="/inscription">Inscription</a>
+            <?php else: ?>
+                <span><?= e($user['name']) ?> (<?= e(ROLE_LABELS[$user['role']]) ?>)</span>
+                <form method="post" action="/deconnexion">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                    <button class="link-button" type="submit">Déconnexion</button>
+                </form>
+            <?php endif; ?>
+        </div>
     </header>
 
     <main class="container">
