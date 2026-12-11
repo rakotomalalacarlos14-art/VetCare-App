@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
@@ -92,17 +92,19 @@ Chaque produit appartient à une catégorie : `category_id` est une clé étrang
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | 4172 |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/26 | 4172 |
+| Filtres (statut, date, catégorie) | [x] | 11/12/26 | 4172 (clients et produits ; statut des commandes : 4124) |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | 4172 |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | 4172 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Quand on choisit une catégorie, le formulaire (méthode GET) met le choix dans l'adresse : `/produits?categorie=2`.
+Le contrôleur lit ce paramètre et le garde seulement s'il fait partie des valeurs autorisées (liste blanche), sinon il l'ignore.
+Le modèle ajoute alors `AND p.category_id = :categorie` à la requête préparée, et la valeur est liée séparément, jamais collée dans le SQL.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 50 000 clients et 20 000 produits, avec le script `php tests/perf_listes.php` (sur une copie de la base). Le cas le plus lent est une recherche sans résultat, environ 100 ms, car la recherche « contient » (`LIKE '%texte%'`) doit lire toutes les lignes. La première page triée par nom prend 6 ms et le filtre de date 1 ms. Après l'ajout des index `clients(last_name, first_name)` et `clients(created_at)`, le tri par date est passé de 41 à 6 ms et la dernière page de 92 à 44 ms.
 
 ---
 
@@ -226,6 +228,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 2 — schéma | Codex | Aligner les statuts des commandes et migrer les bases existantes sans perdre les données | 23 contrôles automatisés : création, quatre statuts, conservation des commandes et lignes, contraintes, seconde exécution et annulation sur erreur | Validation du schéma et de la migration uniquement ; écrans et traitements des commandes à poursuivre |
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
 | 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
+| 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut laissé pour les commandes (étape 2, 4124) |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
