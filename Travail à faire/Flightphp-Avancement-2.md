@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | Terminé | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -113,7 +113,7 @@ dans le navigateur reste à réaliser par le binôme avant la démonstration.
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | 4172 |
 | Recherche textuelle avec délai de déclenchement | [x] | 11/12/26 | 4172 |
-| Filtres (statut, date, catégorie) | [x] | 11/12/26 | 4172 (clients et produits ; statut des commandes : 4124) |
+| Filtres (statut, date, catégorie) | [x] | 11/12/26 | 4172 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | 4172 |
 | Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | 4172 |
 
@@ -196,20 +196,31 @@ aucune migration ni réinitialisation n'est nécessaire.
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 11/12/26 | 4172 |
+| Chiffre d'affaires | [x] | 11/12/26 | 4172 |
+| Commandes en attente | [x] | 11/12/26 | 4172 |
+| Choix de la période | [x] | 11/12/26 | 4172 |
+| Graphique d'évolution adapté à la donnée | [x] | 11/12/26 | 4172 |
+| Totaux identiques à ceux des listes | [x] | 11/12/26 | 4172 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** un graphique en barres. Le chiffre d'affaires est un total par jour : chaque barre est une quantité séparée, et on compare facilement les hauteurs car l'axe commence à 0. Une courbe ferait croire qu'il existe des valeurs entre deux jours, et un camembert ne montre pas l'évolution dans le temps. Il y a une barre par jour jusqu'à 62 jours, puis par mois (jusqu'à environ 3 ans), puis par année, pour rester lisible. Un jour sans vente reste visible avec la valeur 0. Les mêmes chiffres sont disponibles en tableau sous le graphique.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+-- Chiffre d'affaires et nombre de ventes sur une période
+SELECT COALESCE(SUM(l.quantity * l.unit_price), 0) AS revenue,
+       COUNT(DISTINCT o.id) AS orders
+FROM orders o
+JOIN order_lines l ON l.order_id = o.id
+WHERE o.deleted_at IS NULL
+  AND o.status IN ('validated', 'delivered')
+  AND o.created_at >= :from AND o.created_at < :to;
 ```
+
+On compte les commandes validées et livrées : un brouillon n'est pas encore une vente, une commande annulée n'en est plus une. Le prix utilisé est celui enregistré dans la ligne au moment de la commande. La base garde les dates en UTC : `:from` et `:to` sont les minuits de Madagascar (UTC+3) convertis en UTC, sinon une commande passée à 01:00 serait comptée la veille.
+
+**Vérification des totaux :** chaque chiffre du tableau de bord ouvre la liste des commandes avec les mêmes filtres, et la liste affiche le même total. Le script `php tests/dashboard_totaux.php` compare les deux sur 100 périodes tirées au hasard (907 contrôles réussis).
 
 ---
 
@@ -289,6 +300,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
 | 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut laissé pour les commandes (étape 2, 4124) |
 | 4 | Claude (Claude Code) | Vérifier et compléter les formulaires : résumé des erreurs avec liens, saisie conservée, jeton à usage unique contre le double envoi, limites identiques navigateur/serveur, script de test | Tests dans Chrome (focus sur le résumé, liens vers les champs) ; 5 envois simultanés = 1 seul enregistrement ; envois qui contournent le navigateur (nom de 10 000 caractères, mot de passe de 90 caractères) ; chaque test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Faille trouvée et corrigée : bcrypt ignore la fin d'un mot de passe au-delà de 72 octets, donc refus au-delà de 72 caractères ; une erreur dans le test lui-même (`location()` lisait une variable vide) repérée et corrigée |
+| 6 | Claude (Claude Code) | Écrire le tableau de bord (commandes du jour, chiffre d'affaires, commandes en attente, choix de la période, graphique), les filtres de la liste des commandes et un script de test des totaux | Commandes placées juste avant et après minuit, heure de Madagascar ; dates inversées ou impossibles refusées ; chaque chiffre comparé à la liste dans Chrome avec 3 000 commandes ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test | Droits corrigés : l'IA avait ouvert la page à tous les utilisateurs connectés, alors que notre tableau des droits la réserve au gestionnaire et à l'administrateur ; montant total de la liste caché à l'utilisateur pour la même raison |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
