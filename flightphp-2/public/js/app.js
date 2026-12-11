@@ -98,6 +98,14 @@ window.addEventListener('pageshow', function () {
             }
         });
 
+        // Filtres (listes déroulantes, dates) : appliqués dès qu'on change la valeur.
+        form.addEventListener('change', function (event) {
+            if (event.target.tagName === 'SELECT' || event.target.type === 'date') {
+                clearTimeout(timer);
+                load();
+            }
+        });
+
         form.addEventListener('submit', function (event) {
             event.preventDefault(); // pas de rechargement complet de la page
             clearTimeout(timer);

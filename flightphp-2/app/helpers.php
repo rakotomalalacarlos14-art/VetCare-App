@@ -104,6 +104,24 @@ function read_search(): string
     return is_string($q) ? mb_substr(trim($q), 0, 100) : '';
 }
 
+/** Lit un paramètre de l'adresse s'il fait partie des valeurs autorisées, sinon ''. */
+function read_choice(string $name, array $allowed): string
+{
+    $value = Flight::request()->query[$name] ?? '';
+    return is_string($value) && in_array($value, $allowed, true) ? $value : '';
+}
+
+/** Lit une date AAAA-MM-JJ dans l'adresse ; une date invalide (ex. 2026-02-31) donne ''. */
+function read_date(string $name): string
+{
+    $value = Flight::request()->query[$name] ?? '';
+    if (!is_string($value)) {
+        return '';
+    }
+    $date = DateTime::createFromFormat('!Y-m-d', $value);
+    return $date !== false && $date->format('Y-m-d') === $value ? $value : '';
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {

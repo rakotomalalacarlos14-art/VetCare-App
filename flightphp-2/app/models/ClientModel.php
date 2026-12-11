@@ -40,6 +40,16 @@ class ClientModel
             $binds[':q'] = like_pattern($params['q']);
         }
 
+        // Filtre par date d'enregistrement : « du » (inclus) et « au » (inclus, jusqu'à 23:59:59).
+        if (($params['du'] ?? '') !== '') {
+            $sql .= ' AND created_at >= :du';
+            $binds[':du'] = $params['du'];
+        }
+        if (($params['au'] ?? '') !== '') {
+            $sql .= " AND created_at < date(:au, '+1 day')";
+            $binds[':au'] = $params['au'];
+        }
+
         return [$sql, $binds];
     }
 

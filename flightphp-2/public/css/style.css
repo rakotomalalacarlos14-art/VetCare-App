@@ -61,6 +61,8 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .search-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid #d9e2ec; border-radius: 4px; }
 .search-bar .form-field { margin: 0; flex: 1 1 16rem; }
 .search-bar input[type="search"] { max-width: none; min-height: 44px; }
+.search-bar .form-field-small { flex: 0 1 11rem; }
+.search-bar input[type="date"] { min-height: 44px; }
 #results[aria-busy="true"] { opacity: 0.6; transition: opacity 0.2s; }
 .table th a.sort { color: inherit; text-decoration: none; display: inline-block; min-height: 24px; }
 .table th a.sort:hover, .table th a.sort:focus { text-decoration: underline; }

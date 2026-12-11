@@ -41,7 +41,13 @@ class ProductController
         $perPage = 10;
         $model = $this->model();
         // Paramètres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
-        $params = ['q' => read_search()] + read_sort(array_keys(ProductModel::SORTS), 'nom');
+        $categories = $model->categories();
+        $params = [
+            'q'         => read_search(),
+            'categorie' => read_choice('categorie', array_map('strval', array_keys($categories))),
+            'type'      => read_choice('type', array_keys(ProductModel::KINDS)),
+            'stock'     => read_choice('stock', array_keys(ProductModel::STOCK_FILTERS)),
+        ] + read_sort(array_keys(ProductModel::SORTS), 'nom');
 
         $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / $perPage));
@@ -51,7 +57,8 @@ class ProductController
         render('products/list', [
             'title'     => 'Produits et prestations',
             'products'  => $model->findPage($params, $page, $perPage),
-            'params'    => $params,
+            'params'     => $params,
+            'categories' => $categories,
             'total'     => $total,
             'page'      => $page,
             'pageCount' => $pageCount,

@@ -9,6 +9,7 @@ declare(strict_types=1);
 class ProductModel
 {
     public const KINDS = ['produit' => 'Produit', 'prestation' => 'Prestation'];
+    public const STOCK_FILTERS = ['disponible' => 'En stock', 'rupture' => 'En rupture'];
 
     public function __construct(private PDO $db)
     {
@@ -33,6 +34,20 @@ class ProductModel
         if (($params['q'] ?? '') !== '') {
             $sql .= " AND p.name LIKE :q ESCAPE '\\'";
             $binds[':q'] = like_pattern($params['q']);
+        }
+        if (($params['categorie'] ?? '') !== '') {
+            $sql .= ' AND p.category_id = :categorie';
+            $binds[':categorie'] = (int) $params['categorie'];
+        }
+        if (($params['type'] ?? '') !== '') {
+            $sql .= ' AND p.kind = :type';
+            $binds[':type'] = $params['type'];
+        }
+        // État du stock (les prestations n'ont pas de stock : elles ne sortent dans aucun des deux).
+        if (($params['stock'] ?? '') === 'rupture') {
+            $sql .= ' AND p.stock = 0';
+        } elseif (($params['stock'] ?? '') === 'disponible') {
+            $sql .= ' AND p.stock > 0';
         }
 
         return [$sql, $binds];

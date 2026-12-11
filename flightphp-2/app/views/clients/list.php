@@ -2,7 +2,7 @@
 /**
  * Liste des clients — membre 1.
  * Variables : $clients (clients de la page), $total (nombre total), $page (page actuelle), $pageCount (nombre de pages),
- * $params (recherche, tri et ordre, déjà vérifiés).
+ * $params (recherche, filtre de date, tri et ordre, déjà vérifiés).
  */
 ?>
 <div class="page-header">
@@ -16,10 +16,18 @@
         <input id="q" name="q" type="search" value="<?= e($params['q']) ?>" maxlength="100"
                placeholder="Nom, prénom, e-mail ou téléphone" autocomplete="off">
     </div>
+    <div class="form-field form-field-small">
+        <label for="du">Client depuis le</label>
+        <input id="du" name="du" type="date" value="<?= e($params['du']) ?>">
+    </div>
+    <div class="form-field form-field-small">
+        <label for="au">Jusqu'au</label>
+        <input id="au" name="au" type="date" value="<?= e($params['au']) ?>">
+    </div>
     <?php // Le tri choisi est conservé quand on lance une recherche. ?>
     <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">
     <input type="hidden" name="ordre" value="<?= e($params['ordre']) ?>">
-    <button class="btn" type="submit">Rechercher</button>
+    <button class="btn" type="submit">Appliquer</button>
 </form>
 
 <div id="results">

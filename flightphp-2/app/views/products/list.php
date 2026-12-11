@@ -1,7 +1,8 @@
 <?php
 /**
  * Liste des produits et prestations.
- * Variables : $products, $total, $page, $pageCount, $params (recherche, tri et ordre, déjà vérifiés).
+ * Variables : $products, $total, $page, $pageCount, $params (recherche, filtres, tri et ordre, déjà vérifiés),
+ * $categories ([id => nom], pour le filtre).
  */
 ?>
 <div class="page-header">
@@ -17,10 +18,37 @@
         <input id="q" name="q" type="search" value="<?= e($params['q']) ?>" maxlength="100"
                placeholder="Nom du produit ou de la prestation" autocomplete="off">
     </div>
+    <div class="form-field form-field-small">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" name="categorie">
+            <option value="">Toutes</option>
+            <?php foreach ($categories as $catId => $catName): ?>
+                <option value="<?= (int) $catId ?>" <?= $params['categorie'] === (string) $catId ? 'selected' : '' ?>><?= e($catName) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="form-field form-field-small">
+        <label for="type">Type</label>
+        <select id="type" name="type">
+            <option value="">Tous</option>
+            <?php foreach (ProductModel::KINDS as $value => $label): ?>
+                <option value="<?= e($value) ?>" <?= $params['type'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="form-field form-field-small">
+        <label for="stock">Stock</label>
+        <select id="stock" name="stock">
+            <option value="">Tous</option>
+            <?php foreach (ProductModel::STOCK_FILTERS as $value => $label): ?>
+                <option value="<?= e($value) ?>" <?= $params['stock'] === $value ? 'selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
     <?php // Le tri choisi est conservé quand on lance une recherche. ?>
     <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">
     <input type="hidden" name="ordre" value="<?= e($params['ordre']) ?>">
-    <button class="btn" type="submit">Rechercher</button>
+    <button class="btn" type="submit">Appliquer</button>
 </form>
 
 <div id="results">

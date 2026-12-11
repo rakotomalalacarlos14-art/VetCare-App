@@ -35,7 +35,11 @@ class ClientController
         $perPage = 10;
         $model = $this->model();
         // Paramètres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
-        $params = ['q' => read_search()] + read_sort(array_keys(ClientModel::SORTS), 'nom');
+        $params = [
+            'q'  => read_search(),
+            'du' => read_date('du'),
+            'au' => read_date('au'),
+        ] + read_sort(array_keys(ClientModel::SORTS), 'nom');
 
         $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / $perPage));
