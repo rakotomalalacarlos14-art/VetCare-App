@@ -23,13 +23,14 @@ class ProductController
     }
 
     /** Affiche le formulaire (création ou modification). */
-    private function renderForm(string $title, array $product, array $errors): void
+    private function renderForm(string $title, array $product, array $errors, string $formToken = ''): void
     {
         render('products/form', [
             'title'      => $title,
             'product'    => $product,
             'errors'     => $errors,
             'categories' => $this->model()->categories(),
+            'formToken'  => $formToken,
         ]);
     }
 
@@ -85,23 +86,38 @@ class ProductController
     /** GET /produits/nouveau : formulaire vide. */
     public function create(): void
     {
-        $this->renderForm('Nouveau produit', ['kind' => 'produit'], []);
+        $this->renderForm('Nouveau produit', ['kind' => 'produit'], [], new_form_token());
     }
 
     /** POST /produits : valide puis crée, ou réaffiche le formulaire avec les erreurs (422). */
     public function store(): void
     {
         csrf_check();
+
+        // Double envoi : ce formulaire a déjà créé un produit → on y renvoie (voir helpers.php).
+        $token = posted_form_token();
+        $done = form_token_result($token);
+        if ($done !== null && $done !== '') {
+            flash('success', "Ce formulaire avait déjà été envoyé : le produit n'a pas été créé une deuxième fois.");
+            Flight::redirect($done, 303);
+            return;
+        }
+
         $input = $this->formInput();
         [$data, $errors] = $this->model()->validate($input);
+        if ($done === null) {
+            $errors = ['_form' => FORM_EXPIRED] + $errors;
+            $token = new_form_token();
+        }
 
         if ($errors !== []) {
             Flight::response()->status(422);
-            $this->renderForm('Nouveau produit', $input, $errors);
+            $this->renderForm('Nouveau produit', $input, $errors, $token);
             return;
         }
 
         $id = $this->model()->create($data);
+        use_form_token($token, '/produits/' . $id);
         flash('success', 'Le produit a été créé.');
         Flight::redirect('/produits/' . $id, 303);
     }

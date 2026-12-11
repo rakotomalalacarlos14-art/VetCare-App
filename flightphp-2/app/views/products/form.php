@@ -29,6 +29,10 @@ $error = function (string $name) use ($errors): void {
 
 <form method="post" action="<?= e($action) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <?php if (!$isEdit): ?>
+        <?php // Jeton à usage unique : empêche de créer deux fois le même élément (double envoi). ?>
+        <input type="hidden" name="form_token" value="<?= e($formToken) ?>">
+    <?php endif; ?>
 
     <div class="form-field">
         <label for="name">Nom *</label>

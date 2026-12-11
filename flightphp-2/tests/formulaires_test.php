@@ -17,10 +17,11 @@ const BASE = 'http://127.0.0.1:' . PORT;
 // Petit client HTTP avec cookie de session (sans dépendance)
 // ------------------------------------------------------------------
 $cookie = '';
+$lastHeaders = [];
 
 function http(string $method, string $path, array $form = []): array
 {
-    global $cookie;
+    global $cookie, $lastHeaders;
     $context = stream_context_create(['http' => [
         'method'          => $method,
         'header'          => "Content-Type: application/x-www-form-urlencoded\r\nCookie: $cookie\r\n",
@@ -30,6 +31,7 @@ function http(string $method, string $path, array $form = []): array
     ]]);
     $body = (string) file_get_contents(BASE . $path, false, $context);
     $headers = $http_response_header ?? [];
+    $lastHeaders = $headers;
     foreach ($headers as $h) {
         if (preg_match('/^Set-Cookie:\s*([^;]+)/i', $h, $m)) {
             $cookie = $m[1];
@@ -41,9 +43,28 @@ function http(string $method, string $path, array $form = []): array
 
 function csrf(string $path): string
 {
+    return tokens($path)[0];
+}
+
+/** Jeton CSRF et jeton à usage unique (form_token) d'un formulaire. */
+function tokens(string $path): array
+{
     [, $body] = http('GET', $path);
-    preg_match('/name="csrf_token" value="([^"]+)"/', $body, $m);
-    return $m[1] ?? '';
+    preg_match('/name="csrf_token" value="([^"]+)"/', $body, $csrf);
+    preg_match('/name="form_token" value="([^"]+)"/', $body, $form);
+    return [$csrf[1] ?? '', $form[1] ?? ''];
+}
+
+/** Adresse de redirection de la dernière réponse. */
+function location(): string
+{
+    global $lastHeaders;
+    foreach ($lastHeaders as $h) {
+        if (preg_match('/^Location:\s*(\S+)/i', $h, $m)) {
+            return $m[1];
+        }
+    }
+    return '';
 }
 
 function login(string $email): void
@@ -146,6 +167,29 @@ try {
         ['name' => 'Nouveau Nom', 'email' => 'admin@example.com']);
     checkKept('Mot de passe', '/profil', '/profil/mot-de-passe', [],
         ['current_password' => 'ancien-faux', 'new_password' => 'nouveau-123', 'new_password_confirm' => 'nouveau-123']);
+
+    echo "\n--- Double envoi (jeton à usage unique côté serveur) ---\n";
+    $pdo = require __DIR__ . '/../database/connection.php';
+    $name = 'Doublon-' . bin2hex(random_bytes(3));
+
+    [$csrf, $formToken] = tokens('/clients/nouveau');
+    check('Formulaire « nouveau client » : jeton à usage unique présent', strlen($formToken) === 32);
+    $sent = ['csrf_token' => $csrf, 'form_token' => $formToken, 'first_name' => 'Test', 'last_name' => $name];
+    [$code1] = http('POST', '/clients', $sent);
+    $first = location();
+    [$code2] = http('POST', '/clients', $sent); // même formulaire renvoyé (double clic, F5…)
+    $second = location();
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM clients WHERE last_name = :n');
+    $stmt->execute([':n' => $name]);
+    check('Deux envois du même formulaire : un seul client créé', (int) $stmt->fetchColumn() === 1);
+    check('Le 2e envoi renvoie vers le client déjà créé', $code1 === 303 && $code2 === 303 && $first !== '' && $first === $second);
+
+    [$code, $html] = http('POST', '/clients', ['csrf_token' => $csrf, 'form_token' => 'invente', 'first_name' => 'Test', 'last_name' => $name . '-x']);
+    $stmt->execute([':n' => $name . '-x']);
+    check('Jeton inconnu : rien créé, formulaire réaffiché (422) avec un message', $code === 422 && str_contains($html, 'Ce formulaire a expiré') && (int) $stmt->fetchColumn() === 0);
+
+    // Nettoyage : le client de test est supprimé.
+    $pdo->prepare('DELETE FROM clients WHERE last_name = :n')->execute([':n' => $name]);
 
     logout();
 } finally {
