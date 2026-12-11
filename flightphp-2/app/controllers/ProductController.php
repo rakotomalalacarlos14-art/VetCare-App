@@ -87,7 +87,7 @@ class ProductController
     public function create(): void
     {
         $state = form_error_state('/produits/nouveau');
-        $this->renderForm('Nouveau produit', $state['data'] ?? ['kind' => 'produit'], $state['errors'] ?? []);
+        $this->renderForm('Nouveau produit', $state['data'] ?? ['kind' => 'produit'], $state['errors'] ?? [], new_form_token());
     }
 
     /** POST /produits : valide puis crée, ou redirige vers le formulaire d'erreur en GET. */
@@ -108,7 +108,6 @@ class ProductController
         [$data, $errors] = $this->model()->validate($input);
         if ($done === null) {
             $errors = ['_form' => FORM_EXPIRED] + $errors;
-            $token = new_form_token();
         }
 
         if ($errors !== []) {
@@ -117,6 +116,7 @@ class ProductController
         }
 
         $id = $this->model()->create($data);
+        use_form_token($token, '/produits/' . $id);
         forget_form_errors('/produits/nouveau');
         flash('success', 'Le produit a été créé.');
         Flight::redirect('/produits/' . $id, 303);

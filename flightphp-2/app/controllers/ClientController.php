@@ -86,10 +86,10 @@ class ClientController
     public function create(): void
     {
         $state = form_error_state('/clients/nouveau');
-        render('clients/form', ['title' => 'Nouveau client', 'client' => $state['data'] ?? [], 'errors' => $state['errors'] ?? []]);
+        render('clients/form', ['title' => 'Nouveau client', 'client' => $state['data'] ?? [], 'errors' => $state['errors'] ?? [], 'formToken' => new_form_token()]);
     }
 
-    /** POST /clients : valide puis crée, ou réaffiche le formulaire avec les erreurs. */
+    /** POST /clients : valide puis crée, ou redirige vers le formulaire d'erreur en GET. */
     public function store(): void
     {
         if (!$this->checkCsrf()) return;
@@ -108,13 +108,13 @@ class ClientController
         $errors = $model->validate($data);
         if ($done === null) {
             $errors = ['_form' => FORM_EXPIRED] + $errors;
-            $token = new_form_token();
         }
         if ($errors !== []) {
             form_error_redirect('/clients/nouveau', $data, $errors);
             return;
         }
         $id = $model->create($data);
+        use_form_token($token, '/clients/' . $id);
         forget_form_errors('/clients/nouveau');
         flash('success', 'Le client a été créé.');
         Flight::redirect('/clients/' . $id, 303);

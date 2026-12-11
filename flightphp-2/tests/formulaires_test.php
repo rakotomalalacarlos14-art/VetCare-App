@@ -37,6 +37,11 @@ function http(string $method, string $path, array $form = []): array
             $cookie = $m[1];
         }
     }
+    // Saisie refusée : le serveur redirige vers le formulaire (?saisie=…), qui affiche les erreurs.
+    // On suit cette redirection comme le fait le navigateur.
+    if ($method === 'POST' && str_contains(location(), '?saisie=')) {
+        return http('GET', location());
+    }
     preg_match('/\s(\d{3})\s/', $headers[0] ?? '', $m);
     return [(int) ($m[1] ?? 0), $body];
 }
