@@ -11,6 +11,7 @@ require __DIR__ . '/../app/models/ProductModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
+require __DIR__ . '/../app/controllers/ProfileController.php';
 
 // Session : garde l'utilisateur connecté et les messages de succès/erreur.
 // Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
@@ -43,6 +44,14 @@ Flight::route('POST /connexion', guest_only([$auth, 'login']));
 Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
 Flight::route('POST /inscription', guest_only([$auth, 'register']));
 Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
+
+// ---------------------------------------------------------------
+// Profil : chaque connecté modifie uniquement SON compte (id lu dans la session).
+// ---------------------------------------------------------------
+$profile = new ProfileController();
+
+Flight::route('GET /profil', allow('utilisateur', [$profile, 'show']));
+Flight::route('POST /profil', allow('utilisateur', [$profile, 'update']));
 
 // ---------------------------------------------------------------
 // Clients

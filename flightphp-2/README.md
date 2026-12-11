@@ -59,6 +59,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET, POST | `/connexion` | Connexion | visiteur |
 | GET, POST | `/inscription` | Inscription (rôle Utilisateur) | visiteur |
 | POST | `/deconnexion` | Déconnexion | connecté |
+| GET, POST | `/profil` | Mon profil : modification du nom et de l'e-mail (le rôle n'est jamais modifiable ici) | connecté |
 | GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
 | GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | utilisateur et plus |
 | GET, POST | `/clients/nouveau`, `/clients` | Création d'un client | utilisateur et plus |

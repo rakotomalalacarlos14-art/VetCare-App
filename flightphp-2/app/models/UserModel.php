@@ -68,6 +68,45 @@ class UserModel
     }
 
     /**
+     * Vérifie le formulaire de profil (nom et e-mail).
+     * L'e-mail peut rester le même ; il ne doit pas appartenir à un AUTRE compte.
+     */
+    public function validateProfile(int $id, array $data): array
+    {
+        $errors = [];
+
+        if ($data['name'] === '') {
+            $errors['name'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($data['name']) > 100) {
+            $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($data['email'] === '') {
+            $errors['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        } else {
+            $stmt = $this->db->prepare('SELECT 1 FROM users WHERE email = :email AND id <> :id');
+            $stmt->execute([':email' => $data['email'], ':id' => $id]);
+            if ($stmt->fetchColumn() !== false) {
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Modifie le nom et l'e-mail d'un compte.
+     * La requête ne touche JAMAIS à la colonne role : le profil ne peut pas changer le rôle.
+     */
+    public function updateProfile(int $id, string $name, string $email): void
+    {
+        $stmt = $this->db->prepare('UPDATE users SET name = :name, email = :email WHERE id = :id');
+        $stmt->execute([':name' => $name, ':email' => $email, ':id' => $id]);
+    }
+
+    /**
      * Crée un compte. Le rôle est TOUJOURS « utilisateur » :
      * il n'est jamais lu dans le formulaire (seul un administrateur pourra le changer).
      */

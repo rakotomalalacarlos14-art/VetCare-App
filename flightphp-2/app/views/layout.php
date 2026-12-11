@@ -29,7 +29,7 @@
                 <a href="/connexion">Connexion</a>
                 <a href="/inscription">Inscription</a>
             <?php else: ?>
-                <span><?= e($user['name']) ?> (<?= e(ROLE_LABELS[$user['role']]) ?>)</span>
+                <a href="/profil" title="Mon profil"><?= e($user['name']) ?> (<?= e(ROLE_LABELS[$user['role']]) ?>)</a>
                 <form method="post" action="/deconnexion">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <button class="link-button" type="submit" data-loading="Déconnexion…">Déconnexion</button>
