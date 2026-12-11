@@ -184,3 +184,18 @@ Pour VetCare, nous montrons le chiffre d'affaires **par jour** (ou par mois sur 
 **Sources :**
 - Nielsen Norman Group, *Choosing Chart Types: Consider Context*, sections « Bar Charts », « Line Charts » et « Chart Types to Avoid » : <https://www.nngroup.com/articles/choosing-chart-types/>
 - Financial Times, *Visual Vocabulary*, sections « Magnitude » (« Column ») et « Change over Time » (« Line ») : <https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary>
+
+---
+
+## 9. Profil et paramètres
+
+### Quelles modifications demandent une vérification supplémentaire ?
+
+Les modifications qui permettent de **prendre le contrôle du compte** : le **mot de passe** et l'**adresse e-mail**. Avant de les accepter, on redemande le mot de passe actuel. Ainsi, une personne qui trouve une session restée ouverte ne peut pas voler le compte.
+Un changement de nom, lui, ne demande rien de plus. Le **rôle** ne peut pas être changé par l'utilisateur lui-même : seul un administrateur le peut.
+Dans VetCare, le changement de mot de passe demande l'ancien mot de passe et un nouveau différent, saisi deux fois. Ensuite, l'identifiant de session est renouvelé (`session_regenerate_id`).
+Point laissé ouvert : le changement d'e-mail ne redemande pas encore le mot de passe actuel, alors que la source le recommande.
+
+**Sources :**
+- OWASP, *Authentication Cheat Sheet*, sections « Require Re-authentication for Sensitive Features », « Change Password Feature » et « Changing A User's Registered Email Address » : <https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html>
+- OWASP, *Session Management Cheat Sheet*, section « Renew the Session ID After Any Privilege Level Change » : <https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html>
