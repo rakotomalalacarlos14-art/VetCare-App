@@ -9,6 +9,8 @@ declare(strict_types=1);
 class ProductModel
 {
     public const KINDS = ['produit' => 'Produit', 'prestation' => 'Prestation'];
+    /** Limites communes au serveur et au formulaire (maxlength). */
+    public const NAME_MAX = 100;
     public const STOCK_FILTERS = ['disponible' => 'En stock', 'rupture' => 'En rupture'];
 
     public function __construct(private PDO $db)
@@ -132,8 +134,8 @@ class ProductModel
 
         if ($data['name'] === '') {
             $errors['name'] = 'Le nom est obligatoire.';
-        } elseif (mb_strlen($data['name']) > 100) {
-            $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        } elseif (mb_strlen($data['name']) > self::NAME_MAX) {
+            $errors['name'] = 'Le nom ne doit pas dépasser ' . self::NAME_MAX . ' caractères.';
         }
 
         $categoryId = ctype_digit($input['category_id'] ?? '') ? (int) $input['category_id'] : 0;

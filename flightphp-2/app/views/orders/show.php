@@ -17,7 +17,7 @@
         </dd>
         <dt>Auteur</dt><dd><?= e($order['user_name']) ?></dd>
         <dt>Statut</dt><dd><?= e(OrderModel::STATUSES[$order['status']]) ?></dd>
-        <dt>Créée le</dt><dd><?= e(date_fr($order['created_at'])) ?></dd>
+        <dt>Créée le</dt><dd><?= e(local_date_fr($order['created_at'])) ?></dd>
     </dl>
 </section>
 <section class="card">

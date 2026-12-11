@@ -93,9 +93,23 @@ class ClientController
     public function store(): void
     {
         if (!$this->checkCsrf()) return;
+
+        // Double envoi : ce formulaire a déjà créé un client → on y renvoie, sans en créer un 2e.
+        $token = posted_form_token();
+        $done = form_token_result($token);
+        if ($done !== null && $done !== '') {
+            flash('success', "Ce formulaire avait déjà été envoyé : le client n'a pas été créé une deuxième fois.");
+            Flight::redirect($done, 303);
+            return;
+        }
+
         $data = $this->formData();
         $model = $this->model();
         $errors = $model->validate($data);
+        if ($done === null) {
+            $errors = ['_form' => FORM_EXPIRED] + $errors;
+            $token = new_form_token();
+        }
         if ($errors !== []) {
             form_error_redirect('/clients/nouveau', $data, $errors);
             return;

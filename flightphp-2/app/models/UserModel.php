@@ -5,6 +5,16 @@ declare(strict_types=1);
 
 class UserModel
 {
+    /**
+     * Limites communes au serveur et aux formulaires (attributs minlength / maxlength).
+     * PASSWORD_MAX : l'algorithme bcrypt (password_hash) n'utilise que les 72 premiers octets.
+     * Au-delà, la fin du mot de passe serait ignorée sans prévenir : on refuse plutôt.
+     */
+    public const NAME_MAX = 100;
+    public const EMAIL_MAX = 254;
+    public const PASSWORD_MIN = 8;
+    public const PASSWORD_MAX = 72;
+
     public function __construct(private PDO $db)
     {
     }
@@ -37,6 +47,18 @@ class UserModel
         return $stmt->fetchColumn() !== false;
     }
 
+    /** Règles communes à tout nouveau mot de passe : au moins 8 caractères, au plus 72 octets. */
+    private function passwordRules(string $field, string $password): array
+    {
+        if (mb_strlen($password) < self::PASSWORD_MIN) {
+            return [$field => 'Le mot de passe doit contenir au moins ' . self::PASSWORD_MIN . ' caractères.'];
+        }
+        if (strlen($password) > self::PASSWORD_MAX) {
+            return [$field => 'Le mot de passe ne doit pas dépasser ' . self::PASSWORD_MAX . ' caractères.'];
+        }
+        return [];
+    }
+
     /** Vérifie le formulaire d'inscription. Retourne les erreurs par champ (vide = valide). */
     public function validateRegistration(array $data): array
     {
@@ -44,21 +66,21 @@ class UserModel
 
         if ($data['name'] === '') {
             $errors['name'] = 'Le nom est obligatoire.';
-        } elseif (mb_strlen($data['name']) > 100) {
-            $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        } elseif (mb_strlen($data['name']) > self::NAME_MAX) {
+            $errors['name'] = 'Le nom ne doit pas dépasser ' . self::NAME_MAX . ' caractères.';
         }
 
         if ($data['email'] === '') {
             $errors['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (mb_strlen($data['email']) > self::EMAIL_MAX) {
+            $errors['email'] = "L'adresse e-mail ne doit pas dépasser " . self::EMAIL_MAX . ' caractères.';
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
         } elseif ($this->emailExists($data['email'])) {
             $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
-        if (mb_strlen($data['password']) < 8) {
-            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-        }
+        $errors += $this->passwordRules('password', $data['password']);
 
         if ($data['password_confirm'] !== $data['password']) {
             $errors['password_confirm'] = 'Les deux mots de passe ne sont pas identiques.';
@@ -77,12 +99,14 @@ class UserModel
 
         if ($data['name'] === '') {
             $errors['name'] = 'Le nom est obligatoire.';
-        } elseif (mb_strlen($data['name']) > 100) {
-            $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        } elseif (mb_strlen($data['name']) > self::NAME_MAX) {
+            $errors['name'] = 'Le nom ne doit pas dépasser ' . self::NAME_MAX . ' caractères.';
         }
 
         if ($data['email'] === '') {
             $errors['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (mb_strlen($data['email']) > self::EMAIL_MAX) {
+            $errors['email'] = "L'adresse e-mail ne doit pas dépasser " . self::EMAIL_MAX . ' caractères.';
         } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
         } else {
@@ -123,9 +147,8 @@ class UserModel
             $errors['current_password'] = "L'ancien mot de passe est incorrect.";
         }
 
-        if (mb_strlen($data['new_password']) < 8) {
-            $errors['new_password'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
-        } elseif ($data['new_password'] === $data['current_password']) {
+        $errors += $this->passwordRules('new_password', $data['new_password']);
+        if (!isset($errors['new_password']) && $data['new_password'] === $data['current_password']) {
             $errors['new_password'] = "Le nouveau mot de passe doit être différent de l'ancien.";
         }
 

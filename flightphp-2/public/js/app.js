@@ -178,3 +178,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 })();
+
+// Formulaire réaffiché avec des erreurs : on place le focus sur le résumé des erreurs
+// (liste de liens vers chaque champ à corriger).
+document.addEventListener('DOMContentLoaded', function () {
+    var summary = document.querySelector('.error-summary');
+    if (summary) {
+        summary.focus();
+    }
+});

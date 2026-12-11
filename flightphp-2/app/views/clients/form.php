@@ -17,16 +17,18 @@ $trail[] = [$title];
 echo breadcrumbs($trail);
 ?>
 <h1><?= e($title) ?></h1>
-<?php if ($errors !== []): ?>
-    <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>
-<?php endif; ?>
+<?= error_summary($errors) ?>
 <form method="post" action="<?= e($action) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <?php if (!$isEdit): ?>
+        <?php // Jeton à usage unique : empêche de créer deux fois le même élément (double envoi). ?>
+        <input type="hidden" name="form_token" value="<?= e($formToken) ?>">
+    <?php endif; ?>
     <?php foreach ($fields as $name => [$label, $type, $required]): ?>
         <div class="form-field">
             <label for="<?= e($name) ?>"><?= e($label) ?><?= $required ? ' *' : '' ?></label>
             <input id="<?= e($name) ?>" name="<?= e($name) ?>" type="<?= e($type) ?>"
-                   value="<?= e($client[$name] ?? '') ?>" <?= $required ? 'required' : '' ?>
+                   value="<?= e($client[$name] ?? '') ?>" <?= $required ? 'required' : '' ?> maxlength="<?= ClientModel::MAX[$name] ?>"
                    <?= isset($errors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . e($name) . '"' : '' ?>>
             <?php if (isset($errors[$name])): ?>
                 <p class="form-error" id="error-<?= e($name) ?>"><?= e($errors[$name]) ?></p>

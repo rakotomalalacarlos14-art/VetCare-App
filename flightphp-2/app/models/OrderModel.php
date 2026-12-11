@@ -17,22 +17,83 @@ class OrderModel
         'delivered' => 'Livrée', 'cancelled' => 'Annulée',
     ];
 
+    /** Statuts d'une vente confirmée : ceux du chiffre d'affaires (tableau de bord). */
+    public const SALE_STATUSES = ['validated', 'delivered'];
+
+    /** Filtres de la liste qui regroupent plusieurs statuts : clé d'adresse => [libellé, statuts]. */
+    public const STATUS_GROUPS = [
+        'non-annulees' => ['Toutes sauf annulées', ['draft', 'validated', 'delivered']],
+        'ventes'       => ['Validées ou livrées', self::SALE_STATUSES],
+    ];
+
     public function __construct(private PDO $db) {}
 
-    public function count(): int
+    /** Choix du filtre « Statut » : clé d'adresse => libellé (les 4 statuts, puis les groupes). */
+    public static function statusFilters(): array
     {
-        return (int) $this->db->query('SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL')->fetchColumn();
+        return self::STATUSES + array_map(fn ($group) => $group[0], self::STATUS_GROUPS);
+    }
+
+    /**
+     * Conditions communes à la liste, au comptage et au montant total.
+     * $params, déjà vérifiés : statut (clé de statusFilters), du et au (jours de Madagascar, inclus).
+     * Retourne [SQL, valeurs].
+     */
+    private function where(array $params): array
+    {
+        $sql = 'o.deleted_at IS NULL';
+        $binds = [];
+        if (($params['statut'] ?? '') !== '') {
+            $statuses = self::STATUS_GROUPS[$params['statut']][1] ?? [$params['statut']];
+            $names = [];
+            foreach ($statuses as $i => $status) {
+                $names[] = ":status$i";
+                $binds[":status$i"] = $status;
+            }
+            $sql .= ' AND o.status IN (' . implode(', ', $names) . ')';
+        }
+        if (($params['du'] ?? '') !== '') {
+            $sql .= ' AND o.created_at >= :from';
+            $binds[':from'] = DashboardModel::dayBoundsUtc($params['du'])[0];
+        }
+        if (($params['au'] ?? '') !== '') {
+            $sql .= ' AND o.created_at < :to';
+            $binds[':to'] = DashboardModel::dayBoundsUtc($params['au'])[1];
+        }
+        return [$sql, $binds];
+    }
+
+    public function count(array $params = []): int
+    {
+        [$where, $binds] = $this->where($params);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM orders o WHERE $where");
+        $stmt->execute($binds);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** Montant total (ariary) de toutes les commandes trouvées, pas seulement de la page affichée. */
+    public function totalAmount(array $params = []): int
+    {
+        [$where, $binds] = $this->where($params);
+        $stmt = $this->db->prepare(
+            "SELECT COALESCE(SUM(l.quantity * l.unit_price), 0)
+             FROM orders o JOIN order_lines l ON l.order_id = o.id WHERE $where"
+        );
+        $stmt->execute($binds);
+        return (int) $stmt->fetchColumn();
     }
 
     /** Une requête pour la page et ses totaux, calculés depuis les prix historiques. */
-    public function findPage(int $page, int $perPage): array
+    public function findPage(int $page, int $perPage, array $params = []): array
     {
+        [$where, $binds] = $this->where($params);
         $stmt = $this->db->prepare(
-            'SELECT o.*, c.first_name, c.last_name, u.name AS user_name,
+            "SELECT o.*, c.first_name, c.last_name, u.name AS user_name,
                     COALESCE((SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = o.id), 0) AS total
              FROM orders o JOIN clients c ON c.id = o.client_id JOIN users u ON u.id = o.user_id
-             WHERE o.deleted_at IS NULL ORDER BY o.id DESC LIMIT :limit OFFSET :offset'
+             WHERE $where ORDER BY o.id DESC LIMIT :limit OFFSET :offset"
         );
+        foreach ($binds as $name => $value) $stmt->bindValue($name, $value);
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $stmt->execute();

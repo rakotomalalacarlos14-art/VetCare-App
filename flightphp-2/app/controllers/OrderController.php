@@ -9,13 +9,21 @@ class OrderController
     public function index(): void
     {
         $model = $this->model();
-        $total = $model->count();
+        // Filtres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
+        $params = [
+            'statut' => read_choice('statut', array_keys(OrderModel::statusFilters())),
+            'du' => read_date('du'),
+            'au' => read_date('au'),
+        ];
+        $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / 10));
         $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);
         $page = min(max($requested ?: 1, 1), $pageCount);
         remember_list('/commandes', list_url('/commandes', [], ['page' => $page > 1 ? $page : null]));
         render('orders/list', [
-            'title' => 'Commandes', 'orders' => $model->findPage($page, 10),
+            'title' => 'Commandes', 'orders' => $model->findPage($page, 10, $params), 'params' => $params,
+            // Le montant global est un chiffre d'affaires : même droit que le tableau de bord.
+            'totalAmount' => can('gestionnaire') ? $model->totalAmount($params) : null,
             'total' => $total, 'page' => $page, 'pageCount' => $pageCount,
         ]);
     }

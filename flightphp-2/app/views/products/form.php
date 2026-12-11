@@ -26,9 +26,7 @@ echo breadcrumbs($trail);
 ?>
 <h1><?= e($title) ?></h1>
 
-<?php if ($errors !== []): ?>
-    <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>
-<?php endif; ?>
+<?= error_summary($errors) ?>
 
 <?php if ($categories === []): ?>
     <p class="form-error" role="alert">Aucune catégorie n'existe : il faut en créer une avant d'ajouter un produit.</p>
@@ -36,10 +34,14 @@ echo breadcrumbs($trail);
 
 <form method="post" action="<?= e($action) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <?php if (!$isEdit): ?>
+        <?php // Jeton à usage unique : empêche de créer deux fois le même élément (double envoi). ?>
+        <input type="hidden" name="form_token" value="<?= e($formToken) ?>">
+    <?php endif; ?>
 
     <div class="form-field">
         <label for="name">Nom *</label>
-        <input id="name" name="name" type="text" maxlength="100" required
+        <input id="name" name="name" type="text" maxlength="<?= ProductModel::NAME_MAX ?>" required
                value="<?= e($product['name'] ?? '') ?>" <?= $invalid('name') ?>>
         <?php $error('name'); ?>
     </div>
@@ -57,7 +59,7 @@ echo breadcrumbs($trail);
         <?php $error('category_id'); ?>
     </div>
 
-    <fieldset class="form-field" <?= $invalid('kind') ?>>
+    <fieldset class="form-field" id="kind" <?= $invalid('kind') ?>>
         <legend>Type *</legend>
         <?php foreach (ProductModel::KINDS as $value => $label): ?>
             <label class="inline">

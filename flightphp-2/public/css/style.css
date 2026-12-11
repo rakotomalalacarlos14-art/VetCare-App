@@ -61,12 +61,42 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .user-menu a { color: #fff; }
 .table .num { text-align: right; white-space: nowrap; }
 .text-danger { color: #b42318; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.stat { margin: 0; }
+.stat h2, .stat h3, .chart h3 { font-size: 1rem; color: #52606d; margin: 0; }
+.period-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.period-choices a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid #1b6b5a; border-radius: 4px; background: #fff; color: #1b6b5a; text-decoration: none; }
+.period-choices a[aria-current] { background: #1b6b5a; color: #fff; font-weight: 600; }
+.stat-value { font-size: 2.25rem; font-weight: 700; margin: 0.25rem 0; color: #1f2933; }
+.stat-value a { color: inherit; text-decoration-color: #1b6b5a; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .search-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid #d9e2ec; border-radius: 4px; }
 .search-bar .form-field { margin: 0; flex: 1 1 16rem; }
 .search-bar input[type="search"] { max-width: none; min-height: 44px; }
 .search-bar .form-field-small { flex: 0 1 11rem; }
 .reset-link { color: #1b6b5a; align-self: center; padding: 0.5rem 0; }
 .search-bar input[type="date"] { min-height: 44px; }
+/* Champs alignés en haut : un message d'erreur sous une date ne décale pas les autres. */
+.period-form { align-items: flex-start; }
+.period-form .btn { margin-top: 1.5rem; }
+
+/* Graphique en barres du tableau de bord (une seule série : le vert de la charte) */
+.chart { margin: 1rem 0 0; }
+.chart-plot { display: flex; gap: 0.5rem; height: 16rem; padding: 1rem 0 1.75rem; }
+.chart-axis { position: relative; font-size: 0.8rem; color: #52606d; text-align: right; }
+.chart-axis span { position: absolute; right: 0; transform: translateY(50%); white-space: nowrap; }
+.chart-axis .chart-axis-size { position: static; visibility: hidden; }
+.chart-bars { position: relative; flex: 1; min-width: 0; display: flex; }
+.chart-grid { position: absolute; left: 0; right: 0; border-top: 1px solid #e4e9ee; }
+.chart-grid:first-child { border-color: #9aa5b1; }
+.chart-col { position: relative; flex: 1 1 0; min-width: 0; padding: 0 1px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.chart-bar { width: 100%; max-width: 1.75rem; min-height: 2px; background: #1b6b5a; border-radius: 4px 4px 0 0; }
+.chart-label { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding-top: 0.25rem; font-size: 0.8rem; color: #52606d; white-space: nowrap; }
+.chart-tip { display: none; position: absolute; z-index: 1; top: 0; left: 100%; padding: 0.4rem 0.6rem; border-radius: 4px; background: #1f2933; color: #fff; font-size: 0.85rem; white-space: nowrap; pointer-events: none; }
+.chart-col-end .chart-tip { left: auto; right: 100%; }
+.chart-col:hover { background: rgba(27, 107, 90, 0.1); }
+.chart-col:hover .chart-tip { display: block; }
+.chart summary { cursor: pointer; color: #1b6b5a; padding: 0.6rem 0; }
+
 #results[aria-busy="true"] { opacity: 0.6; transition: opacity 0.2s; }
 .table th a.sort { color: inherit; text-decoration: none; display: inline-block; min-height: 24px; }
 .table th a.sort:hover, .table th a.sort:focus { text-decoration: underline; }
@@ -74,6 +104,11 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .form-field input { width: 100%; max-width: 32rem; padding: 0.5rem; border: 1px solid #697680; border-radius: 4px; font: inherit; }
 .form-field input[aria-invalid="true"] { border-color: #a11; }
 .form-error { color: #a11; margin: 0.25rem 0; }
+.error-summary { border: 2px solid #a11; border-radius: 4px; background: #fdf1f1; padding: 0.75rem 1rem; margin: 1rem 0; }
+.error-summary:focus { outline: 3px solid #1b6b5a; outline-offset: 2px; }
+.error-summary p { margin: 0 0 0.25rem; color: #a11; }
+.error-summary ul { margin: 0; padding-left: 1.25rem; }
+.error-summary a { color: #a11; }
 
 /* Authentification */
 .site-header { flex-wrap: wrap; }

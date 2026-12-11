@@ -23,13 +23,14 @@ class ProductController
     }
 
     /** Affiche le formulaire (création ou modification). */
-    private function renderForm(string $title, array $product, array $errors): void
+    private function renderForm(string $title, array $product, array $errors, string $formToken = ''): void
     {
         render('products/form', [
             'title'      => $title,
             'product'    => $product,
             'errors'     => $errors,
             'categories' => $this->model()->categories(),
+            'formToken'  => $formToken,
         ]);
     }
 
@@ -93,8 +94,22 @@ class ProductController
     public function store(): void
     {
         csrf_check();
+
+        // Double envoi : ce formulaire a déjà créé un produit → on y renvoie (voir helpers.php).
+        $token = posted_form_token();
+        $done = form_token_result($token);
+        if ($done !== null && $done !== '') {
+            flash('success', "Ce formulaire avait déjà été envoyé : le produit n'a pas été créé une deuxième fois.");
+            Flight::redirect($done, 303);
+            return;
+        }
+
         $input = $this->formInput();
         [$data, $errors] = $this->model()->validate($input);
+        if ($done === null) {
+            $errors = ['_form' => FORM_EXPIRED] + $errors;
+            $token = new_form_token();
+        }
 
         if ($errors !== []) {
             form_error_redirect('/produits/nouveau', $input, $errors);

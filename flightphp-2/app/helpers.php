@@ -93,6 +93,12 @@ function date_fr(?string $date): string
     return $time === false ? '' : date('d/m/Y', $time);
 }
 
+/** Date française, à Madagascar, d'un instant enregistré en UTC : 2026-12-10 22:00:00 → 11/12/2026. */
+function local_date_fr(string $utc): string
+{
+    return date_fr(DashboardModel::localDay($utc));
+}
+
 /**
  * Adresse d'une liste avec ses paramètres (tri, recherche, filtres, page).
  * $params : paramètres actuels, DÉJÀ vérifiés par le contrôleur (jamais $_GET brut).
@@ -192,6 +198,74 @@ function has_filters(array $params): bool
     }
     return false;
 }
+
+/**
+ * Résumé des erreurs en haut d'un formulaire : nombre d'erreurs + un lien vers chaque champ.
+ * $errors : ['nom_du_champ' => 'message'] ; le lien vise l'élément id="nom_du_champ".
+ * Le résumé reçoit le focus au chargement (public/js/app.js) : au clavier ou avec un
+ * lecteur d'écran, on arrive directement sur la liste des corrections à faire.
+ */
+function error_summary(array $errors): string
+{
+    if ($errors === []) {
+        return '';
+    }
+    $count = count($errors);
+    $html = '<div class="error-summary" tabindex="-1" aria-labelledby="error-summary-title">'
+        . '<p id="error-summary-title"><strong>✖ ' . $count . ' champ' . ($count > 1 ? 's' : '')
+        . ' à corriger</strong></p><ul>';
+    foreach ($errors as $field => $message) {
+        // Clé commençant par « _ » : message général (pas de champ précis), donc pas de lien.
+        $html .= str_starts_with((string) $field, '_')
+            ? '<li>' . e($message) . '</li>'
+            : '<li><a href="#' . e((string) $field) . '">' . e($message) . '</a></li>';
+    }
+    return $html . '</ul></div>';
+}
+
+// ------------------------------------------------------------------
+// Protection contre le double envoi, côté serveur (jeton à usage unique).
+// Chaque formulaire de création reçoit un jeton aléatoire gardé dans la session :
+//   ''   = pas encore utilisé
+//   URL  = déjà utilisé : adresse de l'élément créé avec ce jeton.
+// Un second envoi du même formulaire (double clic sans JavaScript, F5, deux onglets)
+// ne crée rien : il est renvoyé vers l'élément déjà créé.
+// Les requêtes d'une même session sont traitées l'une après l'autre par PHP
+// (verrou du fichier de session) : deux envois simultanés ne peuvent pas passer tous les deux.
+// ------------------------------------------------------------------
+
+/** Crée un jeton pour un nouveau formulaire. Seuls les 50 derniers sont gardés. */
+function new_form_token(): string
+{
+    $token = bin2hex(random_bytes(16));
+    $tokens = $_SESSION['form_tokens'] ?? [];
+    $tokens[$token] = '';
+    $_SESSION['form_tokens'] = array_slice($tokens, -50, null, true);
+    return $token;
+}
+
+/** Jeton envoyé avec le formulaire. */
+function posted_form_token(): string
+{
+    $token = $_POST['form_token'] ?? '';
+    return is_string($token) ? $token : '';
+}
+
+/** null = jeton inconnu (expiré ou inventé) ; '' = pas encore utilisé ; sinon URL de l'élément déjà créé. */
+function form_token_result(string $token): ?string
+{
+    $result = $_SESSION['form_tokens'][$token] ?? null;
+    return is_string($result) ? $result : null;
+}
+
+/** Marque le jeton comme utilisé, en retenant l'adresse de l'élément créé. */
+function use_form_token(string $token, string $url): void
+{
+    $_SESSION['form_tokens'][$token] = $url;
+}
+
+/** Message affiché quand le jeton est inconnu (formulaire ouvert il y a longtemps, ou session expirée). */
+const FORM_EXPIRED = 'Ce formulaire a expiré. Vérifiez les informations, puis cliquez à nouveau sur « Enregistrer ».';
 
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string

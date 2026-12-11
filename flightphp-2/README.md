@@ -59,6 +59,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET, POST | `/connexion` | Connexion | visiteur |
 | GET, POST | `/inscription` | Inscription (rôle Utilisateur) | visiteur |
 | POST | `/deconnexion` | Déconnexion | connecté |
+| GET | `/tableau-de-bord` | Tableau de bord : commandes du jour, chiffre d'affaires (commandes validées et livrées) sur une période (`?periode=mois`, `mois-dernier`, `7-jours`, `aujourdhui`, ou `?du=2026-12-01&au=2026-12-15`) avec un graphique d'évolution par jour, mois ou année, commandes en attente (brouillons) | gestionnaire et plus |
 | GET, POST | `/profil` | Mon profil : modification du nom et de l'e-mail (le rôle n'est jamais modifiable ici) | connecté |
 | POST | `/profil/mot-de-passe` | Changement du mot de passe (ancien mot de passe obligatoire) | connecté |
 | GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
@@ -79,6 +80,8 @@ Depuis le dossier `flightphp-2`, avec la base déjà créée :
 ```bash
 php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modifié depuis le profil
 php tests/perf_listes.php         # temps des listes (tri, recherche, filtres) avec 50 000 clients
+php tests/dashboard_totaux.php    # mêmes totaux dans le tableau de bord et dans la liste des commandes
+php tests/formulaires_test.php    # formulaires : saisie conservée après une erreur (mots de passe jamais réaffichés)
 ```
 
 Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
@@ -89,6 +92,11 @@ Après connexion, ouvrir **Commandes** dans le menu (`/commandes`). La liste est
 paginée par 10, de la commande la plus récente à la plus ancienne, et affiche le
 client, l'auteur, le statut, la date et le total. Cliquer sur le numéro pour ouvrir
 le détail avec les produits, quantités, prix unitaires enregistrés et sous-totaux.
+La liste se filtre par statut et par dates de création, à l'heure de Madagascar
+(`?statut=ventes&du=2026-12-01&au=2026-12-31` ; `statut` : `draft`, `validated`,
+`delivered`, `cancelled`, `non-annulees` ou `ventes`). Le gestionnaire et
+l'administrateur voient aussi le montant total des commandes trouvées. Les chiffres
+du tableau de bord ouvrent cette liste avec les filtres correspondants.
 Les utilisateurs connectés peuvent consulter les commandes des autres utilisateurs,
 mais leurs droits de modification restent limités selon les règles ci-dessous.
 
@@ -142,7 +150,7 @@ un jeton CSRF ; aucune action n'est déclenchée par un simple lien GET.
 
 | Méthode | Adresse | Fonction |
 | --- | --- | --- |
-| GET | `/commandes` | Liste paginée avec totaux (`?page=2`) |
+| GET | `/commandes` | Liste paginée avec totaux (`?page=2`), filtres par statut et par dates |
 | GET | `/commandes/{id}` | Détail et total d'une commande |
 | GET | `/commandes/nouveau` | Formulaire de création |
 | POST | `/commandes` | Enregistrement d'un brouillon |

@@ -6,6 +6,19 @@ declare(strict_types=1);
 
 class ClientModel
 {
+    /**
+     * Longueur maximale de chaque champ (en caractères).
+     * Utilisée par le serveur (validate) ET par le formulaire (attribut maxlength) :
+     * les deux côtés appliquent toujours la même règle.
+     */
+    public const MAX = [
+        'first_name' => 100,
+        'last_name'  => 100,
+        'email'      => 254,
+        'phone'      => 30,
+        'address'    => 255,
+    ];
+
     public function __construct(private PDO $db)
     {
     }
@@ -143,6 +156,13 @@ class ClientModel
         if (($data['phone'] ?? '') !== '' &&
             (!preg_match('/^\+?[0-9 ()-]+$/D', $data['phone']) || !preg_match('/[0-9]/', $data['phone']))) {
             $errors['phone'] = 'Veuillez saisir un numéro de téléphone valide.';
+        }
+        // Longueurs maximales : vérifiées ici même si le navigateur les applique déjà
+        // (une requête envoyée avec curl ou un formulaire modifié passe outre le navigateur).
+        foreach (self::MAX as $field => $max) {
+            if (!isset($errors[$field]) && mb_strlen($data[$field] ?? '') > $max) {
+                $errors[$field] = "Ce champ ne doit pas dépasser $max caractères.";
+            }
         }
         return $errors;
     }
