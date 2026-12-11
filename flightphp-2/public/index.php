@@ -52,6 +52,7 @@ $profile = new ProfileController();
 
 Flight::route('GET /profil', allow('utilisateur', [$profile, 'show']));
 Flight::route('POST /profil', allow('utilisateur', [$profile, 'update']));
+Flight::route('POST /profil/mot-de-passe', allow('utilisateur', [$profile, 'updatePassword']));
 
 // ---------------------------------------------------------------
 // Clients

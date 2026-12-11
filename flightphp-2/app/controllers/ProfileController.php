@@ -23,12 +23,13 @@ class ProfileController
     }
 
     /** Affiche la page profil (avec d'éventuelles erreurs). */
-    private function renderPage(array $profile, array $profileErrors = []): void
+    private function renderPage(array $profile, array $profileErrors = [], array $passwordErrors = []): void
     {
         render('profile/edit', [
-            'title'         => 'Mon profil',
-            'profile'       => $profile,
-            'profileErrors' => $profileErrors,
+            'title'          => 'Mon profil',
+            'profile'        => $profile,
+            'profileErrors'  => $profileErrors,
+            'passwordErrors' => $passwordErrors,
         ]);
     }
 
@@ -60,6 +61,35 @@ class ProfileController
 
         $model->updateProfile((int) $user['id'], $data['name'], $data['email']);
         flash('success', 'Votre profil a été mis à jour.');
+        Flight::redirect('/profil', 303);
+    }
+
+    /** POST /profil/mot-de-passe : changement du mot de passe avec saisie de l'ancien. */
+    public function updatePassword(): void
+    {
+        csrf_check();
+        $user = current_user();
+
+        // Les mots de passe ne sont pas « nettoyés » (trim) : un espace peut en faire partie.
+        $data = [
+            'current_password'     => $this->input('current_password', false),
+            'new_password'         => $this->input('new_password', false),
+            'new_password_confirm' => $this->input('new_password_confirm', false),
+        ];
+
+        $model = $this->model();
+        $errors = $model->validatePasswordChange((int) $user['id'], $data);
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            // Les mots de passe ne sont jamais renvoyés dans la page.
+            $this->renderPage($user, [], $errors);
+            return;
+        }
+
+        $model->updatePassword((int) $user['id'], $data['new_password']);
+        // Nouvel identifiant de session après un changement sensible.
+        session_regenerate_id(true);
+        flash('success', 'Votre mot de passe a été modifié.');
         Flight::redirect('/profil', 303);
     }
 }

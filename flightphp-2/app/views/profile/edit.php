@@ -1,11 +1,16 @@
 <?php
 /**
  * Page « Mon profil ».
- * Variables : $profile (nom, e-mail, rôle), $profileErrors (erreurs par champ).
+ * Variables : $profile (nom, e-mail, rôle), $profileErrors et $passwordErrors (erreurs par champ).
  */
 $fields = [
     'name'  => ['Nom complet', 'text', 'name'],
     'email' => ['E-mail', 'email', 'username'],
+];
+$passwordFields = [
+    'current_password'     => ['Ancien mot de passe', 'current-password'],
+    'new_password'         => ['Nouveau mot de passe (8 caractères minimum)', 'new-password'],
+    'new_password_confirm' => ['Confirmer le nouveau mot de passe', 'new-password'],
 ];
 ?>
 <h1>Mon profil</h1>
@@ -37,5 +42,28 @@ $fields = [
         </div>
 
         <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Changer mon mot de passe</h2>
+
+    <?php if ($passwordErrors !== []): ?>
+        <p class="form-error" role="alert">✖ Veuillez corriger les champs indiqués.</p>
+    <?php endif; ?>
+
+    <form method="post" action="/profil/mot-de-passe">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <?php foreach ($passwordFields as $name => [$label, $autocomplete]): ?>
+            <div class="form-field">
+                <label for="<?= $name ?>"><?= e($label) ?> *</label>
+                <input id="<?= $name ?>" name="<?= $name ?>" type="password" required autocomplete="<?= $autocomplete ?>"
+                       <?= isset($passwordErrors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . $name . '"' : '' ?>>
+                <?php if (isset($passwordErrors[$name])): ?>
+                    <p class="form-error" id="error-<?= $name ?>"><?= e($passwordErrors[$name]) ?></p>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+        <button class="btn" type="submit" data-loading="Modification…">Changer le mot de passe</button>
     </form>
 </section>

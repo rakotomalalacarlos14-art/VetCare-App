@@ -107,6 +107,43 @@ class UserModel
     }
 
     /**
+     * Vérifie le formulaire de changement de mot de passe.
+     * L'ancien mot de passe doit être correct : quelqu'un qui trouve une session
+     * ouverte ne peut pas changer le mot de passe sans le connaître.
+     */
+    public function validatePasswordChange(int $id, array $data): array
+    {
+        $errors = [];
+
+        $stmt = $this->db->prepare('SELECT password_hash FROM users WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $hash = (string) $stmt->fetchColumn();
+
+        if ($data['current_password'] === '' || !password_verify($data['current_password'], $hash)) {
+            $errors['current_password'] = "L'ancien mot de passe est incorrect.";
+        }
+
+        if (mb_strlen($data['new_password']) < 8) {
+            $errors['new_password'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        } elseif ($data['new_password'] === $data['current_password']) {
+            $errors['new_password'] = "Le nouveau mot de passe doit être différent de l'ancien.";
+        }
+
+        if ($data['new_password_confirm'] !== $data['new_password']) {
+            $errors['new_password_confirm'] = 'Les deux mots de passe ne sont pas identiques.';
+        }
+
+        return $errors;
+    }
+
+    /** Enregistre un nouveau mot de passe (haché, jamais en clair). */
+    public function updatePassword(int $id, string $password): void
+    {
+        $stmt = $this->db->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
+        $stmt->execute([':hash' => password_hash($password, PASSWORD_DEFAULT), ':id' => $id]);
+    }
+
+    /**
      * Crée un compte. Le rôle est TOUJOURS « utilisateur » :
      * il n'est jamais lu dans le formulaire (seul un administrateur pourra le changer).
      */
