@@ -42,7 +42,7 @@
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -157,12 +157,12 @@ Chaque produit appartient à une catégorie : `category_id` est une clé étrang
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** réussi. Le script `php tests/profil_role_test.php` crée un compte « utilisateur », puis envoie la requête de profil en ajoutant à la main `role=administrateur` et `id=3`. Le nom est bien modifié, mais le rôle reste « utilisateur » dans la base, le compte administrateur n'est pas touché, et la page réservée au gestionnaire répond toujours 403. Le contrôleur ne lit que `name` et `email`, l'id vient de la session, et la requête SQL ne touche jamais à la colonne `role`. Pour vérifier que le test est fiable, nous avons ajouté exprès une faille (rôle lu dans le formulaire) : le test a bien échoué, puis la faille a été retirée.
 
 ---
 
@@ -225,6 +225,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 2 — schéma | Codex | Aligner les statuts des commandes et migrer les bases existantes sans perdre les données | 23 contrôles automatisés : création, quatre statuts, conservation des commandes et lignes, contraintes, seconde exécution et annulation sur erreur | Validation du schéma et de la migration uniquement ; écrans et traitements des commandes à poursuivre |
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
+| 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
