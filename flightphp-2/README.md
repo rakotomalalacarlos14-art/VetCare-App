@@ -79,6 +79,7 @@ Depuis le dossier `flightphp-2`, avec la base déjà créée :
 ```bash
 php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modifié depuis le profil
 php tests/perf_listes.php         # temps des listes (tri, recherche, filtres) avec 50 000 clients
+php tests/formulaires_test.php    # formulaires : saisie conservée après une erreur (mots de passe jamais réaffichés)
 ```
 
 Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
