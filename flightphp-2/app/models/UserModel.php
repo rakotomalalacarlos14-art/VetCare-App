@@ -1,0 +1,88 @@
+<?php
+// Accès à la table users (comptes de connexion).
+
+declare(strict_types=1);
+
+class UserModel
+{
+    public function __construct(private PDO $db)
+    {
+    }
+
+    /** Un utilisateur par son id (sans le hash du mot de passe), ou null. */
+    public function findById(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT id, name, email, role FROM users WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $user === false ? null : $user;
+    }
+
+    /** Un utilisateur par son e-mail, avec le hash (utilisé uniquement pour la connexion). */
+    public function findByEmailForLogin(string $email): ?array
+    {
+        $stmt = $this->db->prepare('SELECT id, password_hash FROM users WHERE email = :email');
+        $stmt->execute([':email' => $email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $user === false ? null : $user;
+    }
+
+    public function emailExists(string $email): bool
+    {
+        $stmt = $this->db->prepare('SELECT 1 FROM users WHERE email = :email');
+        $stmt->execute([':email' => $email]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    /** Vérifie le formulaire d'inscription. Retourne les erreurs par champ (vide = valide). */
+    public function validateRegistration(array $data): array
+    {
+        $errors = [];
+
+        if ($data['name'] === '') {
+            $errors['name'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($data['name']) > 100) {
+            $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($data['email'] === '') {
+            $errors['email'] = "L'adresse e-mail est obligatoire.";
+        } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        } elseif ($this->emailExists($data['email'])) {
+            $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
+        if (mb_strlen($data['password']) < 8) {
+            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        if ($data['password_confirm'] !== $data['password']) {
+            $errors['password_confirm'] = 'Les deux mots de passe ne sont pas identiques.';
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Crée un compte. Le rôle est TOUJOURS « utilisateur » :
+     * il n'est jamais lu dans le formulaire (seul un administrateur pourra le changer).
+     */
+    public function create(string $name, string $email, string $password): int
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO users (name, email, password_hash, role)
+             VALUES (:name, :email, :hash, 'utilisateur')"
+        );
+        $stmt->execute([
+            ':name'  => $name,
+            ':email' => $email,
+            ':hash'  => password_hash($password, PASSWORD_DEFAULT),
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+}

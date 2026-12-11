@@ -28,6 +28,6 @@ $fields = [
             <?php endif; ?>
         </div>
     <?php endforeach; ?>
-    <button class="btn" type="submit">Enregistrer</button>
+    <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer</button>
     <a href="<?= $isEdit ? '/clients/' . (int) $client['id'] : '/clients' ?>">Annuler</a>
 </form>

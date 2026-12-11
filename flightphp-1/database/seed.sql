@@ -1,9 +1,11 @@
 PRAGMA foreign_keys = ON;
 
 BEGIN TRANSACTION;
--- Compte fictif : mot de passe de démonstration « password », haché avec bcrypt.
+-- Comptes de démonstration (un par rôle). Mot de passe de chacun : « password », haché avec bcrypt.
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-    (1, 'Compte de démonstration', 'demo@example.com', '$2y$10$LrBEwmV6XbCoyPGqdpSC3uZ4HUb/QceNPKaHERRELUn2Op3uKhU56', 'utilisateur');
+    (1, 'Utilisateur Démo', 'utilisateur@example.com', '$2y$10$XWpJwBB4eVhwrV7HFldRXexOrYN7Yafw1Ff.Hm5HHGm1wOwI/4nTq', 'utilisateur'),
+    (2, 'Gestionnaire Démo', 'gestionnaire@example.com', '$2y$10$9KeAgunAsordWcj6mZocJebNkyEWD2mUyOt3gaaVnDpd9cbrtM7Xy', 'gestionnaire'),
+    (3, 'Administrateur Démo', 'admin@example.com', '$2y$10$VrCLiRv25bbPZbtQ9DShcuMBD1MrBzfN5hxPzT5lRQ9OGN2.b0LrG', 'administrateur');
 INSERT INTO clients (id, first_name, last_name, email, phone, address) VALUES
     (1, 'Marie', 'Rabe', 'marie@example.com', '0340000001', 'Antananarivo'),
     (2, 'Jean', 'Ranaivo', 'jean@example.com', '0340000002', 'Antsirabe');

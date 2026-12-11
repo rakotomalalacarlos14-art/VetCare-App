@@ -28,9 +28,9 @@
 | 3 | Premier « Hello » avec Flight                       | Terminé | 2026-12-08  |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-08  |
 | 5 | Modèle de données et base SQLite                    | Terminé | 2026-12-08  |
-| 6 | Première entité de bout en bout (clients)           | En cours | …          |
-| 7 | Authentification et rôles                            | À faire | …          |
-| 8 | Maquettes et retours visuels                          | À faire | …          |
+| 6 | Première entité de bout en bout (clients)           | Terminé | 2026-12-08  |
+| 7 | Authentification et rôles                            | Terminé | 2026-12-10  |
+| 8 | Maquettes et retours visuels                          | Terminé | 2026-12-11  |
 | 9 | Jalon de fin de séance                               | À faire | …          |
 
 ---
@@ -141,15 +141,15 @@ Utilisateurs, clients, animaux, catégories, produits et prestations, commandes 
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------ | ---- | ---- | ---------------------------------------- |
-| Liste                                                  | [X]  | 08/12/26   | 4172                                       |
-| Pagination                                             | [X]  | 08/12/26   | 4172                                       |
-| Détail                                                | [X]  | 08/12/26   | 4172                                       |
-| Page 404 pour un identifiant inexistant                | [X]  | 08/12/26   | 4172                                       |
-| Formulaire de création avec validation côté serveur | [X]  | 08/12/26   | 4124                                       |
-| Modification                                           | [X]  | 08/12/26   | 4124                                       |
-| Suppression avec confirmation                          | [X]  | 08/12/26   | 4124                                       |
+| Fonction                                               | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------ | ---- | -------- | ---------------------------------------- |
+| Liste                                                  | [X]  | 08/12/26 | 4172                                     |
+| Pagination                                             | [X]  | 08/12/26 | 4172                                     |
+| Détail                                                | [X]  | 08/12/26 | 4172                                     |
+| Page 404 pour un identifiant inexistant                | [X]  | 08/12/26 | 4172                                     |
+| Formulaire de création avec validation côté serveur | [X]  | 08/12/26 | 4124                                     |
+| Modification                                           | [X]  | 08/12/26 | 4124                                     |
+| Suppression avec confirmation                          | [X]  | 08/12/26 | 4124                                     |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -163,28 +163,28 @@ La suppression demande une confirmation et renseigne `deleted_at` sans effacer l
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Inscription                           | [ ]  | …   | …                                       |
-| Connexion avec mot de passe haché    | [ ]  | …   | …                                       |
-| Déconnexion                          | [ ]  | …   | …                                       |
-| Protection des pages selon le rôle   | [ ]  | …   | …                                       |
-| Contrôle des droits sur chaque route | [ ]  | …   | …                                       |
+| Fonction                              | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Inscription                           | [X]  | 10/12/26 | 4172                                     |
+| Connexion avec mot de passe haché    | [X]  | 10/12/26 | 4172                                     |
+| Déconnexion                          | [X]  | 10/12/26 | 4172                                     |
+| Protection des pages selon le rôle   | [X]  | 10/12/26 | 4172                                     |
+| Contrôle des droits sur chaque route | [X]  | 10/12/26 | 4172                                     |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Connectés avec le compte Utilisateur, nous avons tapé directement l'adresse `/clients/1/supprimer`, puis envoyé la suppression avec `curl` : les deux sont refusés (page 403 « Accès refusé ») et le client reste en base. Un visiteur qui ouvre `/clients` est renvoyé vers la connexion. À l'inscription, un champ `role=administrateur` ajouté à la main est ignoré : le compte est créé avec le rôle Utilisateur.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [X] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [X] Messages de succès et d'erreur présents
+- [X] État « liste vide » présent
+- [X] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** couleur principale vert `#1b6b5a` (santé, nature) et rouge `#b42318` réservé à la suppression ; police système (`system-ui`) ; trois niveaux de boutons (principal, danger, lien) ; messages toujours accompagnés d'une icône (✔ / ✖ / ⛔) ; bouton désactivé avec « Enregistrement… » pendant l'envoi. Contraste du texte mesuré : 6,37:1 au minimum (norme WCAG : 4,5:1). Maquettes et charte : `docs/maquettes/`.
 
 ---
 

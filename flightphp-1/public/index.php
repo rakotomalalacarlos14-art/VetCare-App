@@ -6,9 +6,13 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/helpers.php';
 require __DIR__ . '/../app/models/ClientModel.php';
+require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
+require __DIR__ . '/../app/controllers/AuthController.php';
 
-// Session : nécessaire pour les messages de succès/erreur (et plus tard la connexion).
+// Session : garde l'utilisateur connecté et les messages de succès/erreur.
+// Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 // Les vues (pages HTML) sont dans app/views.
@@ -27,22 +31,37 @@ Flight::route('GET /', function () {
 });
 
 // ---------------------------------------------------------------
+// Authentification
+// guest_only : réservé aux visiteurs (un connecté est renvoyé vers /clients).
+// ---------------------------------------------------------------
+$auth = new AuthController();
+
+Flight::route('GET /connexion', guest_only([$auth, 'showLogin']));
+Flight::route('POST /connexion', guest_only([$auth, 'login']));
+Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
+Flight::route('POST /inscription', guest_only([$auth, 'register']));
+Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
+
+// ---------------------------------------------------------------
 // Clients
-// @id:[0-9]+ : l'identifiant doit être un nombre, sinon page 404.
+// allow('rôle', ...) : le droit est vérifié côté serveur sur CHAQUE route
+// (voir le tableau des droits). @id:[0-9]+ : l'identifiant doit être un nombre.
 // ---------------------------------------------------------------
 $clients = new ClientController();
 
-// Lecture (membre 1)
-Flight::route('GET /clients', [$clients, 'index']);
-Flight::route('GET /clients/@id:[0-9]+', [$clients, 'show']);
+// Lecture : utilisateur et plus
+Flight::route('GET /clients', allow('utilisateur', [$clients, 'index']));
+Flight::route('GET /clients/@id:[0-9]+', allow('utilisateur', [$clients, 'show']));
 
-// Écriture (membre 2)
-Flight::route('GET /clients/nouveau', [$clients, 'create']);
-Flight::route('POST /clients', [$clients, 'store']);
-Flight::route('GET /clients/@id:[0-9]+/modifier', [$clients, 'edit']);
-Flight::route('POST /clients/@id:[0-9]+', [$clients, 'update']);
-Flight::route('GET /clients/@id:[0-9]+/supprimer', [$clients, 'confirmDelete']);
-Flight::route('POST /clients/@id:[0-9]+/supprimer', [$clients, 'delete']);
+// Création et modification : utilisateur et plus
+Flight::route('GET /clients/nouveau', allow('utilisateur', [$clients, 'create']));
+Flight::route('POST /clients', allow('utilisateur', [$clients, 'store']));
+Flight::route('GET /clients/@id:[0-9]+/modifier', allow('utilisateur', [$clients, 'edit']));
+Flight::route('POST /clients/@id:[0-9]+', allow('utilisateur', [$clients, 'update']));
+
+// Suppression : gestionnaire et plus
+Flight::route('GET /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'confirmDelete']));
+Flight::route('POST /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'delete']));
 
 // Adresse inexistante ou identifiant introuvable : page 404.
 // halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.
