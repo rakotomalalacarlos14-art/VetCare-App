@@ -64,6 +64,30 @@ Créés par `php database/init.php`. Mot de passe de chaque compte : `password` 
 
 Un compte créé par la page d'inscription a toujours le rôle Utilisateur.
 
+## Démonstration (étape 10)
+
+Avant de commencer, remettre la base à zéro (les données actuelles sont perdues), puis lancer le serveur :
+
+```bash
+php database/init.php --reset
+php -S localhost:8000 -t public
+```
+
+Avec ces données, les montants attendus sont ceux indiqués ci-dessous.
+
+| # | Compte | Faire | Résultat attendu |
+| --- | --- | --- | --- |
+| 1 | Nouveau compte | **Inscription** : nom, e-mail, mot de passe de 8 caractères ou plus. Puis **Déconnexion** et **Connexion** avec ce compte. | « ✔ Votre compte a été créé », puis « ✔ Vous êtes connecté » ; le nom et le rôle Utilisateur s'affichent en haut. |
+| 2 | Nouveau compte | **Clients › + Nouveau client** : prénom, nom, et un e-mail **sans @** (erreur volontaire). Corriger l'e-mail, puis Enregistrer. | D'abord « ✖ 1 champ à corriger », le reste de la saisie est conservé. Ensuite « ✔ Le client a été créé ». |
+| 3 | Nouveau compte | **Commandes › + Nouvelle commande** : ce client, « Vermifuge (boîte de 4) » × 2, **Ajouter une ligne**, « Consultation » × 1. Enregistrer, puis **Valider la commande**. | Total **54 000 Ar** (2 × 12 000 + 30 000), puis statut « Validée ». |
+| 4 | Nouveau compte | **Commandes** : Statut « Validées ou livrées », puis clic sur l'en-tête **Total**. Ouvrir la commande. | Seules les commandes validées ou livrées, triées par total (▲). Le détail s'ouvre ; « Retour à la liste » garde le filtre et le tri. |
+| 5 | Nouveau compte | Fiche du client, puis taper à la main l'adresse `/clients/<numéro>/supprimer`. | Page « ⛔ Accès refusé » : action réservée au rôle Gestionnaire. |
+| 6 | `gestionnaire@example.com` | Fiche du même client › **Supprimer** › **Confirmer la suppression**. Puis ouvrir la commande de l'étape 3. | Une page de confirmation, puis « ✔ L'élément a été supprimé de la liste ». Le client n'est plus dans la liste, mais la commande reste lisible, avec le client marqué « (archivé) ». |
+| 7 | `gestionnaire@example.com` | **Tableau de bord** (« Ce mois »), puis clic sur le chiffre d'affaires. | **54 000 Ar** sur le tableau de bord, et « 1 commande trouvée, montant total : 54 000 Ar » dans la liste ouverte. |
+| 8 | Nouveau compte | **Profil** (clic sur son nom) › Changer mon mot de passe, d'abord avec un ancien mot de passe faux, puis avec le bon. Se reconnecter. | D'abord « L'ancien mot de passe est incorrect », puis « ✔ Votre mot de passe a été modifié ». La connexion marche avec le nouveau mot de passe. |
+
+Mot de passe des comptes de démonstration : `password`.
+
 ## Routes disponibles
 
 Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/index.php`). Un visiteur non connecté est renvoyé vers `/connexion` ; un rôle insuffisant reçoit une page 403 « Accès refusé ».
