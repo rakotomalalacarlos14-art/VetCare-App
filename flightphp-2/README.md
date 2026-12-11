@@ -1,0 +1,86 @@
+# VetCare – Niveau 2 (flightphp-2)
+
+Application complète : reprend le niveau 1 (inscription, connexion, rôles, clients et animaux) et ajoute les produits et catégories, les commandes, le tri, la recherche et les filtres, le tableau de bord et le profil.
+
+Technologies : FlightPHP 3 + SQLite.
+
+> Le niveau 1 reste disponible, inchangé, dans le dossier `flightphp-1/`.
+
+## Prérequis
+
+- PHP 8.1 ou plus, avec l'extension `pdo_sqlite` (vérifier avec `php -m | grep sqlite`)
+- Composer 2
+
+## Installation et lancement
+
+```bash
+cd flightphp-2
+composer install                      # installe FlightPHP dans vendor/
+php -S localhost:8000 -t public       # lance le serveur de développement
+```
+
+Ouvrir ensuite <http://localhost:8000> dans le navigateur.
+
+## Organisation des fichiers
+
+| Fichier / dossier | Rôle |
+| --- | --- |
+| `public/index.php` | Point d'entrée unique : déclare les routes et lance Flight |
+| `public/css/style.css` | Style commun |
+| `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur), `csrf_check()`, et la gestion des rôles : `current_user()`, `can()`, `allow()` |
+| `app/models/` | Accès à la base (requêtes SQL) : `ClientModel.php`, `UserModel.php` |
+| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue : `ClientController.php`, `AuthController.php` |
+| `app/views/` | Pages HTML ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
+| `database/` | `schema.sql`, `seed.sql`, `init.php` (création de la base), `connection.php` (PDO) |
+| `composer.json` | Liste des dépendances du projet (FlightPHP) |
+| `composer.lock` | Versions exactes installées, pour que les deux membres aient les mêmes |
+| `vendor/` | Bibliothèques installées par Composer (non versionné) |
+
+## Comptes de démonstration
+
+Créés par `php database/init.php`. Mot de passe de chaque compte : `password` (démonstration uniquement).
+
+| E-mail | Rôle | Peut supprimer un client ? |
+| --- | --- | --- |
+| `utilisateur@example.com` | Utilisateur | Non (page « Accès refusé ») |
+| `gestionnaire@example.com` | Gestionnaire | Oui |
+| `admin@example.com` | Administrateur | Oui |
+
+Un compte créé par la page d'inscription a toujours le rôle Utilisateur.
+
+## Routes disponibles
+
+Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/index.php`). Un visiteur non connecté est renvoyé vers `/connexion` ; un rôle insuffisant reçoit une page 403 « Accès refusé ».
+
+| Méthode | Adresse | Écran | Accès |
+| --- | --- | --- | --- |
+| GET | `/` | Accueil | tout le monde |
+| GET, POST | `/connexion` | Connexion | visiteur |
+| GET, POST | `/inscription` | Inscription (rôle Utilisateur) | visiteur |
+| POST | `/deconnexion` | Déconnexion | connecté |
+| GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
+| GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | utilisateur et plus |
+| GET, POST | `/clients/nouveau`, `/clients` | Création d'un client | utilisateur et plus |
+| GET, POST | `/clients/@id/modifier`, `/clients/@id` | Modification d'un client | utilisateur et plus |
+| GET, POST | `/clients/@id/supprimer` | Confirmation puis suppression logique (`deleted_at`) | gestionnaire et plus |
+| — | toute autre adresse, ou id inexistant | Page 404 « Page introuvable » | — |
+
+## Base de données SQLite
+
+### Modèle de données (MCD)
+
+![MCD de VetCare](modele_dessin/MCD.png)
+
+Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). Le même modèle, avec le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
+
+### Création de la base
+
+Les fichiers `schema.sql` et `seed.sql` permettent de créer une base locale de démonstration. Depuis `flightphp-2/` (seul PHP est nécessaire, pas la commande `sqlite3`) :
+
+```bash
+php database/init.php            # crée database/vetcare.sqlite (schema.sql puis seed.sql)
+php database/init.php --reset    # supprime la base existante et la recrée
+php -r '$pdo = require "database/connection.php"; echo "Clients : " . $pdo->query("SELECT COUNT(*) FROM clients")->fetchColumn() . PHP_EOL;'
+```
+
+Sans `--reset`, le script refuse d'écraser une base existante. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient un compte par rôle (voir « Comptes de démonstration »). Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères.

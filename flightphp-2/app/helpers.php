@@ -1,0 +1,165 @@
+<?php
+// Petites fonctions utilisées partout dans l'application.
+
+declare(strict_types=1);
+
+/** Échappe un texte avant de l'afficher dans le HTML (protection XSS). */
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+/**
+ * Affiche une vue à l'intérieur de la mise en page commune (layout.php).
+ * Exemple : render('clients/list', ['title' => 'Clients', 'clients' => $clients]);
+ */
+function render(string $view, array $data = []): void
+{
+    echo page($view, $data);
+}
+
+/** Construit le HTML complet d'une page (vue + mise en page) sans l'afficher. */
+function page(string $view, array $data = []): string
+{
+    $data['content'] = Flight::view()->fetch($view, $data);
+    return Flight::view()->fetch('layout', $data + ['flash' => take_flash()]);
+}
+
+/** Enregistre un message à afficher sur la page suivante. $type : 'success' ou 'error'. */
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+}
+
+/** Récupère le message enregistré (puis l'efface pour qu'il ne s'affiche qu'une fois). */
+function take_flash(): ?array
+{
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
+/** Transforme une date SQL (2026-12-08 ou 2026-12-08 10:30:00) en date française (08/12/2026). */
+function date_fr(?string $date): string
+{
+    if ($date === null || $date === '') {
+        return '';
+    }
+    $time = strtotime($date);
+    return $time === false ? '' : date('d/m/Y', $time);
+}
+
+/** Jeton de session pour les formulaires. */
+function csrf_token(): string
+{
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/** Vérifie le jeton CSRF d'un formulaire POST ; sinon, arrête avec une page 403. */
+function csrf_check(): void
+{
+    $token = $_POST['csrf_token'] ?? '';
+    if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
+        Flight::halt(403, page('errors/403', [
+            'title'   => 'Formulaire expiré',
+            'message' => 'Le formulaire a expiré ou est invalide. Revenez en arrière, rechargez la page et réessayez.',
+        ]));
+    }
+}
+
+// ================= Authentification et rôles =================
+
+/** Niveau de chaque rôle : un rôle a tous les droits des rôles de niveau inférieur. */
+const ROLE_LEVELS = [
+    'utilisateur'    => 1,
+    'gestionnaire'   => 2,
+    'administrateur' => 3,
+];
+
+/** Libellé affiché pour chaque rôle. */
+const ROLE_LABELS = [
+    'utilisateur'    => 'Utilisateur',
+    'gestionnaire'   => 'Gestionnaire',
+    'administrateur' => 'Administrateur',
+];
+
+/**
+ * Utilisateur connecté (id, name, email, role), ou null pour un visiteur.
+ * Le rôle est relu en base à chaque requête : il ne vient jamais du navigateur.
+ */
+function current_user(): ?array
+{
+    static $user = false;
+
+    if ($user === false) {
+        $id = $_SESSION['user_id'] ?? null;
+        $user = is_int($id) ? (new UserModel(Flight::db()))->findById($id) : null;
+    }
+
+    return $user;
+}
+
+/** Vrai si l'utilisateur connecté a au moins le rôle demandé. */
+function can(string $role): bool
+{
+    $user = current_user();
+
+    return $user !== null && ROLE_LEVELS[$user['role']] >= ROLE_LEVELS[$role];
+}
+
+/** Ouvre la session d'un utilisateur. */
+function login_user(int $id): void
+{
+    // Nouvel identifiant de session après la connexion (protection contre la fixation de session).
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $id;
+}
+
+/** Ferme la session. */
+function logout_user(): void
+{
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+
+/**
+ * Protège une route : à utiliser dans index.php.
+ * - visiteur (non connecté) : renvoyé vers la page de connexion ;
+ * - rôle insuffisant : page 403 « Accès refusé ».
+ * Exemple : Flight::route('GET /clients', allow('utilisateur', [$clients, 'index']));
+ */
+function allow(string $role, callable $action): Closure
+{
+    return function (...$params) use ($role, $action) {
+        if (current_user() === null) {
+            flash('error', 'Veuillez vous connecter pour accéder à cette page.');
+            Flight::redirect('/connexion', 303);
+            return;
+        }
+
+        if (!can($role)) {
+            Flight::halt(403, page('errors/403', [
+                'title'   => 'Accès refusé',
+                'message' => "Votre rôle ne vous permet pas d'effectuer cette action. Elle est réservée au rôle « "
+                    . ROLE_LABELS[$role] . " » ou supérieur.",
+            ]));
+        }
+
+        $action(...$params);
+    };
+}
+
+/** Protège une page réservée aux visiteurs (connexion, inscription) : un connecté est renvoyé vers les clients. */
+function guest_only(callable $action): Closure
+{
+    return function (...$params) use ($action) {
+        if (current_user() !== null) {
+            Flight::redirect('/clients', 303);
+            return;
+        }
+        $action(...$params);
+    };
+}
