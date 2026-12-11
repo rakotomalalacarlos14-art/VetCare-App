@@ -99,4 +99,46 @@ class DashboardModel
 
         return ['revenue' => (int) $row['revenue'], 'orders' => (int) $row['orders']];
     }
+
+    /**
+     * Nombre de commandes en attente : les brouillons, qui restent à valider.
+     * Aucune période ici : un vieux brouillon oublié doit rester visible.
+     */
+    public function pendingCount(): int
+    {
+        return (int) $this->db->query(
+            "SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND status = 'draft'"
+        )->fetchColumn();
+    }
+
+    /** Les $limit commandes en attente les plus anciennes, à traiter en premier. */
+    public function oldestPending(int $limit): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT o.id, o.created_at, c.first_name, c.last_name,
+                    COALESCE((SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = o.id), 0) AS total
+             FROM orders o
+             JOIN clients c ON c.id = o.client_id
+             WHERE o.deleted_at IS NULL AND o.status = 'draft'
+             ORDER BY o.created_at, o.id
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Date à Madagascar (AAAA-MM-JJ) d'un instant UTC enregistré dans la base. */
+    public static function localDay(string $utc): string
+    {
+        return (new DateTimeImmutable($utc, new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone(self::TIMEZONE))->format('Y-m-d');
+    }
+
+    /** Attente en jours entre la création (instant UTC) et $today (date locale) : « aujourd'hui », « 3 jours ». */
+    public static function waitingSince(string $createdUtc, string $today): string
+    {
+        $days = (int) (new DateTimeImmutable(self::localDay($createdUtc)))->diff(new DateTimeImmutable($today))->format('%r%a');
+        return $days <= 0 ? "aujourd'hui" : $days . ' jour' . ($days > 1 ? 's' : '');
+    }
 }
