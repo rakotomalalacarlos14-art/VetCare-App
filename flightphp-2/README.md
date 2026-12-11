@@ -72,6 +72,16 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET, POST | `/produits/@id/modifier`, `/produits/@id` | Modification d'un produit | gestionnaire et plus |
 | — | toute autre adresse, ou id inexistant | Page 404 « Page introuvable » | — |
 
+## Tests
+
+Depuis le dossier `flightphp-2`, avec la base déjà créée :
+
+```bash
+php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modifié depuis le profil
+```
+
+Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)
