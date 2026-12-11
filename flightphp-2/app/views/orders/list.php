@@ -3,7 +3,7 @@
     <a class="btn" href="/commandes/nouveau">+ Nouvelle commande</a>
 </div>
 <?php if ($total === 0): ?>
-    <div class="empty-state">
+    <div class="empty-state" role="status">
         <p><strong>Aucune commande pour le moment.</strong></p>
         <p>Cliquez sur « Nouvelle commande » pour enregistrer votre premier brouillon.</p>
     </div>

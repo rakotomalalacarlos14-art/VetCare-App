@@ -220,11 +220,11 @@ aucune migration ni réinitialisation n'est nécessaire.
 
 - [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [x] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** listes clients et produits (recherche, tri et pagination), fiches client et produit, formulaire client après erreur puis enregistrement. Essais réalisés dans Chrome sur une copie temporaire ; Retour, Avancer et Rafraîchir conservent le contexte, et le rafraîchissement après création n'ajoute aucun doublon.
 
@@ -251,6 +251,19 @@ Vérification : 35 contrôles dans Chrome, 72 contrôles HTTP et 18 contrôles P
 des états d'erreur réussis. La base temporaire confirme une seule création après
 rafraîchissement. Les tests de navigation, des commandes, des suppressions et des
 droits du profil passent toujours. Restent les messages et autres retours visuels.
+
+Partie 3 réalisée : messages de succès et d'erreur identifiés par texte et icône,
+avec focus sur le retour principal ; chargement et occupation du formulaire
+signalés pendant l'envoi. La recherche annonce son chargement et sa fin ; un échec
+affiche une consigne de reprise et conserve les résultats précédents. Les listes
+vides et la corbeille donnent une consigne. Les erreurs prises en charge par Flight
+affichent une page simple sans diagnostic technique, même si la base est indisponible ;
+les détails sont conservés dans le journal PHP.
+
+Vérification : 25 contrôles Chrome et 23 contrôles HTTP sur copies temporaires
+réussis, dont le double envoi, la reprise après erreur réseau, la session expirée,
+les listes vides et les erreurs serveur simulées. Les suites PHP existantes
+passent toujours. La vérification finale reste à réaliser avant de terminer l'étape 8.
 
 ---
 

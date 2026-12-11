@@ -15,6 +15,7 @@ document.addEventListener('submit', function (event) {
         return;
     }
     form.dataset.submitting = 'true';
+    form.setAttribute('aria-busy', 'true');
 
     var button = form.querySelector('button[type="submit"]');
     if (button) {
@@ -30,6 +31,7 @@ document.addEventListener('submit', function (event) {
 window.addEventListener('pageshow', function () {
     document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
         form.dataset.submitting = 'false';
+        form.removeAttribute('aria-busy');
         var button = form.querySelector('button[type="submit"]');
         if (button && button.dataset.label) {
             button.textContent = button.dataset.label;
@@ -37,6 +39,15 @@ window.addEventListener('pageshow', function () {
             button.removeAttribute('aria-busy');
         }
     });
+});
+
+// Rendre le message principal atteignable immédiatement au clavier et à la lecture vocale.
+document.addEventListener('DOMContentLoaded', function () {
+    var feedback = document.querySelector('main .form-error[role="alert"], main .flash');
+    if (feedback) {
+        feedback.setAttribute('tabindex', '-1');
+        feedback.focus();
+    }
 });
 
 // Recherche « en direct » avec délai de déclenchement (debounce).
@@ -56,6 +67,20 @@ window.addEventListener('pageshow', function () {
         var timer = null;
         var pending = null; // requête en cours, annulée si une nouvelle arrive
         var revision = 0;
+        var feedback = document.createElement('p');
+        feedback.className = 'search-feedback';
+        feedback.setAttribute('role', 'status');
+        feedback.setAttribute('aria-live', 'polite');
+        feedback.hidden = true;
+        form.insertAdjacentElement('afterend', feedback);
+
+        function announce(message, isError) {
+            feedback.textContent = message;
+            feedback.hidden = false;
+            feedback.classList.toggle('form-error', isError);
+            feedback.setAttribute('role', isError ? 'alert' : 'status');
+            feedback.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+        }
 
         function cancelPending() {
             clearTimeout(timer);
@@ -65,6 +90,7 @@ window.addEventListener('pageshow', function () {
                 pending = null;
             }
             results.removeAttribute('aria-busy');
+            feedback.hidden = true;
         }
 
         function load() {
@@ -81,11 +107,20 @@ window.addEventListener('pageshow', function () {
 
             pending = new AbortController();
             results.setAttribute('aria-busy', 'true');
+            announce('Recherche en cours…', false);
 
             fetch(url, { signal: pending.signal, credentials: 'same-origin' })
-                .then(function (response) { return response.text(); })
+                .then(function (response) {
+                    if (requestRevision !== revision) return null;
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                        return null;
+                    }
+                    if (!response.ok) throw new Error('Recherche indisponible');
+                    return response.text();
+                })
                 .then(function (html) {
-                    if (requestRevision !== revision) {
+                    if (html === null || requestRevision !== revision) {
                         return; // une recherche plus récente ou un changement de page l'a remplacée
                     }
                     var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('results');
@@ -95,11 +130,13 @@ window.addEventListener('pageshow', function () {
                     }
                     results.innerHTML = fresh.innerHTML;
                     results.removeAttribute('aria-busy');
+                    announce('Recherche terminée.', false);
                     history.replaceState(history.state, '', url);
                 })
                 .catch(function (error) {
                     if (error.name !== 'AbortError' && requestRevision === revision) {
-                        window.location.href = url;
+                        results.removeAttribute('aria-busy');
+                        announce('✖ La recherche n’a pas abouti. Vérifiez votre connexion puis cliquez sur Appliquer pour réessayer. Les résultats précédents sont conservés.', true);
                     }
                 });
         }

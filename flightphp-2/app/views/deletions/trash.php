@@ -1,7 +1,10 @@
 <h1>Corbeille</h1>
 <p>Clients, produits et commandes archivés. L’administrateur peut demander leur suppression définitive ; les références à conserver peuvent bloquer cette action.</p>
 <?php if ($total === 0): ?>
-    <div class="empty-state"><p>La corbeille est vide.</p></div>
+    <div class="empty-state" role="status">
+        <p><strong>La corbeille est vide.</strong></p>
+        <p>Les éléments apparaîtront ici après leur suppression depuis une fiche client, produit ou commande.</p>
+    </div>
 <?php else: ?>
     <p><?= (int) $total ?> élément<?= $total > 1 ? 's' : '' ?> archivé<?= $total > 1 ? 's' : '' ?></p>
     <div class="order-table-scroll" role="region" aria-label="Éléments de la corbeille" tabindex="0">

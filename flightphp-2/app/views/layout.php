@@ -42,8 +42,8 @@
 
     <main class="container">
         <?php if (!empty($flash)): ?>
-            <div class="flash flash-<?= e($flash['type']) ?>" role="status">
-                <?= $flash['type'] === 'success' ? '✔' : '✖' ?> <?= e($flash['message']) ?>
+            <div class="flash flash-<?= e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>" tabindex="-1">
+                <strong><?= $flash['type'] === 'success' ? '✔ Succès :' : '✖ Erreur :' ?></strong> <?= e($flash['message']) ?>
             </div>
         <?php endif; ?>
 

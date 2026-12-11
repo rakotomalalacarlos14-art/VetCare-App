@@ -44,7 +44,7 @@
         <p><a class="btn" href="/clients">Réinitialiser la recherche</a></p>
     </div>
 <?php elseif ($total === 0): ?>
-    <div class="empty-state">
+    <div class="empty-state" role="status">
         <p><strong>Aucun client pour le moment.</strong></p>
         <p>Cliquez sur « Nouveau client » pour enregistrer le premier propriétaire.</p>
     </div>

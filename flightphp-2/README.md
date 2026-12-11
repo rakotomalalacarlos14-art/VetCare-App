@@ -343,6 +343,34 @@ Chrome couvrent Retour, Avancer, Rafraîchir, la recherche en direct, la paginat
 la correction d'un formulaire et l'absence de double création. Les autres retours
 visuels et messages seront complétés dans les parties suivantes.
 
+### Messages et retours visuels (étape 8 — partie 3)
+
+Les messages après action indiquent explicitement **Succès** ou **Erreur**, avec
+du texte et une icône. Le message principal reçoit le focus au chargement de la
+page ; les erreurs utilisent `role="alert"` et les succès `role="status"`.
+Les erreurs de formulaire gardent leurs indications près des champs concernés.
+
+Pendant un envoi, le formulaire est marqué occupé et son bouton affiche son
+texte de chargement, avec une animation. Il est désactivé pour éviter un second
+envoi, puis réactivé au retour dans l'historique. Pendant une recherche en direct,
+un message « Recherche en cours… » accompagne l'indicateur sur les résultats,
+puis « Recherche terminée. » confirme la mise à jour.
+
+Si la recherche échoue, un message explique comment réessayer avec **Appliquer** ;
+les résultats précédents et l'adresse de la dernière recherche réussie sont
+conservés. Une nouvelle recherche réussie retire l'état d'erreur. Une session
+expirée ramène à la page de connexion.
+
+Les listes vides proposent une consigne adaptée : création d'un élément,
+réinitialisation des filtres, ou explication du contenu de la corbeille.
+Les exceptions prises en charge par Flight affichent une page 500 simple avec
+un retour à l'accueil. Le diagnostic reste dans le journal PHP ; le rendu ne
+dépend pas de la base, pour fonctionner même lorsqu'elle est indisponible.
+
+Vérification sur copies temporaires : 25 contrôles dans Chrome et 23 contrôles
+HTTP réussis, avec simulation d'erreurs réseau et serveur. Les suites PHP
+existantes passent toujours. La vérification finale de l'étape reste à réaliser.
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)
