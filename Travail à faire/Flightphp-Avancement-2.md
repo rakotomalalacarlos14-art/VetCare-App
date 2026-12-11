@@ -39,7 +39,7 @@
 | 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
-| 4 | Formulaires complets | À faire | … |
+| 4 | Formulaires complets | Terminé | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
@@ -129,15 +129,23 @@ Le modèle ajoute alors `AND p.category_id = :categorie` à la requête prépar�
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Client (nouveau, modifier) | Prénom et nom obligatoires, 100 caractères max ; e-mail facultatif, format valide, 254 max ; téléphone facultatif, chiffres, espaces, `+ ( ) -` avec au moins un chiffre, 30 max ; adresse facultative, 255 max | « Le prénom est obligatoire. » ; « Le nom est obligatoire. » ; « Veuillez saisir une adresse e-mail valide. » ; « Veuillez saisir un numéro de téléphone valide. » ; « Ce champ ne doit pas dépasser N caractères. » |
+| Produit (nouveau, modifier) | Nom obligatoire, 100 max ; catégorie obligatoire et existante ; type « Produit » ou « Prestation » ; prix obligatoire, entier ≥ 0 en ariary (espaces acceptés : « 8 500 ») ; stock obligatoire pour un produit, entier ≥ 0 ; une prestation est enregistrée sans stock | « Le nom est obligatoire. » ; « Veuillez choisir une catégorie. » ; « Veuillez choisir « Produit » ou « Prestation ». » ; « Le prix est obligatoire. » ; « Le prix doit être un nombre entier positif (en ariary, sans virgule). » ; « Le stock est obligatoire pour un produit. » ; « Le stock doit être un nombre entier positif ou nul. » |
+| Inscription | Nom obligatoire, 100 max ; e-mail obligatoire, valide, 254 max, pas déjà utilisé ; mot de passe de 8 à 72 caractères ; confirmation identique ; le rôle n'est jamais lu (toujours « Utilisateur ») | « Le nom est obligatoire. » ; « L'adresse e-mail est obligatoire. » ; « Cette adresse e-mail est déjà utilisée. » ; « Le mot de passe doit contenir au moins 8 caractères. » ; « Le mot de passe ne doit pas dépasser 72 caractères. » ; « Les deux mots de passe ne sont pas identiques. » |
+| Connexion | E-mail et mot de passe obligatoires ; vérification avec `password_verify` | Un seul message neutre : « E-mail ou mot de passe incorrect. » (on ne dit pas lequel est faux, pour ne pas révéler qu'un compte existe) |
+| Profil (nom, e-mail) | Nom obligatoire, 100 max ; e-mail obligatoire, valide, 254 max, pas utilisé par un autre compte ; seuls `name` et `email` sont lus (rôle et id ignorés) | « Le nom est obligatoire. » ; « Veuillez saisir une adresse e-mail valide. » ; « Cette adresse e-mail est déjà utilisée. » |
+| Changement de mot de passe | Ancien mot de passe correct ; nouveau de 8 à 72 caractères et différent de l'ancien ; confirmation identique | « L'ancien mot de passe est incorrect. » ; « Le nouveau mot de passe doit être différent de l'ancien. » ; « Les deux mots de passe ne sont pas identiques. » |
+| Tous les formulaires | Jeton CSRF valide ; formulaires de création : jeton à usage unique (double envoi) | Page 403 « Le formulaire a expiré ou est invalide… » ; « Ce formulaire avait déjà été envoyé : le client n'a pas été créé une deuxième fois. » ; « Ce formulaire a expiré. Vérifiez les informations, puis cliquez à nouveau sur « Enregistrer ». » |
+
+Chaque erreur s'affiche sous le champ concerné, et un résumé en haut du formulaire (« ✖ N champs à corriger ») donne un lien vers chaque champ. Les mêmes limites sont appliquées par le navigateur (`required`, `maxlength`, `minlength`) et par le serveur, car elles viennent des mêmes constantes. Le script `php tests/formulaires_test.php` vérifie tout cela, en envoyant aussi des données qui contournent le navigateur.
 
 ---
 
@@ -280,6 +288,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
 | 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
 | 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut laissé pour les commandes (étape 2, 4124) |
+| 4 | Claude (Claude Code) | Vérifier et compléter les formulaires : résumé des erreurs avec liens, saisie conservée, jeton à usage unique contre le double envoi, limites identiques navigateur/serveur, script de test | Tests dans Chrome (focus sur le résumé, liens vers les champs) ; 5 envois simultanés = 1 seul enregistrement ; envois qui contournent le navigateur (nom de 10 000 caractères, mot de passe de 90 caractères) ; chaque test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Faille trouvée et corrigée : bcrypt ignore la fin d'un mot de passe au-delà de 72 octets, donc refus au-delà de 72 caractères ; une erreur dans le test lui-même (`location()` lisait une variable vide) repérée et corrigée |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
