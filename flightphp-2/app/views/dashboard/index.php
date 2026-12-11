@@ -3,6 +3,7 @@
  * Tableau de bord.
  * Variables : $today (AAAA-MM-JJ), $todayByStatus ([statut => nombre]), $todayCount (hors annulées),
  * $period (from, to, choice, du, au, errors : voir DashboardController::readPeriod), $revenue (['revenue' => ariary, 'orders' => nombre]),
+ * $series (évolution du chiffre d'affaires, affichée par chart.php),
  * $pendingCount (toutes les commandes en attente), $pending (les plus anciennes d'entre elles).
  */
 ?>
@@ -69,6 +70,8 @@
             </p>
         </div>
     </div>
+
+    <?php require __DIR__ . '/chart.php'; ?>
 </section>
 
 <h2>Commandes à traiter en premier</h2>

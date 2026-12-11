@@ -28,6 +28,7 @@ class DashboardController
             'todayCount'    => array_sum($todayByStatus) - $todayByStatus['cancelled'],
             'period'        => $period,
             'revenue'       => $revenue,
+            'series'        => $model->revenueSeries($period['from'], $period['to'], $today),
             'pendingCount'  => $model->pendingCount(),
             'pending'       => $model->oldestPending(self::PENDING_SHOWN),
         ]);

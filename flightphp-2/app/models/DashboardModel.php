@@ -185,4 +185,88 @@ class DashboardModel
         $days = (int) (new DateTimeImmutable(self::localDay($createdUtc)))->diff(new DateTimeImmutable($today))->format('%r%a');
         return $days <= 0 ? "aujourd'hui" : $days . ' jour' . ($days > 1 ? 's' : '');
     }
+
+    /** Au-delà de ces durées (en jours), le graphique passe des jours aux mois, puis aux années. */
+    private const MAX_DAYS_BY_DAY = 62;
+    private const MAX_DAYS_BY_MONTH = 1100; // 3 ans
+
+    private const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+        'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    private const MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+    /**
+     * Évolution du chiffre d'affaires entre deux jours locaux inclus, pour le graphique.
+     * Mêmes règles que revenue() : la somme des points est égale au chiffre d'affaires de la période.
+     * Les jours à venir sont retirés (une barre à 0 ferait croire à une journée sans vente).
+     * Retourne ['unit' => 'jour'|'mois'|'année', 'points' => [['short', 'label', 'revenue', 'orders'], ...]].
+     */
+    public function revenueSeries(string $fromDay, string $toDay, string $today): array
+    {
+        $toDay = min($toDay, $today);
+        if ($fromDay > $toDay) {
+            return ['unit' => 'jour', 'points' => []];
+        }
+
+        $start = new DateTimeImmutable($fromDay);
+        $end = new DateTimeImmutable($toDay);
+        $days = $start->diff($end)->days + 1;
+        // Format SQL, format PHP de la même clé, et dernier jour de chaque barre.
+        [$unit, $sqlFormat, $phpFormat, $lastDay] = match (true) {
+            $days <= self::MAX_DAYS_BY_DAY   => ['jour', '%Y-%m-%d', 'Y-m-d', 'today'],
+            $days <= self::MAX_DAYS_BY_MONTH => ['mois', '%Y-%m', 'Y-m', 'last day of this month'],
+            default                          => ['année', '%Y', 'Y', 'last day of december this year'],
+        };
+
+        [$fromUtc, $toUtc] = self::rangeBoundsUtc($fromDay, $toDay);
+        $in = implode(', ', array_map(fn ($s) => "'$s'", self::REVENUE_STATUSES)); // constantes, pas de saisie
+        $stmt = $this->db->prepare(
+            // '+3 hours' : UTC vers l'heure de Madagascar (pas de changement d'heure en été).
+            "SELECT strftime('$sqlFormat', o.created_at, '+3 hours') AS bucket,
+                    SUM(l.quantity * l.unit_price) AS revenue,
+                    COUNT(DISTINCT o.id) AS orders
+             FROM orders o
+             JOIN order_lines l ON l.order_id = o.id
+             WHERE o.deleted_at IS NULL
+               AND o.status IN ($in)
+               AND o.created_at >= :from AND o.created_at < :to
+             GROUP BY bucket"
+        );
+        $stmt->execute([':from' => $fromUtc, ':to' => $toUtc]);
+        $rows = $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+
+        // Un point par jour, mois ou année, même sans vente : les trous doivent se voir.
+        $points = [];
+        for ($first = $start; $first <= $end; $first = $last->modify('+1 day')) {
+            $bucketEnd = $first->modify($lastDay);
+            $last = min($bucketEnd, $end);
+            $row = $rows[$first->format($phpFormat)] ?? ['revenue' => 0, 'orders' => 0];
+            $month = (int) $first->format('n') - 1;
+            [$short, $label, $bucketStart] = match ($unit) {
+                'jour' => [$first->format('d/m'), $first->format('d/m/Y'), $first],
+                'mois' => [self::MONTHS_SHORT[$month] . $first->format(' y'), self::MONTHS[$month] . $first->format(' Y'), $first->modify('first day of this month')],
+                default => [$first->format('Y'), $first->format('Y'), $first->modify('first day of january this year')],
+            };
+            if ($first > $bucketStart || $last < $bucketEnd) { // mois ou année en partie hors de la période
+                $label .= ' (du ' . $first->format('d/m') . ' au ' . $last->format('d/m') . ')';
+            }
+            $points[] = ['short' => $short, 'label' => $label, 'revenue' => (int) $row['revenue'], 'orders' => (int) $row['orders']];
+        }
+        return ['unit' => $unit, 'points' => $points];
+    }
+
+    /** Graduations rondes de l'axe vertical, de 0 jusqu'au-dessus de $max : [0, 10000, 20000, ...]. */
+    public static function axisTicks(int $max): array
+    {
+        $raw = max($max, 1) / 4;
+        $power = 10 ** floor(log10($raw));
+        $step = 10 * $power;
+        foreach ([1, 2, 5] as $factor) {
+            if ($raw <= $factor * $power) {
+                $step = $factor * $power;
+                break;
+            }
+        }
+        $step = max(1, (int) round($step));
+        return range(0, (int) ceil($max / $step) * $step, $step);
+    }
 }
