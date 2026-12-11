@@ -16,7 +16,7 @@ class DashboardModel
      * Statuts comptés dans le chiffre d'affaires : la vente est confirmée.
      * Un brouillon n'est pas encore une vente ; une commande annulée n'en est plus une.
      */
-    public const REVENUE_STATUSES = ['validated', 'delivered'];
+    public const REVENUE_STATUSES = OrderModel::SALE_STATUSES;
 
     public function __construct(private PDO $db)
     {

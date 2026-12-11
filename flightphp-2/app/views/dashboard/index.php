@@ -12,7 +12,7 @@
 <div class="stats">
     <section class="card stat">
         <h2>Commandes du jour</h2>
-        <p class="stat-value"><?= $todayCount ?></p>
+        <p class="stat-value"><a href="<?= e(list_url('/commandes', ['statut' => 'non-annulees', 'du' => $today, 'au' => $today])) ?>" aria-label="<?= $todayCount ?> : voir les commandes du jour"><?= $todayCount ?></a></p>
         <p class="muted">
             <?= e(date_fr($today)) ?> :
             <?= $todayByStatus['draft'] ?> brouillon<?= $todayByStatus['draft'] > 1 ? 's' : '' ?>,
@@ -26,7 +26,7 @@
 
     <section class="card stat">
         <h2>Commandes en attente</h2>
-        <p class="stat-value"><?= $pendingCount ?></p>
+        <p class="stat-value"><a href="/commandes?statut=draft" aria-label="<?= $pendingCount ?> : voir les commandes en attente"><?= $pendingCount ?></a></p>
         <p class="muted">Brouillon<?= $pendingCount > 1 ? 's' : '' ?> à valider, toutes dates confondues</p>
     </section>
 </div>
@@ -61,7 +61,7 @@
     <div class="stats">
         <div class="card stat">
             <h3>Chiffre d'affaires</h3>
-            <p class="stat-value"><?= e(money($revenue['revenue'])) ?></p>
+            <p class="stat-value"><a href="<?= e(list_url('/commandes', ['statut' => 'ventes', 'du' => $period['from'], 'au' => $period['to']])) ?>" aria-label="<?= e(money($revenue['revenue'])) ?> : voir les commandes comptées"><?= e(money($revenue['revenue'])) ?></a></p>
             <p class="muted">
                 <?= $period['from'] === $period['to']
                     ? 'Le ' . e(date_fr($period['from']))
@@ -89,7 +89,7 @@
                     <tr>
                         <td><a href="/commandes/<?= (int) $order['id'] ?>">N°<?= (int) $order['id'] ?></a></td>
                         <td><?= e($order['first_name'] . ' ' . $order['last_name']) ?></td>
-                        <td><?= e(date_fr(DashboardModel::localDay($order['created_at']))) ?></td>
+                        <td><?= e(local_date_fr($order['created_at'])) ?></td>
                         <td><?= e(DashboardModel::waitingSince($order['created_at'], $today)) ?></td>
                         <td class="num"><?= e(money((int) $order['total'])) ?></td>
                     </tr>

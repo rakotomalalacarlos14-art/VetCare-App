@@ -68,6 +68,7 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .period-choices a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid #1b6b5a; border-radius: 4px; background: #fff; color: #1b6b5a; text-decoration: none; }
 .period-choices a[aria-current] { background: #1b6b5a; color: #fff; font-weight: 600; }
 .stat-value { font-size: 2.25rem; font-weight: 700; margin: 0.25rem 0; color: #1f2933; }
+.stat-value a { color: inherit; text-decoration-color: #1b6b5a; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 .search-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid #d9e2ec; border-radius: 4px; }
 .search-bar .form-field { margin: 0; flex: 1 1 16rem; }
 .search-bar input[type="search"] { max-width: none; min-height: 44px; }

@@ -17,7 +17,7 @@
         </dd>
         <dt>Auteur</dt><dd><?= e($order['user_name']) ?></dd>
         <dt>Statut</dt><dd><?= e(OrderModel::STATUSES[$order['status']]) ?></dd>
-        <dt>Créée le</dt><dd><?= e(date_fr($order['created_at'])) ?></dd>
+        <dt>Créée le</dt><dd><?= e(local_date_fr($order['created_at'])) ?></dd>
     </dl>
 </section>
 <section class="card">
@@ -60,4 +60,4 @@
 <?php elseif (in_array($order['status'], ['delivered', 'cancelled'], true)): ?>
     <p class="muted">Cette commande est terminée : ses lignes et son statut sont verrouillés.</p>
 <?php endif; ?>
-<p><a href="/commandes">← Retour à la liste</a></p>
+<p><a href="<?= e(back_to_list('/commandes')) ?>">← Retour à la liste</a></p>

@@ -49,6 +49,12 @@ function date_fr(?string $date): string
     return $time === false ? '' : date('d/m/Y', $time);
 }
 
+/** Date française, à Madagascar, d'un instant enregistré en UTC : 2026-12-10 22:00:00 → 11/12/2026. */
+function local_date_fr(string $utc): string
+{
+    return date_fr(DashboardModel::localDay($utc));
+}
+
 /**
  * Adresse d'une liste avec ses paramètres (tri, recherche, filtres, page).
  * $params : paramètres actuels, DÉJÀ vérifiés par le contrôleur (jamais $_GET brut).
