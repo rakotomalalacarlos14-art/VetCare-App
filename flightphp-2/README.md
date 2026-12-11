@@ -24,18 +24,33 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 
 ## Organisation des fichiers
 
+Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle un **contrôleur**, qui lit ou écrit les données par un **modèle**, puis affiche une **vue**.
+
 | Fichier / dossier | Rôle |
 | --- | --- |
-| `public/index.php` | Point d'entrée unique : déclare les routes et lance Flight |
-| `public/css/style.css` | Style commun |
-| `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur), `csrf_check()`, et la gestion des rôles : `current_user()`, `can()`, `allow()` |
-| `app/models/` | Accès à la base (requêtes SQL) : clients, utilisateurs, produits et commandes (`OrderModel.php`) |
-| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue, dont `OrderController.php` pour les commandes |
-| `app/views/` | Pages HTML ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
-| `database/` | `schema.sql`, `seed.sql`, `init.php` (création de la base), `connection.php` (PDO) |
+| `public/index.php` | Point d'entrée unique : déclare les routes, avec le rôle exigé pour chacune, et lance Flight |
+| `public/css/style.css` | Style commun (couleurs de la charte, affichage sur téléphone) |
+| `public/js/app.js` | Recherche en direct avec délai, bouton bloqué pendant l'envoi, focus sur les messages, retour arrière |
+| `public/js/orders.js` | Formulaire de commande : ajouter ou retirer une ligne |
+| `app/helpers.php` | Fonctions communes : affichage (`e()`, `render()`, `flash()`, `money()`, `local_date_fr()`), sécurité (`csrf_check()`, `allow()`, `can()`, jeton contre le double envoi), listes (`list_url()`, `sort_header()`, `read_sort()`, `read_choice()`, `read_date()`), navigation (`breadcrumbs()`, `back_to_list()`), erreurs de formulaire (`error_summary()`, `form_error_redirect()`) |
+| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue |
+| ├ `AuthController.php` | Inscription, connexion, déconnexion |
+| ├ `ClientController.php` | Clients et leurs animaux |
+| ├ `ProductController.php` | Produits et prestations |
+| ├ `OrderController.php` | Commandes : liste (tri, filtres), détail, création, statuts |
+| ├ `DashboardController.php` | Tableau de bord |
+| ├ `DeletionController.php` | Suppression logique, corbeille, suppression définitive |
+| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté |
+| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel` |
+| `app/views/` | Pages HTML, un dossier par sujet ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
+| `database/` | `schema.sql` (tables), `seed.sql` (données de démonstration), `init.php` (création de la base), `connection.php` (PDO), `modele.md` (modèle de données) |
+| `database/migrations/` | Mise à jour d'une base existante sans la recréer (statuts des commandes, voir plus bas) |
+| `tests/` | Scripts de test (voir « Tests ») |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
 | `composer.lock` | Versions exactes installées, pour que les deux membres aient les mêmes |
 | `vendor/` | Bibliothèques installées par Composer (non versionné) |
+
+À la racine du dépôt, `docs/` contient la note de recherche et les maquettes.
 
 ## Comptes de démonstration
 
