@@ -9,6 +9,22 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+/** Fil d'Ariane commun : [[libellé, adresse], ..., [page actuelle]]. */
+function breadcrumbs(array $items): string
+{
+    array_unshift($items, ['Accueil', '/']);
+    $parts = [];
+    $last = array_key_last($items);
+    foreach ($items as $index => $item) {
+        $label = e($item[0]);
+        $parts[] = $index === $last
+            ? '<span aria-current="page">' . $label . '</span>'
+            : '<a href="' . e($item[1]) . '">' . $label . '</a>';
+    }
+    return '<nav class="breadcrumb" aria-label="Fil d’Ariane">'
+        . implode('<span aria-hidden="true"> › </span>', $parts) . '</nav>';
+}
+
 /**
  * Affiche une vue à l'intérieur de la mise en page commune (layout.php).
  * Exemple : render('clients/list', ['title' => 'Clients', 'clients' => $clients]);
@@ -135,7 +151,7 @@ function remember_list(string $path, string $url): void
 function back_to_list(string $path): string
 {
     $url = $_SESSION['last_list'][$path] ?? '';
-    return is_string($url) && str_starts_with($url, $path) ? $url : $path;
+    return is_string($url) && ($url === $path || str_starts_with($url, $path . '?')) ? $url : $path;
 }
 
 /** Vrai si au moins une recherche ou un filtre est actif (le tri n'en est pas un). */

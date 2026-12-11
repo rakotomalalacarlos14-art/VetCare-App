@@ -1,5 +1,5 @@
 <?php $id = (int) $item['id']; ?>
-<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/corbeille">Corbeille</a> / Confirmation</nav>
+<?= breadcrumbs([['Corbeille', back_to_list('/corbeille')], ['Suppression définitive : ' . $item['name']]]) ?>
 <h1><?= e($title) ?></h1>
 <p>Voulez-vous vraiment supprimer définitivement <strong><?= e($item['name']) ?></strong> ?</p>
 <p>Cette action est irréversible. Les données seront effacées de la base.</p>
@@ -13,4 +13,4 @@
         <button class="btn btn-danger" type="submit" data-loading="Suppression…">Supprimer définitivement</button>
     </form>
 <?php endif; ?>
-<p><a href="/corbeille">Annuler et revenir à la corbeille</a></p>
+<p><a href="<?= e(back_to_list('/corbeille')) ?>">Annuler et revenir à la corbeille</a></p>

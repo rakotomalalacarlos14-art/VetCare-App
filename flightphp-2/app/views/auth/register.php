@@ -7,6 +7,7 @@ $fields = [
     'password_confirm' => ['Confirmer le mot de passe', 'password', 'new-password'],
 ];
 ?>
+<?= breadcrumbs([['Inscription']]) ?>
 <div class="auth-box">
     <h1>Créer un compte</h1>
 

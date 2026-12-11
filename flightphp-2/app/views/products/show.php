@@ -2,9 +2,7 @@
 /** Fiche détail d'un produit. Variable : $product. */
 $id = (int) $product['id'];
 ?>
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
-    <a href="<?= e(back_to_list('/produits')) ?>">Produits</a> › <span><?= e($product['name']) ?></span>
-</nav>
+<?= breadcrumbs([['Produits', back_to_list('/produits')], [$product['name']]]) ?>
 
 <div class="page-header">
     <h1><?= e($product['name']) ?></h1>

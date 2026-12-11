@@ -1,3 +1,4 @@
+<?= breadcrumbs([['Clients', back_to_list('/clients')], [$client['first_name'] . ' ' . $client['last_name'], '/clients/' . (int) $client['id']], ['Confirmation de suppression']]) ?>
 <h1>Supprimer le client</h1>
 <p>Voulez-vous vraiment supprimer <?= e($client['first_name']) ?> <?= e($client['last_name']) ?> ?</p>
 <p>Le client sera masqué, mais ses données seront conservées.</p>

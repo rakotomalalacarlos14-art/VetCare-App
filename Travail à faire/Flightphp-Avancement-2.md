@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -218,7 +218,7 @@ aucune migration ni réinitialisation n'est nécessaire.
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
@@ -227,6 +227,18 @@ aucune migration ni réinitialisation n'est nécessaire.
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+
+Partie 1 réalisée : fil d'Ariane commun sur les fiches et formulaires clients,
+produits, commandes, suppressions, profil, connexion et inscription. Les liens
+conservent les filtres et la pagination des listes ; la page courante est identifiée
+par `aria-current`. Les liens Annuler et le retour après suppression définitive
+réutilisent le contexte de la liste. Le contexte correspond à la dernière liste
+visitée dans la session, avec une mémorisation distincte par liste.
+
+Vérification : 16 contrôles PHP et 58 contrôles HTTP sur copie temporaire réussis,
+dont le rechargement d'une fiche et le retour après une erreur de formulaire.
+Ces essais portent sur les réponses HTTP et les liens ; le bouton Retour du
+navigateur et la reprise des formulaires restent à vérifier dans la partie suivante.
 
 ---
 
@@ -273,6 +285,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 8 — partie 1 | Codex | Aide à l'ajout d'un fil d'Ariane commun et de liens de retour conservant le contexte des listes | Repères sur les détails et formulaires, filtres et pagination conservés dans les liens, noms échappés | Partie limitée aux repères et liens ; bouton Retour et autres retours à l'utilisateur à poursuivre |
 | 5 — partie 2 | Codex | Aide à la création de la corbeille administrateur avec liste paginée | Accès administrateur autorisé ; accès utilisateur et gestionnaire refusés (403) ; liste vide, pagination et conservation des données vérifiées | Consultation des éléments archivés uniquement ; suppression définitive à poursuivre |
 | 5 — partie 1 | Codex | Aide au développement de la suppression logique avec confirmation | … | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre |
 | 2 — statuts et annulation | Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés réussis : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |

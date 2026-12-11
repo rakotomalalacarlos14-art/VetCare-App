@@ -1,5 +1,5 @@
 <?php $id = (int) $order['id']; ?>
-<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/commandes">Commandes</a> / Commande n°<?= $id ?></nav>
+<?= breadcrumbs([['Commandes', back_to_list('/commandes')], ['Commande n°' . $id]]) ?>
 <div class="page-header">
     <h1>Commande n°<?= $id ?></h1>
     <?php if ($order['status'] === 'draft' && OrderModel::canManage($order, current_user())): ?>
@@ -60,4 +60,4 @@
 <?php elseif (in_array($order['status'], ['delivered', 'cancelled'], true)): ?>
     <p class="muted">Cette commande est terminée : ses lignes et son statut sont verrouillés.</p>
 <?php endif; ?>
-<p><a href="/commandes">← Retour à la liste</a></p>
+<p><a href="<?= e(back_to_list('/commandes')) ?>">← Retour à la liste</a></p>

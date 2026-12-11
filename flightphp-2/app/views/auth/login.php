@@ -1,6 +1,7 @@
 <?php
 /** Formulaire de connexion. Variables : $email (saisie conservée), $error (message ou null). */
 ?>
+<?= breadcrumbs([['Connexion']]) ?>
 <div class="auth-box">
     <h1>Connexion</h1>
 

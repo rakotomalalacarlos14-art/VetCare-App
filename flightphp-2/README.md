@@ -285,6 +285,35 @@ Scénario conseillé pour la démonstration manuelle, avec des données de test 
 La vérification automatisée des requêtes ne remplace pas l'observation visuelle
 des écrans pendant cette démonstration.
 
+## Navigation (étape 8 — partie 1)
+
+Les détails, formulaires et confirmations partagent un fil d'Ariane :
+Accueil, liste concernée, fiche éventuelle, puis page actuelle. La page actuelle
+porte `aria-current="page"` ; les noms et adresses sont échappés avant affichage.
+La connexion, l'inscription et le profil disposent aussi de ce repère.
+
+Les liens de liste mémorisent le tri, la recherche, les filtres et la pagination
+des clients et produits ; les commandes et la corbeille mémorisent leur page.
+Le fil d'Ariane et les liens de retour réutilisent ce contexte. Annuler une création
+revient à la liste mémorisée ; annuler une modification revient à la fiche.
+Après une suppression définitive, le retour vers la corbeille conserve la page,
+ajustée si nécessaire lorsqu'il n'y a plus assez de résultats.
+
+Le contexte est stocké séparément pour chaque liste dans la session : il correspond
+à la dernière liste visitée dans cette session. Un accès direct sans contexte
+utilise l'adresse de liste normale. Une adresse mémorisée étrangère à la liste
+est ignorée.
+
+Test autonome, sans base de données :
+
+```bash
+php tests/navigation.php
+```
+
+Cette partie traite les repères et les liens de navigation. Les essais du bouton
+Retour du navigateur, la reprise des formulaires et les autres retours visuels
+seront complétés dans les parties suivantes.
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)

@@ -13,6 +13,7 @@ class OrderController
         $pageCount = max(1, (int) ceil($total / 10));
         $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);
         $page = min(max($requested ?: 1, 1), $pageCount);
+        remember_list('/commandes', list_url('/commandes', [], ['page' => $page > 1 ? $page : null]));
         render('orders/list', [
             'title' => 'Commandes', 'orders' => $model->findPage($page, 10),
             'total' => $total, 'page' => $page, 'pageCount' => $pageCount,
