@@ -88,4 +88,21 @@ for ($i = 0; $i < 100; $i++) {
 }
 check($orders->count(['statut' => 'draft']), $dashboard->pendingCount(), 'Commandes en attente');
 
+// 3. La page de la liste montre bien les filtres ouverts depuis le tableau de bord.
+require __DIR__ . '/../app/helpers.php';
+$listPage = function (array $params, int $total, array $orders): string {
+    $page = $pageCount = 1;
+    $totalAmount = 0;
+    ob_start();
+    require __DIR__ . '/../app/views/orders/list.php';
+    return (string) ob_get_clean();
+};
+$params = ['statut' => 'ventes', 'du' => '2026-12-01', 'au' => '2026-12-31'];
+$html = $listPage($params, 1, $orders->findPage(1, 1, $params));
+check(str_contains($html, '<option value="ventes" selected>'), true, 'Filtre de statut affiché et sélectionné');
+check(str_contains($html, 'name="du" type="date" value="2026-12-01"'), true, 'Date de début affichée');
+check(str_contains($html, 'name="au" type="date" value="2026-12-31"'), true, 'Date de fin affichée');
+check(str_contains($html, 'id="results"'), true, 'Zone de résultats de la recherche en direct');
+check(str_contains($listPage($params, 0, []), 'Aucune commande trouvée'), true, 'Message quand aucun résultat ne correspond aux filtres');
+
 echo "$checks contrôles réussis.\n";

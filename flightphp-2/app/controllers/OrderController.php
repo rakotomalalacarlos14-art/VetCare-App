@@ -19,7 +19,7 @@ class OrderController
         $pageCount = max(1, (int) ceil($total / 10));
         $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);
         $page = min(max($requested ?: 1, 1), $pageCount);
-        remember_list('/commandes', list_url('/commandes', [], ['page' => $page > 1 ? $page : null]));
+        remember_list('/commandes', list_url('/commandes', $params, ['page' => $page > 1 ? $page : null]));
         render('orders/list', [
             'title' => 'Commandes', 'orders' => $model->findPage($page, 10, $params), 'params' => $params,
             // Le montant global est un chiffre d'affaires : même droit que le tableau de bord.
