@@ -70,7 +70,9 @@ CREATE TABLE order_lines (
 );
 
 CREATE INDEX idx_animals_client_id ON animals(client_id);
-CREATE INDEX idx_clients_last_name ON clients(last_name);
+-- Liste des clients : tri par nom puis prénom, tri et filtre par date d'enregistrement.
+CREATE INDEX idx_clients_name ON clients(last_name, first_name);
+CREATE INDEX idx_clients_created_at ON clients(created_at);
 CREATE INDEX idx_products_category_id ON products(category_id);
 CREATE INDEX idx_orders_client_id ON orders(client_id);
 CREATE INDEX idx_orders_user_id ON orders(user_id);
