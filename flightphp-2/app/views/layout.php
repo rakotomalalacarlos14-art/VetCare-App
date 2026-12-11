@@ -20,7 +20,7 @@
         <nav>
             <a href="/">Accueil</a>
             <?php if ($user !== null): ?>
-                <a href="/tableau-de-bord">Tableau de bord</a>
+                <?php if (can('gestionnaire')): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
                 <a href="/clients">Clients</a>
                 <a href="/produits">Produits</a>
                 <a href="/commandes">Commandes</a>

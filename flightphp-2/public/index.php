@@ -52,9 +52,9 @@ Flight::route('POST /inscription', guest_only([$auth, 'register']));
 Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
 
 // ---------------------------------------------------------------
-// Tableau de bord : chiffres clés (lecture seule), pour tout utilisateur connecté.
+// Tableau de bord : chiffres clés (lecture seule), réservés au gestionnaire et à l'administrateur.
 // ---------------------------------------------------------------
-Flight::route('GET /tableau-de-bord', allow('utilisateur', [new DashboardController(), 'index']));
+Flight::route('GET /tableau-de-bord', allow('gestionnaire', [new DashboardController(), 'index']));
 
 // ---------------------------------------------------------------
 // Profil : chaque connecté modifie uniquement SON compte (id lu dans la session).
