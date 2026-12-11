@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/26 |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 2 | Commandes et lignes de commande | En cours | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -69,7 +69,7 @@ Chaque produit appartient à une catégorie : `category_id` est une clé étrang
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/26 | … |
 | Création d'une commande avec plusieurs lignes | [ ] | … | … |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
@@ -223,6 +223,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 2 — schéma | Codex | Aligner les statuts des commandes et migrer les bases existantes sans perdre les données | 23 contrôles automatisés : création, quatre statuts, conservation des commandes et lignes, contraintes, seconde exécution et annulation sur erreur | Validation du schéma et de la migration uniquement ; écrans et traitements des commandes à poursuivre |
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

@@ -55,8 +55,8 @@ CREATE TABLE orders (
     id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE RESTRICT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    -- Statuts : brouillon (draft), validee (validated), livree (delivered), annulee (cancelled)
-    status TEXT NOT NULL DEFAULT 'brouillon' CHECK (status IN ('brouillon', 'validee', 'livree', 'annulee')),
+    -- Codes stables ; les libellés affichés à l'utilisateur restent en français.
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at TEXT
 );

@@ -71,4 +71,13 @@ erDiagram
 
 Les prix sont des entiers en ariary. Une prestation n'a pas de stock. Le prix unitaire est copié dans chaque ligne de commande pour garder le prix du jour de la vente ; le total de la commande est la somme de quantité × prix unitaire.
 
+`orders.client_id` désigne le client et `orders.user_id` l'auteur de la commande.
+Les codes de statut sont `draft` (valeur par défaut), `validated`, `delivered`
+et `cancelled` ; une contrainte `CHECK` refuse toute autre valeur.
+Chaque ligne référence une commande et un produit, avec une quantité strictement
+positive et un prix unitaire positif ou nul. Les clés étrangères utilisent
+`ON DELETE RESTRICT` pour préserver les références historiques.
+Pour convertir une base utilisant les anciens codes français, exécuter
+`php database/migrate-orders.php` sans réinitialiser la base.
+
 La suppression est logique (`deleted_at`) : les données supprimées sont cachées mais restent en base. Les clés étrangères empêchent de supprimer définitivement une donnée encore liée.

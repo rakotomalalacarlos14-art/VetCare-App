@@ -20,7 +20,7 @@ INSERT INTO products (id, category_id, name, kind, price, stock) VALUES
     (3, 1, 'Vaccination antirabique', 'prestation', 25000, NULL),
     (4, 3, 'Shampoing antiparasitaire', 'produit', 15000, 0),
     (5, 4, 'Vermifuge (boîte de 4)', 'produit', 12000, 25);
-INSERT INTO orders (id, client_id, user_id, status) VALUES (1, 1, 1, 'brouillon');
+INSERT INTO orders (id, client_id, user_id, status) VALUES (1, 1, 1, 'draft');
 INSERT INTO order_lines (id, order_id, product_id, quantity, unit_price) VALUES
     (1, 1, 1, 1, 30000), (2, 1, 2, 2, 20000);
 COMMIT;

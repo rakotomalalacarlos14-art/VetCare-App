@@ -89,3 +89,28 @@ php -r '$pdo = require "database/connection.php"; echo "Clients : " . $pdo->quer
 ```
 
 Sans `--reset`, le script refuse d'écraser une base existante. La base `.sqlite` est ignorée par Git. Le jeu de démonstration contient un compte par rôle (voir « Comptes de démonstration »). Les prix sont exprimés en ariary entiers. La connexion PDO active les clés étrangères.
+
+### Mise à jour d'une base existante : statuts des commandes
+
+Les commandes utilisent les codes `draft`, `validated`, `delivered` et `cancelled`
+(brouillon, validée, livrée et annulée). Pour une base créée avant cette modification,
+arrêter le serveur de développement, puis exécuter depuis `flightphp-2/` :
+
+```bash
+php database/migrate-orders.php
+```
+
+La migration convertit `brouillon`, `validee`, `livree` et `annulee` vers ces codes.
+Elle conserve les identifiants, clients, auteurs, dates, lignes, quantités et prix
+historiques. Elle recrée les index des commandes et vérifie les clés étrangères
+avant de valider la transaction ; une erreur annule les changements.
+Elle peut être relancée sans modifier les données déjà converties.
+Un chemin SQLite peut être fourni en argument pour migrer une autre base.
+Ne pas utiliser `init.php --reset` pour cette mise à jour : il efface les données.
+Une nouvelle installation utilise directement les nouveaux codes via `init.php`.
+
+Tests autonomes du schéma et de la migration (sur des bases temporaires) :
+
+```bash
+php tests/order-statuses.php
+```
