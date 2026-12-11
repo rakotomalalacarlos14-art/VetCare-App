@@ -47,6 +47,15 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background
 /* Formulaires clients */
 .form-field { margin-bottom: 1rem; }
 .form-field label { display: block; font-weight: 600; }
+.form-field select { width: 100%; max-width: 32rem; padding: 0.5rem; border: 1px solid #697680; border-radius: 4px; font: inherit; background: #fff; min-height: 44px; }
+.form-field select[aria-invalid="true"] { border-color: #a11; }
+fieldset.form-field { border: 0; padding: 0; margin-left: 0; }
+fieldset.form-field legend { font-weight: 600; padding: 0; }
+.form-field label.inline { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: normal; margin-right: 1.5rem; min-height: 44px; }
+.form-field label.inline input { width: auto; }
+.hint { margin: 0; font-size: 0.9rem; }
+.table .num { text-align: right; white-space: nowrap; }
+.text-danger { color: #b42318; }
 .form-field input { width: 100%; max-width: 32rem; padding: 0.5rem; border: 1px solid #697680; border-radius: 4px; font: inherit; }
 .form-field input[aria-invalid="true"] { border-color: #a11; }
 .form-error { color: #a11; margin: 0.25rem 0; }

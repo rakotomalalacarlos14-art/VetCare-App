@@ -7,8 +7,10 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/helpers.php';
 require __DIR__ . '/../app/models/ClientModel.php';
 require __DIR__ . '/../app/models/UserModel.php';
+require __DIR__ . '/../app/models/ProductModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
+require __DIR__ . '/../app/controllers/ProductController.php';
 
 // Session : garde l'utilisateur connecté et les messages de succès/erreur.
 // Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
@@ -62,6 +64,20 @@ Flight::route('POST /clients/@id:[0-9]+', allow('utilisateur', [$clients, 'updat
 // Suppression : gestionnaire et plus
 Flight::route('GET /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'confirmDelete']));
 Flight::route('POST /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'delete']));
+
+// ---------------------------------------------------------------
+// Produits et prestations
+// Lecture : utilisateur et plus. Création et modification : gestionnaire et plus.
+// ---------------------------------------------------------------
+$products = new ProductController();
+
+Flight::route('GET /produits', allow('utilisateur', [$products, 'index']));
+Flight::route('GET /produits/@id:[0-9]+', allow('utilisateur', [$products, 'show']));
+
+Flight::route('GET /produits/nouveau', allow('gestionnaire', [$products, 'create']));
+Flight::route('POST /produits', allow('gestionnaire', [$products, 'store']));
+Flight::route('GET /produits/@id:[0-9]+/modifier', allow('gestionnaire', [$products, 'edit']));
+Flight::route('POST /produits/@id:[0-9]+', allow('gestionnaire', [$products, 'update']));
 
 // Adresse inexistante ou identifiant introuvable : page 404.
 // halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.

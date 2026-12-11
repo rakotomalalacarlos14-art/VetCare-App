@@ -49,6 +49,12 @@ function date_fr(?string $date): string
     return $time === false ? '' : date('d/m/Y', $time);
 }
 
+/** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
+function money(int $amount): string
+{
+    return number_format($amount, 0, ',', ' ') . ' Ar';
+}
+
 /** Jeton de session pour les formulaires. */
 function csrf_token(): string
 {

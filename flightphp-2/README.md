@@ -63,6 +63,10 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET, POST | `/clients/nouveau`, `/clients` | Création d'un client | utilisateur et plus |
 | GET, POST | `/clients/@id/modifier`, `/clients/@id` | Modification d'un client | utilisateur et plus |
 | GET, POST | `/clients/@id/supprimer` | Confirmation puis suppression logique (`deleted_at`) | gestionnaire et plus |
+| GET | `/produits` | Liste des produits et prestations avec leur catégorie (`?page=2`) | utilisateur et plus |
+| GET | `/produits/@id` | Fiche détail d'un produit | utilisateur et plus |
+| GET, POST | `/produits/nouveau`, `/produits` | Création d'un produit (prix, stock, catégorie) | gestionnaire et plus |
+| GET, POST | `/produits/@id/modifier`, `/produits/@id` | Modification d'un produit | gestionnaire et plus |
 | — | toute autre adresse, ou id inexistant | Page 404 « Page introuvable » | — |
 
 ## Base de données SQLite
