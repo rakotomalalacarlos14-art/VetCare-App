@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+class OrderController
+{
+    private function model(): OrderModel { return new OrderModel(Flight::db()); }
+
+    private function order(string $id, bool $edit = false): array
+    {
+        $order = $this->model()->findById((int) $id);
+        if ($order === null) Flight::notFound();
+        if ($edit && !OrderModel::canManage($order, current_user())) {
+            $this->fail(403, 'Vous ne pouvez modifier que vos propres commandes.');
+        }
+        if ($edit && $order['status'] !== 'draft') $this->fail(409, 'Seul un brouillon peut être modifié.');
+        return $order;
+    }
+
+    private function fail(int $status, string $message): void
+    {
+        Flight::halt($status, page('orders/error', ['title' => 'Action impossible', 'message' => $message]));
+    }
+
+    /** Normalise aussi les requêtes mal formées avant de réafficher les champs. */
+    private function input(): array
+    {
+        $rows = $_POST['lines'] ?? [];
+        $lines = [];
+        if (is_array($rows)) {
+            foreach (array_slice(array_values($rows), 0, 101) as $row) {
+                $line = [];
+                foreach (['product_id', 'quantity'] as $key) $line[$key] = is_array($row) && is_string($row[$key] ?? null) ? trim($row[$key]) : '';
+                $lines[] = $line;
+            }
+        }
+        return ['client_id' => is_string($_POST['client_id'] ?? null) ? trim($_POST['client_id']) : '', 'lines' => $lines];
+    }
+
+    private function form(array $order, array $errors = []): void
+    {
+        $clients = $this->model()->clients();
+        $products = $this->model()->products();
+        // Inclure les références archivées d'un brouillon pour préserver son historique.
+        if (isset($order['id'])) {
+            $original = $this->model()->findById((int) $order['id']);
+            if (!in_array((int) $original['client_id'], array_column($clients, 'id'))) {
+                $clients[] = ['id' => $original['client_id'], 'first_name' => $original['first_name'], 'last_name' => $original['last_name'] . ' (archivé)'];
+            }
+            foreach ($this->model()->lines((int) $order['id']) as $line) {
+                if (!in_array((int) $line['product_id'], array_column($products, 'id'))) {
+                    $products[] = ['id' => $line['product_id'], 'name' => $line['product_name'] . ' (archivé)', 'price' => $line['unit_price']];
+                }
+            }
+        }
+        render('orders/form', ['title' => isset($order['id']) ? 'Modifier la commande' : 'Nouvelle commande', 'order' => $order, 'errors' => $errors, 'clients' => $clients, 'products' => $products]);
+    }
+
+    public function create(): void { $this->form(['client_id' => '', 'lines' => [['product_id' => '', 'quantity' => '1']]]); }
+
+    public function edit(string $id): void
+    {
+        $order = $this->order($id, true);
+        $order['lines'] = $this->model()->lines((int) $id);
+        $this->form($order);
+    }
+
+    public function store(): void { $this->save(null); }
+    public function update(string $id): void { $this->order($id, true); $this->save((int) $id); }
+
+    private function save(?int $id): void
+    {
+        csrf_check();
+        $input = $this->input();
+        try {
+            $savedId = $this->model()->save($id, $input, current_user());
+        } catch (OrderValidationException $e) {
+            Flight::response()->status(422);
+            $this->form($id === null ? $input : $input + ['id' => $id], $e->errors);
+            return;
+        } catch (RuntimeException $e) {
+            if (!in_array($e->getCode(), [403, 404, 409], true)) throw $e;
+            $this->fail($e->getCode(), $e->getMessage());
+            return;
+        }
+        flash('success', 'La commande a été enregistrée.');
+        Flight::redirect('/commandes/' . $savedId . '/modifier', 303);
+    }
+}

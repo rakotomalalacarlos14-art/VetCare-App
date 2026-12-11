@@ -8,10 +8,12 @@ require __DIR__ . '/../app/helpers.php';
 require __DIR__ . '/../app/models/ClientModel.php';
 require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/ProductModel.php';
+require __DIR__ . '/../app/models/OrderModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
 require __DIR__ . '/../app/controllers/ProfileController.php';
+require __DIR__ . '/../app/controllers/OrderController.php';
 
 // Session : garde l'utilisateur connecté et les messages de succès/erreur.
 // Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
@@ -88,6 +90,14 @@ Flight::route('GET /produits/nouveau', allow('gestionnaire', [$products, 'create
 Flight::route('POST /produits', allow('gestionnaire', [$products, 'store']));
 Flight::route('GET /produits/@id:[0-9]+/modifier', allow('gestionnaire', [$products, 'edit']));
 Flight::route('POST /produits/@id:[0-9]+', allow('gestionnaire', [$products, 'update']));
+
+// Commandes : création et modification des brouillons.
+// Le contrôleur et le modèle vérifient aussi l'auteur et le statut de la commande.
+$orders = new OrderController();
+Flight::route('GET /commandes/nouveau', allow('utilisateur', [$orders, 'create']));
+Flight::route('POST /commandes', allow('utilisateur', [$orders, 'store']));
+Flight::route('GET /commandes/@id:[0-9]+/modifier', allow('utilisateur', [$orders, 'edit']));
+Flight::route('POST /commandes/@id:[0-9]+', allow('utilisateur', [$orders, 'update']));
 
 // Adresse inexistante ou identifiant introuvable : page 404.
 // halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.

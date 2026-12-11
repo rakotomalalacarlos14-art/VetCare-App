@@ -82,6 +82,42 @@ php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modi
 
 Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
 
+## Création et modification des commandes
+
+Après connexion, utiliser **Nouvelle commande** dans le menu (`/commandes/nouveau`).
+Choisir un client, ajouter les produits ou prestations et saisir les quantités,
+puis cliquer sur **Enregistrer le brouillon**. Chaque produit ne peut apparaître
+qu'une fois : augmenter sa quantité au lieu de l'ajouter une seconde fois.
+Une commande contient entre 1 et 100 lignes et chaque quantité est un entier
+entre 1 et 1 000.
+
+Après l'enregistrement, le formulaire de modification s'ouvre à l'adresse
+`/commandes/{id}/modifier`. Il permet de changer le client et les quantités,
+d'ajouter des produits ou de retirer des lignes. Les changements sont enregistrés
+ensemble dans une transaction : une erreur ne laisse aucune commande partielle.
+Le prix unitaire est copié depuis le catalogue lors du premier ajout ; les lignes
+déjà enregistrées conservent leur prix, même si le catalogue a changé.
+Le prix, l'auteur et le statut envoyés par le navigateur ne sont pas acceptés.
+
+Un utilisateur peut modifier uniquement ses propres brouillons. Un gestionnaire
+ou un administrateur peut aussi modifier ceux des autres utilisateurs. Les
+commandes validées, livrées, annulées ou supprimées ne sont pas modifiables.
+Les formulaires sont protégés par un jeton CSRF. JavaScript permet d'ajouter et de
+retirer des lignes ; sans JavaScript, les lignes affichées restent enregistrables.
+
+| Méthode | Adresse | Fonction |
+| --- | --- | --- |
+| GET | `/commandes/nouveau` | Formulaire de création |
+| POST | `/commandes` | Enregistrement d'un brouillon |
+| GET | `/commandes/{id}/modifier` | Formulaire de modification |
+| POST | `/commandes/{id}` | Enregistrement des modifications |
+
+Tests du modèle, sur une base SQLite en mémoire :
+
+```bash
+php tests/order-write.php
+```
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)
