@@ -85,10 +85,11 @@ class ProductController
     /** GET /produits/nouveau : formulaire vide. */
     public function create(): void
     {
-        $this->renderForm('Nouveau produit', ['kind' => 'produit'], []);
+        $state = form_error_state('/produits/nouveau');
+        $this->renderForm('Nouveau produit', $state['data'] ?? ['kind' => 'produit'], $state['errors'] ?? []);
     }
 
-    /** POST /produits : valide puis crée, ou réaffiche le formulaire avec les erreurs (422). */
+    /** POST /produits : valide puis crée, ou redirige vers le formulaire d'erreur en GET. */
     public function store(): void
     {
         csrf_check();
@@ -96,12 +97,12 @@ class ProductController
         [$data, $errors] = $this->model()->validate($input);
 
         if ($errors !== []) {
-            Flight::response()->status(422);
-            $this->renderForm('Nouveau produit', $input, $errors);
+            form_error_redirect('/produits/nouveau', $input, $errors);
             return;
         }
 
         $id = $this->model()->create($data);
+        forget_form_errors('/produits/nouveau');
         flash('success', 'Le produit a été créé.');
         Flight::redirect('/produits/' . $id, 303);
     }
@@ -115,7 +116,8 @@ class ProductController
             return;
         }
 
-        $this->renderForm('Modifier le produit', $product, []);
+        $state = form_error_state('/produits/' . (int) $id . '/modifier');
+        $this->renderForm('Modifier le produit', ($state['data'] ?? []) + $product, $state['errors'] ?? []);
     }
 
     /** POST /produits/@id : valide puis modifie. */
@@ -133,12 +135,12 @@ class ProductController
         [$data, $errors] = $model->validate($input);
 
         if ($errors !== []) {
-            Flight::response()->status(422);
-            $this->renderForm('Modifier le produit', $input + ['id' => $product['id']], $errors);
+            form_error_redirect('/produits/' . (int) $id . '/modifier', $input, $errors);
             return;
         }
 
         $model->update((int) $id, $data);
+        forget_form_errors('/produits/' . (int) $id . '/modifier');
         flash('success', 'Le produit a été modifié.');
         Flight::redirect('/produits/' . (int) $id, 303);
     }

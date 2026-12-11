@@ -36,7 +36,8 @@ class ProfileController
     /** GET /profil */
     public function show(): void
     {
-        $this->renderPage(current_user());
+        $state = form_error_state('/profil');
+        $this->renderPage(($state['data'] ?? []) + current_user(), $state['errors']['profile'] ?? [], $state['errors']['password'] ?? []);
     }
 
     /** POST /profil : modification du nom et de l'e-mail. */
@@ -54,12 +55,12 @@ class ProfileController
         $model = $this->model();
         $errors = $model->validateProfile((int) $user['id'], $data);
         if ($errors !== []) {
-            Flight::response()->status(422);
-            $this->renderPage($data + $user, $errors);
+            form_error_redirect('/profil', $data, ['profile' => $errors]);
             return;
         }
 
         $model->updateProfile((int) $user['id'], $data['name'], $data['email']);
+        forget_form_errors('/profil');
         flash('success', 'Votre profil a été mis à jour.');
         Flight::redirect('/profil', 303);
     }
@@ -80,13 +81,13 @@ class ProfileController
         $model = $this->model();
         $errors = $model->validatePasswordChange((int) $user['id'], $data);
         if ($errors !== []) {
-            Flight::response()->status(422);
             // Les mots de passe ne sont jamais renvoyés dans la page.
-            $this->renderPage($user, [], $errors);
+            form_error_redirect('/profil', [], ['password' => $errors]);
             return;
         }
 
         $model->updatePassword((int) $user['id'], $data['new_password']);
+        forget_form_errors('/profil');
         // Nouvel identifiant de session après un changement sensible.
         session_regenerate_id(true);
         flash('success', 'Votre mot de passe a été modifié.');

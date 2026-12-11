@@ -55,6 +55,34 @@ function take_flash(): ?array
     return $flash;
 }
 
+/** Conserve uniquement les champs explicitement autorisés par le contrôleur, jamais les mots de passe. */
+function form_error_redirect(string $path, array $data, array $errors, int $status = 422): void
+{
+    $token = bin2hex(random_bytes(16));
+    $_SESSION['form_errors'][$token] = compact('path', 'data', 'errors', 'status');
+    // Limite la mémoire de session quand plusieurs formulaires sont ouverts.
+    $_SESSION['form_errors'] = array_slice($_SESSION['form_errors'], -10, null, true);
+    Flight::redirect($path . '?saisie=' . $token, 303);
+}
+
+/** Une erreur se réaffiche par GET : Retour et Rafraîchir ne renvoient aucun POST. */
+function form_error_state(string $path): ?array
+{
+    $token = Flight::request()->query['saisie'] ?? '';
+    $state = is_string($token) ? ($_SESSION['form_errors'][$token] ?? null) : null;
+    if (!is_array($state) || $state['path'] !== $path) return null;
+    Flight::response()->status($state['status']);
+    return $state;
+}
+
+/** Après succès, les anciennes erreurs de ce formulaire ne doivent plus réapparaître. */
+function forget_form_errors(string $path): void
+{
+    foreach ($_SESSION['form_errors'] ?? [] as $token => $state) {
+        if ($state['path'] === $path) unset($_SESSION['form_errors'][$token]);
+    }
+}
+
 /** Transforme une date SQL (2026-12-08 ou 2026-12-08 10:30:00) en date française (08/12/2026). */
 function date_fr(?string $date): string
 {

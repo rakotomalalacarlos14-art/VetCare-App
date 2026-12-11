@@ -79,13 +79,18 @@ class OrderController
         render('orders/form', ['title' => isset($order['id']) ? 'Modifier la commande' : 'Nouvelle commande', 'order' => $order, 'errors' => $errors, 'clients' => $clients, 'products' => $products]);
     }
 
-    public function create(): void { $this->form(['client_id' => '', 'lines' => [['product_id' => '', 'quantity' => '1']]]); }
+    public function create(): void
+    {
+        $state = form_error_state('/commandes/nouveau');
+        $this->form($state['data'] ?? ['client_id' => '', 'lines' => [['product_id' => '', 'quantity' => '1']]], $state['errors'] ?? []);
+    }
 
     public function edit(string $id): void
     {
         $order = $this->order($id, true);
         $order['lines'] = $this->model()->lines((int) $id);
-        $this->form($order);
+        $state = form_error_state('/commandes/' . (int) $id . '/modifier');
+        $this->form(($state['data'] ?? []) + $order, $state['errors'] ?? []);
     }
 
     public function store(): void { $this->save(null); }
@@ -117,8 +122,7 @@ class OrderController
         try {
             $savedId = $this->model()->save($id, $input, current_user());
         } catch (OrderValidationException $e) {
-            Flight::response()->status(422);
-            $this->form($id === null ? $input : $input + ['id' => $id], $e->errors);
+            form_error_redirect($id === null ? '/commandes/nouveau' : '/commandes/' . $id . '/modifier', $input, $e->errors);
             return;
         } catch (RuntimeException $e) {
             if (!in_array($e->getCode(), [403, 404, 409], true)) throw $e;
@@ -126,6 +130,7 @@ class OrderController
             return;
         }
         flash('success', 'La commande a été enregistrée.');
+        forget_form_errors($id === null ? '/commandes/nouveau' : '/commandes/' . $id . '/modifier');
         Flight::redirect('/commandes/' . $savedId, 303);
     }
 }

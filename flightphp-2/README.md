@@ -310,9 +310,38 @@ Test autonome, sans base de données :
 php tests/navigation.php
 ```
 
-Cette partie traite les repères et les liens de navigation. Les essais du bouton
-Retour du navigateur, la reprise des formulaires et les autres retours visuels
-seront complétés dans les parties suivantes.
+### Retour arrière et rafraîchissement (étape 8 — partie 2)
+
+Les listes clients et produits annulent les recherches en cours lorsqu'on quitte
+la page. Une réponse ancienne ne peut pas remplacer une recherche plus récente.
+Lors d'un retour depuis le cache du navigateur ou d'un déplacement dans l'historique,
+la liste est rechargée depuis son URL GET : champs, résultats, filtres, tri et
+pagination correspondent à nouveau à cette adresse.
+
+Les erreurs de formulaire utilisent désormais une redirection POST → GET (303).
+Cela concerne les clients, produits, commandes, connexion, inscription et profil.
+Le formulaire GET réaffiche les valeurs déjà soumises et refusées, avec leurs erreurs,
+y compris après rafraîchissement. L'URL contient seulement un identifiant opaque ;
+les valeurs restent dans la session, limitées à dix états d'erreur. Un état est lié
+à son formulaire et à la session. Les mots de passe ne sont ni conservés dans cet
+état ni réaffichés. Après succès, les erreurs de ce formulaire sont supprimées.
+La page GET d'erreur conserve le statut 422, ou 401 pour les identifiants incorrects.
+
+La redirection après succès reste en place : rafraîchir une fiche après création
+ne renvoie pas le formulaire et ne crée pas de doublon. Le bouton d'enregistrement
+est réactivé lorsqu'un formulaire revient depuis le cache du navigateur.
+
+Test autonome des états d'erreur, sans base de données :
+
+```bash
+php tests/form-history.php
+```
+
+Vérification sur une copie temporaire : 35 contrôles dans Chrome, 72 contrôles HTTP
+sur les formulaires et 18 contrôles PHP des états d'erreur réussis. Les essais dans
+Chrome couvrent Retour, Avancer, Rafraîchir, la recherche en direct, la pagination,
+la correction d'un formulaire et l'absence de double création. Les autres retours
+visuels et messages seront complétés dans les parties suivantes.
 
 ## Base de données SQLite
 

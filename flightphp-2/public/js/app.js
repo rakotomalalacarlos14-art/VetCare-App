@@ -55,8 +55,21 @@ window.addEventListener('pageshow', function () {
         }
         var timer = null;
         var pending = null; // requête en cours, annulée si une nouvelle arrive
+        var revision = 0;
+
+        function cancelPending() {
+            clearTimeout(timer);
+            revision++;
+            if (pending) {
+                pending.abort();
+                pending = null;
+            }
+            results.removeAttribute('aria-busy');
+        }
 
         function load() {
+            cancelPending();
+            var requestRevision = revision;
             var params = new URLSearchParams();
             new FormData(form).forEach(function (value, name) {
                 if (value !== '') {
@@ -66,15 +79,15 @@ window.addEventListener('pageshow', function () {
             var query = params.toString();
             var url = form.getAttribute('action') + (query ? '?' + query : '');
 
-            if (pending) {
-                pending.abort();
-            }
             pending = new AbortController();
             results.setAttribute('aria-busy', 'true');
 
             fetch(url, { signal: pending.signal, credentials: 'same-origin' })
                 .then(function (response) { return response.text(); })
                 .then(function (html) {
+                    if (requestRevision !== revision) {
+                        return; // une recherche plus récente ou un changement de page l'a remplacée
+                    }
                     var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('results');
                     if (!fresh) {
                         window.location.href = url; // session expirée, erreur… : chargement normal
@@ -82,10 +95,10 @@ window.addEventListener('pageshow', function () {
                     }
                     results.innerHTML = fresh.innerHTML;
                     results.removeAttribute('aria-busy');
-                    history.replaceState(null, '', url);
+                    history.replaceState(history.state, '', url);
                 })
                 .catch(function (error) {
-                    if (error.name !== 'AbortError') {
+                    if (error.name !== 'AbortError' && requestRevision === revision) {
                         window.location.href = url;
                     }
                 });
@@ -93,7 +106,7 @@ window.addEventListener('pageshow', function () {
 
         form.addEventListener('input', function (event) {
             if (event.target.type === 'search') {
-                clearTimeout(timer);
+                cancelPending();
                 timer = setTimeout(load, DELAY);
             }
         });
@@ -110,6 +123,21 @@ window.addEventListener('pageshow', function () {
             event.preventDefault(); // pas de rechargement complet de la page
             clearTimeout(timer);
             load();
+        });
+
+        // Une page de liste restaurée depuis l'historique peut contenir des champs
+        // restaurés par le navigateur et des résultats AJAX d'un autre état.
+        // Recharger son URL GET remet champs, résultats et contexte serveur d'accord.
+        window.addEventListener('pagehide', cancelPending);
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                cancelPending();
+                window.location.reload();
+            }
+        });
+        window.addEventListener('popstate', function () {
+            cancelPending();
+            window.location.reload();
         });
     });
 })();

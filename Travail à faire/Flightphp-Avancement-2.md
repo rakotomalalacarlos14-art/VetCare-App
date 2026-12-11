@@ -219,14 +219,14 @@ aucune migration ni réinitialisation n'est nécessaire.
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [x] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** listes clients et produits (recherche, tri et pagination), fiches client et produit, formulaire client après erreur puis enregistrement. Essais réalisés dans Chrome sur une copie temporaire ; Retour, Avancer et Rafraîchir conservent le contexte, et le rafraîchissement après création n'ajoute aucun doublon.
 
 Partie 1 réalisée : fil d'Ariane commun sur les fiches et formulaires clients,
 produits, commandes, suppressions, profil, connexion et inscription. Les liens
@@ -237,8 +237,20 @@ visitée dans la session, avec une mémorisation distincte par liste.
 
 Vérification : 16 contrôles PHP et 58 contrôles HTTP sur copie temporaire réussis,
 dont le rechargement d'une fiche et le retour après une erreur de formulaire.
-Ces essais portent sur les réponses HTTP et les liens ; le bouton Retour du
-navigateur et la reprise des formulaires restent à vérifier dans la partie suivante.
+Ces premiers essais portent sur les réponses HTTP et les liens ; les vérifications
+réelles du navigateur sont réalisées dans la partie 2 ci-dessous.
+
+Partie 2 réalisée : les recherches en direct sont annulées en quittant une liste,
+et leurs réponses périmées sont ignorées. Au retour depuis l'historique, la liste
+se synchronise avec son URL. Après une erreur de formulaire, une redirection vers
+GET permet de conserver la saisie déjà soumise et les erreurs sans renvoi de POST.
+Les états d'erreur restent liés à la session et au formulaire, sont limités à dix
+et sont nettoyés après succès. Les mots de passe en sont exclus.
+
+Vérification : 35 contrôles dans Chrome, 72 contrôles HTTP et 18 contrôles PHP
+des états d'erreur réussis. La base temporaire confirme une seule création après
+rafraîchissement. Les tests de navigation, des commandes, des suppressions et des
+droits du profil passent toujours. Restent les messages et autres retours visuels.
 
 ---
 
@@ -285,6 +297,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 8 — partie 2 | Codex | Aide à la gestion de l'historique et du rafraîchissement après recherche ou erreur de formulaire | Contexte des listes conservé, absence de double création et mots de passe exclus des états d'erreur | Redirection des erreurs vers GET et annulation des recherches périmées |
 | 8 — partie 1 | Codex | Aide à l'ajout d'un fil d'Ariane commun et de liens de retour conservant le contexte des listes | Repères sur les détails et formulaires, filtres et pagination conservés dans les liens, noms échappés | Partie limitée aux repères et liens ; bouton Retour et autres retours à l'utilisateur à poursuivre |
 | 5 — partie 2 | Codex | Aide à la création de la corbeille administrateur avec liste paginée | Accès administrateur autorisé ; accès utilisateur et gestionnaire refusés (403) ; liste vide, pagination et conservation des données vérifiées | Consultation des éléments archivés uniquement ; suppression définitive à poursuivre |
 | 5 — partie 1 | Codex | Aide au développement de la suppression logique avec confirmation | … | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre |
