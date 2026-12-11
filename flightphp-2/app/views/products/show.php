@@ -11,6 +11,7 @@ $id = (int) $product['id'];
     <?php if (can('gestionnaire')): ?>
         <div class="actions">
             <a class="btn" href="/produits/<?= $id ?>/modifier">Modifier</a>
+            <a class="btn btn-danger" href="/produits/<?= $id ?>/supprimer">Supprimer</a>
         </div>
     <?php endif; ?>
 </div>

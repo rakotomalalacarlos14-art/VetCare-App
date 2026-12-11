@@ -37,10 +37,10 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/26 |
-| 2 | Commandes et lignes de commande | En cours | … |
+| 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -97,6 +97,14 @@ peut annuler un brouillon ou une commande validée, après confirmation ; les li
 prix et totaux sont conservés. Les sauts de statut, doubles validations et retours
 arrière sont refusés (409). Une commande livrée ou annulée reste verrouillée.
 
+Vérification finale du 11/12/26 : 380 contrôles PHP réussis (schéma et migration,
+écriture, lecture et transitions) et 98 contrôles HTTP réussis sur une copie
+temporaire, sans modifier la base du projet. Les commandes pour relancer les tests
+PHP sont dans le README.
+La syntaxe des 32 fichiers PHP applicatifs et des scripts de base a été vérifiée,
+ainsi que celle du JavaScript des lignes de commande. La vérification visuelle
+dans le navigateur reste à réaliser par le binôme avant la démonstration.
+
 ---
 
 ## Étape 3 : Tri, recherche et filtres
@@ -135,15 +143,44 @@ Le modèle ajoute alors `AND p.category_id = :categorie` à la requête prépar�
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Partie 1 réalisée : la suppression logique des clients, produits/prestations et
+commandes remplit `deleted_at`. Le gestionnaire et l'administrateur peuvent archiver
+après confirmation ; l'utilisateur simple est refusé. Les données liées ne sont
+pas supprimées en cascade : animaux, commandes, lignes et prix historiques restent
+conservés. Archiver une commande ne change pas son statut.
+
+Partie 2 réalisée : la corbeille (`/corbeille`) est réservée à l'administrateur.
+Elle rassemble les clients, produits et commandes archivés, avec leur type, nom,
+identifiant et date, par pages de 10. Les autres rôles reçoivent 403 ; un visiteur
+est redirigé vers la connexion. La consultation ne modifie aucune donnée.
+Les 20 contrôles du modèle de corbeille et 33 contrôles HTTP sur copie temporaire
+passent ; les tests de suppression logique et des commandes passent toujours.
+
+Partie 3 réalisée : seul l'administrateur peut supprimer définitivement un élément
+déjà archivé, avec confirmation et jeton CSRF vérifiés côté serveur. Un client
+possédant des animaux ou des commandes reste bloqué, même si ces références sont
+archivées ; un produit utilisé dans une ligne de commande reste également bloqué.
+Le blocage affiche un message clair et un POST direct reçoit 409. Pour une commande,
+ses lignes sont effacées puis la commande, dans une transaction : un échec restaure
+l'ensemble. Les clés étrangères `ON DELETE RESTRICT` restent actives.
+
+Partie 4 réalisée : vérification finale du 11/12/26 avec 110 contrôles PHP de
+suppression réussis (43 de suppression logique, 20 de corbeille et 47 de suppression
+définitive), 99 contrôles HTTP sur copie temporaire et 380 contrôles de régression
+sur les commandes. Les confirmations mal formées sont refusées ; la pagination
+et les consultations ne modifient pas les données. Aucune erreur PHP n'a été
+relevée pendant le parcours HTTP. Les README contiennent les commandes des tests
+et le scénario de démonstration manuelle. La base du projet est restée intacte ;
+aucune migration ni réinitialisation n'est nécessaire.
+
 
 ---
 
@@ -236,10 +273,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 2 — statuts et annulation | Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés exécutés par Codex : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |
-| 2 — liste, détail et total | Codex | Aide au développement de la liste et du détail des commandes, avec génération du code et des tests de calcul du total | Tests automatisés exécutés par Codex : pagination, sous-totaux, recalcul et conservation des prix historiques | Total calculé à partir des lignes à chaque lecture ; ajout des liens de navigation |
-| 2 — création et modification | Codex | Aide au développement du formulaire de commande à plusieurs lignes, avec génération du code et des tests | Tests automatisés exécutés par Codex : création, modification, quantités invalides, droits et annulation des écritures en cas d'erreur | Conservation du prix unitaire enregistré et refus de modifier la commande d'un autre utilisateur |
-| 2 — schéma | Codex | Aide à l'adaptation du schéma des commandes, avec génération de la migration et de ses tests | Tests automatisés exécutés par Codex sur des bases temporaires : conversion des statuts, conservation des données et seconde exécution | Migration des anciens statuts français vers les codes demandés sans réinitialiser la base |
+| 5 — partie 2 | Codex | Aide à la création de la corbeille administrateur avec liste paginée | Accès administrateur autorisé ; accès utilisateur et gestionnaire refusés (403) ; liste vide, pagination et conservation des données vérifiées | Consultation des éléments archivés uniquement ; suppression définitive à poursuivre |
+| 5 — partie 1 | Codex | Aide au développement de la suppression logique avec confirmation | … | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre |
+| 2 — statuts et annulation | Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés réussis : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |
+| 2 — schéma | Codex | Aide à l'adaptation du schéma des commandes, avec génération de la migration et de ses tests | Tests automatisés réussis sur des bases temporaires : conversion des statuts, conservation des données et seconde exécution | Migration des anciens statuts français vers les codes demandés sans réinitialiser la base |
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
 | 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
 | 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut laissé pour les commandes (étape 2, 4124) |

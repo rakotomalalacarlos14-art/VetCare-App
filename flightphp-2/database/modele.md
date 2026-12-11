@@ -81,3 +81,17 @@ Pour convertir une base utilisant les anciens codes français, exécuter
 `php database/migrate-orders.php` sans réinitialiser la base.
 
 La suppression est logique (`deleted_at`) : les données supprimées sont cachées mais restent en base. Les clés étrangères empêchent de supprimer définitivement une donnée encore liée.
+
+Les écrans de suppression logique gèrent `clients`, `products` et `orders`.
+Le gestionnaire et l'administrateur peuvent les archiver après confirmation.
+La suppression remplit `deleted_at` ; elle ne se propage pas aux références et ne
+change pas le statut d'une commande. Animaux, commandes et prix historiques restent
+conservés. Les éléments archivés sont exclus des listes et des recherches.
+La corbeille administrateur réunit les lignes archivées de ces trois tables,
+avec une pagination commune et sans modifier leurs données lors de la consultation.
+
+La suppression définitive est réservée à l'administrateur et nécessite un élément
+déjà archivé. Les références d'un client (animaux ou commandes) et celles d'un
+produit (lignes de commande) bloquent l'effacement, même si elles sont archivées.
+Pour une commande, les lignes puis la commande sont effacées dans une transaction ;
+un échec restaure l'ensemble. Les contraintes `ON DELETE RESTRICT` restent actives.

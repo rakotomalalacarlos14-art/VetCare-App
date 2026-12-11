@@ -8,7 +8,7 @@ Technologies : FlightPHP 3 + SQLite.
 
 ## Prérequis
 
-- PHP 8.1 ou plus, avec l'extension `pdo_sqlite` (vérifier avec `php -m | grep sqlite`)
+- PHP 8.1 ou plus, avec les extensions `pdo_sqlite` et `mbstring` (vérifier avec `php -m`)
 - Composer 2
 
 ## Installation et lancement
@@ -29,8 +29,8 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 | `public/index.php` | Point d'entrée unique : déclare les routes et lance Flight |
 | `public/css/style.css` | Style commun |
 | `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur), `csrf_check()`, et la gestion des rôles : `current_user()`, `can()`, `allow()` |
-| `app/models/` | Accès à la base (requêtes SQL) : `ClientModel.php`, `UserModel.php` |
-| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue : `ClientController.php`, `AuthController.php` |
+| `app/models/` | Accès à la base (requêtes SQL) : clients, utilisateurs, produits et commandes (`OrderModel.php`) |
+| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue, dont `OrderController.php` pour les commandes |
 | `app/views/` | Pages HTML ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql`, `seed.sql`, `init.php` (création de la base), `connection.php` (PDO) |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
@@ -150,13 +150,140 @@ un jeton CSRF ; aucune action n'est déclenchée par un simple lien GET.
 | POST | `/commandes/{id}` | Enregistrement des modifications |
 | POST | `/commandes/{id}/statut` | Validation, livraison ou annulation selon les droits |
 
-Tests du modèle, sur une base SQLite en mémoire :
+### Vérification complète de l'étape 2
+
+Depuis `flightphp-2/`, lancer les quatre suites PHP. Elles utilisent des bases
+en mémoire ou des fichiers temporaires, sans modifier `database/vetcare.sqlite` :
 
 ```bash
+php tests/order-statuses.php
 php tests/order-write.php
 php tests/order-read.php
 php tests/order-transitions.php
 ```
+
+Résultat de référence : **380 contrôles réussis** (23 de migration, 43 d'écriture,
+24 de lecture et 290 de transitions).
+
+Pour une démonstration manuelle dans le navigateur, créer une commande
+avec une consultation et deux croquettes (70 000 Ar), modifier les quantités,
+puis la valider et la livrer. Créer un second brouillon pour montrer l'annulation
+avec le compte gestionnaire. Les changements de statut ne modifient pas le stock :
+la gestion des mouvements de stock ne fait pas partie de cette étape.
+
+## Suppression logique (étape 5 — partie 1)
+
+Le gestionnaire ou l'administrateur peut cliquer sur **Supprimer** dans la fiche
+d'un client, d'un produit/prestation ou d'une commande, puis confirmer sur une
+page dédiée. L'application remplit `deleted_at` sans effacer la ligne.
+Les utilisateurs simples ne peuvent pas supprimer (403) ; chaque POST exige
+un jeton CSRF. Ouvrir la confirmation ou cliquer sur Annuler ne supprime rien.
+
+L'élément disparaît des listes, recherches, filtres et sélecteurs de nouvelle
+commande ; son détail normal renvoie 404. Les données liées sont conservées,
+sans cascade : les animaux et commandes d'un client ne sont pas supprimés,
+et les lignes de commande gardent leurs prix historiques. Archiver une commande
+ne change pas son statut et n'efface pas ses lignes.
+
+| Méthode | Adresse | Accès |
+| --- | --- | --- |
+| GET, POST | `/clients/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
+| GET, POST | `/produits/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
+| GET, POST | `/commandes/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
+
+Les champs `deleted_at` existent déjà : aucune migration ni réinitialisation
+n'est nécessaire. Test du modèle sur SQLite en mémoire,
+sans modifier la base du projet :
+
+```bash
+php tests/deletions.php
+```
+
+### Corbeille administrateur (étape 5 — partie 2)
+
+L'administrateur dispose du lien **Corbeille** dans le menu (`/corbeille`).
+La liste réunit les clients, produits/prestations et commandes archivés, avec
+leur type, identifiant, nom et date de suppression. Elle affiche 10 éléments par
+page (`?page=2`), du plus récemment supprimé au plus ancien, et un message si elle
+est vide. Les éléments actifs ne sont pas inclus.
+
+Un visiteur est redirigé vers la connexion ; un utilisateur ou un gestionnaire
+reçoit une page 403, même en saisissant directement l'adresse. La consultation
+ne modifie pas les éléments archivés ni leurs données liées. Chaque ligne permet
+d'ouvrir la confirmation de suppression définitive décrite ci-dessous.
+
+Test de lecture et de pagination, sur SQLite en mémoire :
+
+```bash
+php tests/trash.php
+```
+
+### Suppression définitive (étape 5 — partie 3)
+
+Depuis la corbeille, l'administrateur clique sur **Supprimer définitivement**.
+La confirmation affiche le nom de l'élément et exige de cocher une case. Le POST
+vérifie cette confirmation et le jeton CSRF. Ouvrir la page ou revenir à la corbeille
+n'efface rien. Les autres rôles sont refusés sur GET et POST (403) ; un élément
+actif ou absent de la corbeille est refusé (404).
+
+| Élément archivé | Règle d'effacement définitif |
+| --- | --- |
+| Client | Bloqué tant qu'un animal ou une commande le référence, même archivé |
+| Produit ou prestation | Bloqué tant qu'une ligne de commande le référence, même dans une commande archivée |
+| Commande | Ses lignes sont effacées, puis la commande, dans une même transaction |
+
+Ces blocages préservent les liens historiques. La page de confirmation explique
+le blocage et masque le bouton ; un POST direct est aussi refusé (409). Les clés
+étrangères `ON DELETE RESTRICT` restent actives. Si l'effacement d'une commande
+échoue après celui de ses lignes, la transaction restaure l'ensemble. Les comptes,
+animaux et catégories n'ont pas d'écran de suppression définitive dans cette étape.
+
+Après succès, l'administrateur revient à la corbeille avec un message de confirmation.
+Les routes GET et POST sont `/corbeille/clients/{id}/supprimer`,
+`/corbeille/produits/{id}/supprimer` et `/corbeille/commandes/{id}/supprimer`.
+Aucune migration n'est nécessaire.
+
+Test du modèle sur SQLite en mémoire :
+
+```bash
+php tests/purge.php
+```
+
+### Bilan et vérification complète de l'étape 5
+
+Depuis `flightphp-2/`, ces trois suites vérifient la suppression logique, la
+corbeille et la suppression définitive sur SQLite en mémoire, sans modifier
+`database/vetcare.sqlite` :
+
+```bash
+php tests/deletions.php
+php tests/trash.php
+php tests/purge.php
+```
+
+Vérification finale du 11/12/26 : **110 contrôles PHP réussis** (43 de suppression
+logique, 20 de corbeille et 47 de suppression définitive), **99 contrôles HTTP
+réussis sur une copie temporaire**, et les **380 contrôles de l'étape 2** toujours
+réussis. Les essais HTTP couvrent aussi les confirmations mal formées, la pagination,
+l'échappement des noms et l'absence de modification lors d'une consultation.
+Aucune erreur PHP n'a été relevée pendant le parcours HTTP. Aucun script Python
+n'est nécessaire dans le projet ; la base locale n'a pas été modifiée par ces essais.
+
+Scénario conseillé pour la démonstration manuelle, avec des données de test :
+
+1. Avec un gestionnaire, créer un client sans animal ni commande, puis le supprimer
+   après confirmation. Vérifier qu'il disparaît de la recherche.
+2. Vérifier que le gestionnaire ne voit pas le lien Corbeille et que `/corbeille`
+   renvoie 403. Faire le même essai avec un utilisateur simple.
+3. Avec l'administrateur, retrouver le client dans la corbeille. Ouvrir la confirmation,
+   revenir en arrière pour constater qu'il est conservé, puis confirmer son effacement.
+4. Créer un autre client, un produit et une commande liés, puis les archiver.
+   Constater que les suppressions définitives du client et du produit sont bloquées.
+5. Effacer définitivement la commande ; ses lignes disparaissent aussi. Effacer
+   ensuite le produit et le client, si ce dernier ne possède aucun animal ni autre commande.
+
+La vérification automatisée des requêtes ne remplace pas l'observation visuelle
+des écrans pendant cette démonstration.
 
 ## Base de données SQLite
 
