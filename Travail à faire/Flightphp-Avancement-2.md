@@ -69,22 +69,33 @@ Chaque produit appartient à une catégorie : `category_id` est une clé étrang
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/26 | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/26 | 4124 |
+| Création d'une commande avec plusieurs lignes | [x] | 11/12/26 | 4124 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/26 | 4124 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 11/12/26 | 4124 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/26 | 4124 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 11/12/26 | 4124 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/26 | 4124 |
+| Annulation d'une commande par le gestionnaire | [x] | 11/12/26 | 4124 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le sous-total d'une ligne est sa quantité multipliée par son prix unitaire enregistré, en ariary entiers.
+Le total est la somme de ces sous-totaux, calculée en SQL à chaque lecture : toute modification des lignes apparaît dans la liste et le détail.
+Le prix unitaire est copié depuis le catalogue lors de l'ajout et conservé ensuite, pour qu'une variation du catalogue ne change pas une commande existante.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Sur une copie temporaire, un second compte utilisateur tente d'ouvrir le formulaire
+de modification d'une commande créée par le premier, puis envoie directement un POST
+avec un jeton CSRF valide : les deux requêtes reçoivent 403. Le modèle refuse aussi
+la modification par cet autre utilisateur. Un gestionnaire peut modifier le brouillon
+sans en changer l'auteur. Une commande validée, livrée ou annulée est verrouillée.
+Les transitions ont aussi été testées : un utilisateur ne peut pas changer le
+statut d'une commande d'un autre ni annuler sa propre commande (403). Le gestionnaire
+peut annuler un brouillon ou une commande validée, après confirmation ; les lignes,
+prix et totaux sont conservés. Les sauts de statut, doubles validations et retours
+arrière sont refusés (409). Une commande livrée ou annulée reste verrouillée.
 
 ---
 
@@ -225,7 +236,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 2 — schéma | Codex | Aligner les statuts des commandes et migrer les bases existantes sans perdre les données | 23 contrôles automatisés : création, quatre statuts, conservation des commandes et lignes, contraintes, seconde exécution et annulation sur erreur | Validation du schéma et de la migration uniquement ; écrans et traitements des commandes à poursuivre |
+| 2 — statuts et annulation | Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés exécutés par Codex : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |
+| 2 — liste, détail et total | Codex | Aide au développement de la liste et du détail des commandes, avec génération du code et des tests de calcul du total | Tests automatisés exécutés par Codex : pagination, sous-totaux, recalcul et conservation des prix historiques | Total calculé à partir des lignes à chaque lecture ; ajout des liens de navigation |
+| 2 — création et modification | Codex | Aide au développement du formulaire de commande à plusieurs lignes, avec génération du code et des tests | Tests automatisés exécutés par Codex : création, modification, quantités invalides, droits et annulation des écritures en cas d'erreur | Conservation du prix unitaire enregistré et refus de modifier la commande d'un autre utilisateur |
+| 2 — schéma | Codex | Aide à l'adaptation du schéma des commandes, avec génération de la migration et de ses tests | Tests automatisés exécutés par Codex sur des bases temporaires : conversion des statuts, conservation des données et seconde exécution | Migration des anciens statuts français vers les codes demandés sans réinitialiser la base |
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
 | 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
 | 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut laissé pour les commandes (étape 2, 4124) |

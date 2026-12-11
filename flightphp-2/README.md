@@ -83,21 +83,80 @@ php tests/perf_listes.php         # temps des listes (tri, recherche, filtres) a
 
 Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
 
-`perf_listes.php` travaille sur une copie temporaire de la base (la vraie n'est pas modifiée) : il ajoute 50 000 clients et 20 000 produits, puis mesure les requêtes des pages `/clients` et `/produits`. On peut choisir le nombre de clients : `php tests/perf_listes.php 100000`.
+## Commandes
 
-### Paramètres des listes
+Après connexion, ouvrir **Commandes** dans le menu (`/commandes`). La liste est
+paginée par 10, de la commande la plus récente à la plus ancienne, et affiche le
+client, l'auteur, le statut, la date et le total. Cliquer sur le numéro pour ouvrir
+le détail avec les produits, quantités, prix unitaires enregistrés et sous-totaux.
+Les utilisateurs connectés peuvent consulter les commandes des autres utilisateurs,
+mais leurs droits de modification restent limités selon les règles ci-dessous.
 
-Les listes se pilotent par l'adresse, ce qui permet de partager ou de mettre en favori une recherche :
+Utiliser **Nouvelle commande** dans la liste (`/commandes/nouveau`).
+Choisir un client, ajouter les produits ou prestations et saisir les quantités,
+puis cliquer sur **Enregistrer le brouillon**. Chaque produit ne peut apparaître
+qu'une fois : augmenter sa quantité au lieu de l'ajouter une seconde fois.
+Une commande contient entre 1 et 100 lignes et chaque quantité est un entier
+entre 1 et 1 000.
 
-| Paramètre | Pages | Valeurs |
-|---|---|---|
-| `q` | clients, produits | texte cherché (clients : nom, prénom, e-mail, téléphone ; produits : nom) |
-| `tri`, `ordre` | clients, produits | `tri` : `nom`, `prenom`, `date` (clients) ou `nom`, `categorie`, `prix`, `stock` (produits) ; `ordre` : `asc` ou `desc` |
-| `du`, `au` | clients | dates `AAAA-MM-JJ` (enregistrés entre ces dates, incluses) |
-| `categorie`, `type`, `stock` | produits | id de catégorie ; `produit` ou `prestation` ; `disponible` ou `rupture` |
-| `page` | clients, produits | numéro de page |
+Après l'enregistrement, le détail s'ouvre à l'adresse `/commandes/{id}` avec un
+message de succès. Le bouton **Modifier le brouillon** ouvre le formulaire
+`/commandes/{id}/modifier`. Il permet de changer le client et les quantités,
+d'ajouter des produits ou de retirer des lignes. Les changements sont enregistrés
+ensemble dans une transaction : une erreur ne laisse aucune commande partielle.
+Le prix unitaire est copié depuis le catalogue lors du premier ajout ; les lignes
+déjà enregistrées conservent leur prix, même si le catalogue a changé.
+Le prix, l'auteur et le statut envoyés par le navigateur ne sont pas acceptés.
 
-Une valeur inconnue est ignorée (liste blanche côté serveur). Exemple : `/produits?categorie=2&stock=disponible&tri=prix&ordre=desc`.
+Le total est calculé côté serveur à chaque lecture :
+`COALESCE(SUM(quantity * unit_price), 0)`. Il est donc recalculé après ajout,
+modification ou retrait d'une ligne, sans valeur stockée qui pourrait devenir
+périmée. La liste et le détail utilisent les mêmes prix historiques, en ariary
+entiers. Les produits ou clients archivés restent présents dans l'historique ;
+les commandes supprimées sont exclues de la liste et leur détail renvoie 404.
+
+Un utilisateur peut modifier uniquement ses propres brouillons. Un gestionnaire
+ou un administrateur peut aussi modifier ceux des autres utilisateurs. Les
+commandes validées, livrées, annulées ou supprimées ne sont pas modifiables.
+Les formulaires sont protégés par un jeton CSRF. JavaScript permet d'ajouter et de
+retirer des lignes ; sans JavaScript, les lignes affichées restent enregistrables.
+
+### Statuts et annulation
+
+Les actions disponibles apparaissent sur le détail de la commande :
+
+| Statut actuel | Action | Nouveau statut | Qui peut agir ? |
+| --- | --- | --- | --- |
+| Brouillon (`draft`) | Valider la commande | Validée (`validated`) | Auteur, gestionnaire ou administrateur |
+| Validée (`validated`) | Marquer comme livrée | Livrée (`delivered`) | Auteur, gestionnaire ou administrateur |
+| Brouillon ou validée | Annuler la commande | Annulée (`cancelled`) | Gestionnaire ou administrateur |
+
+La validation exige au moins une ligne. L'annulation exige de cocher la confirmation,
+vérifiée aussi côté serveur. Elle conserve la commande, ses lignes, ses prix et son
+total dans l'historique. Une commande livrée ou annulée ne peut plus changer de
+statut. Les sauts d'étape, retours arrière et répétitions d'une transition sont
+refusés (409) ; les droits insuffisants sont refusés (403). Chaque transition est
+vérifiée et enregistrée dans une transaction, puis redirige vers le détail avec
+un message de succès. Les changements de statut utilisent uniquement POST avec
+un jeton CSRF ; aucune action n'est déclenchée par un simple lien GET.
+
+| Méthode | Adresse | Fonction |
+| --- | --- | --- |
+| GET | `/commandes` | Liste paginée avec totaux (`?page=2`) |
+| GET | `/commandes/{id}` | Détail et total d'une commande |
+| GET | `/commandes/nouveau` | Formulaire de création |
+| POST | `/commandes` | Enregistrement d'un brouillon |
+| GET | `/commandes/{id}/modifier` | Formulaire de modification |
+| POST | `/commandes/{id}` | Enregistrement des modifications |
+| POST | `/commandes/{id}/statut` | Validation, livraison ou annulation selon les droits |
+
+Tests du modèle, sur une base SQLite en mémoire :
+
+```bash
+php tests/order-write.php
+php tests/order-read.php
+php tests/order-transitions.php
+```
 
 ## Base de données SQLite
 

@@ -22,6 +22,7 @@
             <?php if ($user !== null): ?>
                 <a href="/clients">Clients</a>
                 <a href="/produits">Produits</a>
+                <a href="/commandes">Commandes</a>
             <?php endif; ?>
         </nav>
         <div class="user-menu">
