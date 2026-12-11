@@ -23,6 +23,26 @@ class ClientModel
         'date'   => 'created_at',
     ];
 
+    /**
+     * Partie WHERE commune à la liste et au comptage, construite à partir des paramètres vérifiés.
+     * Retourne [morceau SQL, valeurs à lier]. Les valeurs ne sont JAMAIS collées dans le SQL.
+     */
+    private function where(array $params): array
+    {
+        $sql = 'deleted_at IS NULL';
+        $binds = [];
+
+        // Recherche dans le nom, le prénom, « prénom nom », l'e-mail et le téléphone.
+        if (($params['q'] ?? '') !== '') {
+            $sql .= " AND (last_name LIKE :q ESCAPE '\\' OR first_name LIKE :q ESCAPE '\\'
+                      OR (first_name || ' ' || last_name) LIKE :q ESCAPE '\\'
+                      OR email LIKE :q ESCAPE '\\' OR phone LIKE :q ESCAPE '\\')";
+            $binds[':q'] = like_pattern($params['q']);
+        }
+
+        return [$sql, $binds];
+    }
+
     /** Clients d'une page (LIMIT/OFFSET), triés sur l'ensemble des données (côté serveur). */
     public function findPage(array $params, int $page, int $perPage): array
     {
@@ -32,15 +52,20 @@ class ClientModel
             explode(', ', self::SORTS[$params['tri']] ?? self::SORTS['nom'])
         ));
 
+        [$where, $binds] = $this->where($params);
+
         // Seule la page demandée est lue en base (pagination côté serveur).
         // id en dernier : ordre stable entre deux pages quand deux clients ont le même nom.
         $stmt = $this->db->prepare(
             "SELECT id, first_name, last_name, email, phone, created_at
              FROM clients
-             WHERE deleted_at IS NULL
+             WHERE $where
              ORDER BY $columns, id $direction
              LIMIT :limit OFFSET :offset"
         );
+        foreach ($binds as $name => $value) {
+            $stmt->bindValue($name, $value);
+        }
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $stmt->execute();
@@ -48,12 +73,14 @@ class ClientModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Nombre total de clients (non supprimés), pour calculer le nombre de pages. */
-    public function count(): int
+    /** Nombre de clients correspondant à la recherche, pour calculer le nombre de pages. */
+    public function count(array $params = []): int
     {
-        return (int) $this->db
-            ->query('SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL')
-            ->fetchColumn();
+        [$where, $binds] = $this->where($params);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM clients WHERE $where");
+        $stmt->execute($binds);
+
+        return (int) $stmt->fetchColumn();
     }
 
     /** Un client par son id, ou null s'il n'existe pas ou s'il est supprimé. */

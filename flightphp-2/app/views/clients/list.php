@@ -2,7 +2,7 @@
 /**
  * Liste des clients — membre 1.
  * Variables : $clients (clients de la page), $total (nombre total), $page (page actuelle), $pageCount (nombre de pages),
- * $params (tri et ordre, déjà vérifiés).
+ * $params (recherche, tri et ordre, déjà vérifiés).
  */
 ?>
 <div class="page-header">
@@ -10,6 +10,19 @@
     <a class="btn" href="/clients/nouveau">+ Nouveau client</a>
 </div>
 
+<form class="search-bar" method="get" action="/clients" role="search" data-live-search>
+    <div class="form-field">
+        <label for="q">Rechercher un client</label>
+        <input id="q" name="q" type="search" value="<?= e($params['q']) ?>" maxlength="100"
+               placeholder="Nom, prénom, e-mail ou téléphone" autocomplete="off">
+    </div>
+    <?php // Le tri choisi est conservé quand on lance une recherche. ?>
+    <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">
+    <input type="hidden" name="ordre" value="<?= e($params['ordre']) ?>">
+    <button class="btn" type="submit">Rechercher</button>
+</form>
+
+<div id="results">
 <?php if ($total === 0): ?>
     <div class="empty-state">
         <p><strong>Aucun client pour le moment.</strong></p>
@@ -59,3 +72,4 @@
         </nav>
     <?php endif; ?>
 <?php endif; ?>
+</div>

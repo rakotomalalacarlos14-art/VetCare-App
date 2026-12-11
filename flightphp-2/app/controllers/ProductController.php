@@ -40,9 +40,10 @@ class ProductController
     {
         $perPage = 10;
         $model = $this->model();
-        $params = read_sort(array_keys(ProductModel::SORTS), 'nom');
+        // Paramètres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
+        $params = ['q' => read_search()] + read_sort(array_keys(ProductModel::SORTS), 'nom');
 
-        $total = $model->count();
+        $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / $perPage));
         $page = (int) (Flight::request()->query['page'] ?? 1);
         $page = min(max($page, 1), $pageCount);

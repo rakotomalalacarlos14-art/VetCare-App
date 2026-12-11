@@ -88,6 +88,22 @@ function read_sort(array $allowed, string $default): array
     return ['tri' => $sort, 'ordre' => $order];
 }
 
+/**
+ * Motif LIKE « contient ce texte ». Les caractères spéciaux de LIKE (% et _) tapés par
+ * l'utilisateur sont échappés : ils sont cherchés tels quels (à utiliser avec ESCAPE '\\').
+ */
+function like_pattern(string $text): string
+{
+    return '%' . addcslashes($text, '%_\\') . '%';
+}
+
+/** Lit le texte recherché « q » dans l'adresse (100 caractères au plus). */
+function read_search(): string
+{
+    $q = Flight::request()->query['q'] ?? '';
+    return is_string($q) ? mb_substr(trim($q), 0, 100) : '';
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {

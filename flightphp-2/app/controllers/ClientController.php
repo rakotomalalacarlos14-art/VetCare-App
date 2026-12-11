@@ -34,9 +34,10 @@ class ClientController
     {
         $perPage = 10;
         $model = $this->model();
-        $params = read_sort(array_keys(ClientModel::SORTS), 'nom');
+        // Paramètres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
+        $params = ['q' => read_search()] + read_sort(array_keys(ClientModel::SORTS), 'nom');
 
-        $total = $model->count();
+        $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / $perPage));
 
         // ?page=… vient de l'adresse : on le force entre 1 et le nombre de pages.

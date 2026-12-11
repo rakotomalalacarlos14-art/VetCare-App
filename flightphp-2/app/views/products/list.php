@@ -1,7 +1,7 @@
 <?php
 /**
  * Liste des produits et prestations.
- * Variables : $products, $total, $page, $pageCount, $params (tri et ordre, déjà vérifiés).
+ * Variables : $products, $total, $page, $pageCount, $params (recherche, tri et ordre, déjà vérifiés).
  */
 ?>
 <div class="page-header">
@@ -11,6 +11,19 @@
     <?php endif; ?>
 </div>
 
+<form class="search-bar" method="get" action="/produits" role="search" data-live-search>
+    <div class="form-field">
+        <label for="q">Rechercher un produit</label>
+        <input id="q" name="q" type="search" value="<?= e($params['q']) ?>" maxlength="100"
+               placeholder="Nom du produit ou de la prestation" autocomplete="off">
+    </div>
+    <?php // Le tri choisi est conservé quand on lance une recherche. ?>
+    <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">
+    <input type="hidden" name="ordre" value="<?= e($params['ordre']) ?>">
+    <button class="btn" type="submit">Rechercher</button>
+</form>
+
+<div id="results">
 <?php if ($total === 0): ?>
     <div class="empty-state">
         <p><strong>Aucun produit pour le moment.</strong></p>
@@ -64,3 +77,4 @@
         </nav>
     <?php endif; ?>
 <?php endif; ?>
+</div>

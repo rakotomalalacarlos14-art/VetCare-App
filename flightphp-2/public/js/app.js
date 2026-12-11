@@ -5,6 +5,11 @@
 document.addEventListener('submit', function (event) {
     var form = event.target;
 
+    // Envoi déjà pris en charge ailleurs (recherche en direct) : rien à faire ici.
+    if (event.defaultPrevented) {
+        return;
+    }
+
     if (form.dataset.submitting === 'true') {
         event.preventDefault(); // déjà envoyé : on ignore le 2e clic
         return;
@@ -33,3 +38,70 @@ window.addEventListener('pageshow', function () {
         }
     });
 });
+
+// Recherche « en direct » avec délai de déclenchement (debounce).
+// On attend 300 ms après la DERNIÈRE frappe avant d'interroger le serveur :
+// taper « croquettes » envoie 1 requête au lieu de 10.
+// La page est redemandée au serveur (le tri et le filtrage restent faits en SQL),
+// puis seule la zone #results est remplacée et l'adresse est mise à jour.
+// Sans JavaScript, le bouton « Rechercher » envoie le formulaire normalement.
+(function () {
+    var DELAY = 300;
+
+    document.querySelectorAll('form[data-live-search]').forEach(function (form) {
+        var results = document.getElementById('results');
+        if (!results || !window.fetch || !window.URLSearchParams) {
+            return;
+        }
+        var timer = null;
+        var pending = null; // requête en cours, annulée si une nouvelle arrive
+
+        function load() {
+            var params = new URLSearchParams();
+            new FormData(form).forEach(function (value, name) {
+                if (value !== '') {
+                    params.append(name, value);
+                }
+            });
+            var query = params.toString();
+            var url = form.getAttribute('action') + (query ? '?' + query : '');
+
+            if (pending) {
+                pending.abort();
+            }
+            pending = new AbortController();
+            results.setAttribute('aria-busy', 'true');
+
+            fetch(url, { signal: pending.signal, credentials: 'same-origin' })
+                .then(function (response) { return response.text(); })
+                .then(function (html) {
+                    var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('results');
+                    if (!fresh) {
+                        window.location.href = url; // session expirée, erreur… : chargement normal
+                        return;
+                    }
+                    results.innerHTML = fresh.innerHTML;
+                    results.removeAttribute('aria-busy');
+                    history.replaceState(null, '', url);
+                })
+                .catch(function (error) {
+                    if (error.name !== 'AbortError') {
+                        window.location.href = url;
+                    }
+                });
+        }
+
+        form.addEventListener('input', function (event) {
+            if (event.target.type === 'search') {
+                clearTimeout(timer);
+                timer = setTimeout(load, DELAY);
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault(); // pas de rechargement complet de la page
+            clearTimeout(timer);
+            load();
+        });
+    });
+})();

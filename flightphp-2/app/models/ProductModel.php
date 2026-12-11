@@ -24,20 +24,39 @@ class ProductModel
         'stock'     => 'p.stock',
     ];
 
+    /** Partie WHERE commune à la liste et au comptage : [morceau SQL, valeurs à lier]. */
+    private function where(array $params): array
+    {
+        $sql = 'p.deleted_at IS NULL';
+        $binds = [];
+
+        if (($params['q'] ?? '') !== '') {
+            $sql .= " AND p.name LIKE :q ESCAPE '\\'";
+            $binds[':q'] = like_pattern($params['q']);
+        }
+
+        return [$sql, $binds];
+    }
+
     /** Produits d'une page, avec le nom de leur catégorie (une seule requête grâce au JOIN). */
     public function findPage(array $params, int $page, int $perPage): array
     {
         $direction = $params['ordre'] === 'desc' ? 'DESC' : 'ASC';
         $column = self::SORTS[$params['tri']] ?? self::SORTS['nom'];
 
+        [$where, $binds] = $this->where($params);
+
         $stmt = $this->db->prepare(
             "SELECT p.id, p.name, p.kind, p.price, p.stock, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             WHERE p.deleted_at IS NULL
+             WHERE $where
              ORDER BY $column $direction, p.name, p.id
              LIMIT :limit OFFSET :offset"
         );
+        foreach ($binds as $name => $value) {
+            $stmt->bindValue($name, $value);
+        }
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $stmt->execute();
@@ -45,12 +64,14 @@ class ProductModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Nombre total de produits (non supprimés). */
-    public function count(): int
+    /** Nombre de produits correspondant à la recherche. */
+    public function count(array $params = []): int
     {
-        return (int) $this->db
-            ->query('SELECT COUNT(*) FROM products WHERE deleted_at IS NULL')
-            ->fetchColumn();
+        [$where, $binds] = $this->where($params);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM products p WHERE $where");
+        $stmt->execute($binds);
+
+        return (int) $stmt->fetchColumn();
     }
 
     /** Un produit avec sa catégorie, ou null s'il n'existe pas ou s'il est supprimé. */
