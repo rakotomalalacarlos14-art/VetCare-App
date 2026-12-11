@@ -38,4 +38,25 @@
     <p class="order-total"><strong>Total : <?= e(money((int) $order['total'])) ?></strong></p>
     <p class="muted">Total calculé avec les prix unitaires enregistrés dans les lignes.</p>
 </section>
+<?php $transitions = OrderModel::transitions($order, current_user()); ?>
+<?php if ($transitions !== []): ?>
+    <section class="card">
+        <h2>Changer le statut</h2>
+        <p>Après validation, les lignes ne peuvent plus être modifiées. Une commande livrée ou annulée reste consultable et ne peut plus changer de statut.</p>
+        <?php foreach ($transitions as $status): ?>
+            <form method="post" action="/commandes/<?= $id ?>/statut">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="status" value="<?= e($status) ?>">
+                <?php if ($status === 'cancelled'): ?>
+                    <p><label><input type="checkbox" name="confirm_cancel" value="1" required> Je confirme l’annulation de cette commande. Cette action est définitive.</label></p>
+                <?php endif; ?>
+                <p><button class="btn<?= $status === 'cancelled' ? ' btn-danger' : '' ?>" type="submit" data-loading="Mise à jour…"><?= e(match ($status) {
+                    'validated' => 'Valider la commande', 'delivered' => 'Marquer comme livrée', 'cancelled' => 'Annuler la commande',
+                }) ?></button></p>
+            </form>
+        <?php endforeach; ?>
+    </section>
+<?php elseif (in_array($order['status'], ['delivered', 'cancelled'], true)): ?>
+    <p class="muted">Cette commande est terminée : ses lignes et son statut sont verrouillés.</p>
+<?php endif; ?>
 <p><a href="/commandes">← Retour à la liste</a></p>

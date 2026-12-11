@@ -91,7 +91,7 @@ Flight::route('POST /produits', allow('gestionnaire', [$products, 'store']));
 Flight::route('GET /produits/@id:[0-9]+/modifier', allow('gestionnaire', [$products, 'edit']));
 Flight::route('POST /produits/@id:[0-9]+', allow('gestionnaire', [$products, 'update']));
 
-// Commandes : création et modification des brouillons.
+// Commandes : lecture, brouillons et changements de statut.
 // Le contrôleur et le modèle vérifient aussi l'auteur et le statut de la commande.
 $orders = new OrderController();
 Flight::route('GET /commandes', allow('utilisateur', [$orders, 'index']));
@@ -100,6 +100,7 @@ Flight::route('GET /commandes/nouveau', allow('utilisateur', [$orders, 'create']
 Flight::route('POST /commandes', allow('utilisateur', [$orders, 'store']));
 Flight::route('GET /commandes/@id:[0-9]+/modifier', allow('utilisateur', [$orders, 'edit']));
 Flight::route('POST /commandes/@id:[0-9]+', allow('utilisateur', [$orders, 'update']));
+Flight::route('POST /commandes/@id:[0-9]+/statut', allow('utilisateur', [$orders, 'status']));
 
 // Adresse inexistante ou identifiant introuvable : page 404.
 // halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.

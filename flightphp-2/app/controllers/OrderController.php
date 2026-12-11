@@ -90,6 +90,25 @@ class OrderController
     public function store(): void { $this->save(null); }
     public function update(string $id): void { $this->order($id, true); $this->save((int) $id); }
 
+    public function status(string $id): void
+    {
+        csrf_check();
+        $status = is_string($_POST['status'] ?? null) ? $_POST['status'] : '';
+        if ($status === 'cancelled' && can('gestionnaire') && ($_POST['confirm_cancel'] ?? '') !== '1') {
+            $this->fail(422, 'Veuillez confirmer l’annulation en cochant la case prévue.');
+            return;
+        }
+        try {
+            $this->model()->changeStatus((int) $id, $status, current_user());
+        } catch (RuntimeException $e) {
+            if (!in_array($e->getCode(), [403, 404, 409], true)) throw $e;
+            $this->fail($e->getCode(), $e->getMessage());
+            return;
+        }
+        flash('success', 'La commande est maintenant « ' . OrderModel::STATUSES[$status] . ' ».');
+        Flight::redirect('/commandes/' . (int) $id, 303);
+    }
+
     private function save(?int $id): void
     {
         csrf_check();

@@ -76,6 +76,47 @@ class OrderModel
         return $actor['role'] !== 'utilisateur' || (int) $order['user_id'] === (int) $actor['id'];
     }
 
+    /** Les mêmes transitions servent à afficher les boutons et à contrôler les POST. */
+    public static function transitions(array $order, array $actor): array
+    {
+        if (!self::canManage($order, $actor)) return [];
+        $next = match ($order['status']) {
+            'draft' => ['validated'],
+            'validated' => ['delivered'],
+            default => [],
+        };
+        if (in_array($actor['role'], ['gestionnaire', 'administrateur'], true)
+            && in_array($order['status'], ['draft', 'validated'], true)) {
+            $next[] = 'cancelled';
+        }
+        return $next;
+    }
+
+    public function changeStatus(int $id, string $status, array $actor): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $order = $this->writable($id, $actor);
+            if ($status === 'cancelled' && !in_array($actor['role'], ['gestionnaire', 'administrateur'], true)) {
+                throw new RuntimeException('L’annulation est réservée au gestionnaire ou à l’administrateur.', 403);
+            }
+            if (!in_array($status, self::transitions($order, $actor), true)) {
+                throw new RuntimeException('Ce changement de statut est impossible. Rechargez la commande pour consulter son état actuel.', 409);
+            }
+            if ($status === 'validated' && $this->lines($id) === []) {
+                throw new RuntimeException('Une commande sans ligne ne peut pas être validée.', 409);
+            }
+            // Le statut est relu dans la transaction ; un formulaire ancien ne peut pas revenir en arrière.
+            $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND status = ? AND deleted_at IS NULL');
+            $stmt->execute([$status, $id, $order['status']]);
+            if ($stmt->rowCount() !== 1) throw new RuntimeException('La commande a changé. Rechargez la page.', 409);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     /** Vérification répétée dans la transaction : les champs cachés ne décident jamais des droits. */
     private function writable(int $id, array $actor): array
     {

@@ -120,6 +120,25 @@ commandes validées, livrées, annulées ou supprimées ne sont pas modifiables.
 Les formulaires sont protégés par un jeton CSRF. JavaScript permet d'ajouter et de
 retirer des lignes ; sans JavaScript, les lignes affichées restent enregistrables.
 
+### Statuts et annulation
+
+Les actions disponibles apparaissent sur le détail de la commande :
+
+| Statut actuel | Action | Nouveau statut | Qui peut agir ? |
+| --- | --- | --- | --- |
+| Brouillon (`draft`) | Valider la commande | Validée (`validated`) | Auteur, gestionnaire ou administrateur |
+| Validée (`validated`) | Marquer comme livrée | Livrée (`delivered`) | Auteur, gestionnaire ou administrateur |
+| Brouillon ou validée | Annuler la commande | Annulée (`cancelled`) | Gestionnaire ou administrateur |
+
+La validation exige au moins une ligne. L'annulation exige de cocher la confirmation,
+vérifiée aussi côté serveur. Elle conserve la commande, ses lignes, ses prix et son
+total dans l'historique. Une commande livrée ou annulée ne peut plus changer de
+statut. Les sauts d'étape, retours arrière et répétitions d'une transition sont
+refusés (409) ; les droits insuffisants sont refusés (403). Chaque transition est
+vérifiée et enregistrée dans une transaction, puis redirige vers le détail avec
+un message de succès. Les changements de statut utilisent uniquement POST avec
+un jeton CSRF ; aucune action n'est déclenchée par un simple lien GET.
+
 | Méthode | Adresse | Fonction |
 | --- | --- | --- |
 | GET | `/commandes` | Liste paginée avec totaux (`?page=2`) |
@@ -128,12 +147,14 @@ retirer des lignes ; sans JavaScript, les lignes affichées restent enregistrabl
 | POST | `/commandes` | Enregistrement d'un brouillon |
 | GET | `/commandes/{id}/modifier` | Formulaire de modification |
 | POST | `/commandes/{id}` | Enregistrement des modifications |
+| POST | `/commandes/{id}/statut` | Validation, livraison ou annulation selon les droits |
 
 Tests du modèle, sur une base SQLite en mémoire :
 
 ```bash
 php tests/order-write.php
 php tests/order-read.php
+php tests/order-transitions.php
 ```
 
 ## Base de données SQLite
