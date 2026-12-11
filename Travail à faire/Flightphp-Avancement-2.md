@@ -72,15 +72,17 @@ Chaque produit appartient à une catégorie : `category_id` est une clé étrang
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/26 | 4124 |
 | Création d'une commande avec plusieurs lignes | [x] | 11/12/26 | 4124 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/26 | 4124 |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 11/12/26 | … |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 11/12/26 | … |
 | Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/26 | 4124 |
 | Annulation d'une commande par le gestionnaire | [ ] | … | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le sous-total d'une ligne est sa quantité multipliée par son prix unitaire enregistré, en ariary entiers.
+Le total est la somme de ces sous-totaux, calculée en SQL à chaque lecture : toute modification des lignes apparaît dans la liste et le détail.
+Le prix unitaire est copié depuis le catalogue lors de l'ajout et conservé ensuite, pour qu'une variation du catalogue ne change pas une commande existante.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
@@ -227,6 +229,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 2 — liste, détail et total | Codex | Afficher les commandes et leurs lignes avec les totaux calculés côté serveur | 24 contrôles de lecture, 33 contrôles HTTP sur copie temporaire ; 43 contrôles d'écriture et 23 de migration toujours réussis ; pagination, prix historiques, recalcul, archivage, droits et échappement HTML vérifiés | Le total est calculé à chaque lecture plutôt que stocké ; transitions de statut et annulation à poursuivre |
 | 2 — création et modification | Codex | Créer et modifier des brouillons avec plusieurs lignes et conserver les prix unitaires | 43 contrôles du modèle, 29 contrôles HTTP sur copie temporaire et 23 contrôles de migration ; prix injecté ignoré, prix historique conservé, droits, validation et rollback testés | Périmètre limité aux formulaires et à l'enregistrement ; liste, détail, total affiché et transitions de statut à poursuivre |
 | 2 — schéma | Codex | Aligner les statuts des commandes et migrer les bases existantes sans perdre les données | 23 contrôles automatisés : création, quatre statuts, conservation des commandes et lignes, contraintes, seconde exécution et annulation sur erreur | Validation du schéma et de la migration uniquement ; écrans et traitements des commandes à poursuivre |
 | 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |

@@ -82,22 +82,37 @@ php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modi
 
 Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
 
-## Création et modification des commandes
+## Commandes
 
-Après connexion, utiliser **Nouvelle commande** dans le menu (`/commandes/nouveau`).
+Après connexion, ouvrir **Commandes** dans le menu (`/commandes`). La liste est
+paginée par 10, de la commande la plus récente à la plus ancienne, et affiche le
+client, l'auteur, le statut, la date et le total. Cliquer sur le numéro pour ouvrir
+le détail avec les produits, quantités, prix unitaires enregistrés et sous-totaux.
+Les utilisateurs connectés peuvent consulter les commandes des autres utilisateurs,
+mais leurs droits de modification restent limités selon les règles ci-dessous.
+
+Utiliser **Nouvelle commande** dans la liste (`/commandes/nouveau`).
 Choisir un client, ajouter les produits ou prestations et saisir les quantités,
 puis cliquer sur **Enregistrer le brouillon**. Chaque produit ne peut apparaître
 qu'une fois : augmenter sa quantité au lieu de l'ajouter une seconde fois.
 Une commande contient entre 1 et 100 lignes et chaque quantité est un entier
 entre 1 et 1 000.
 
-Après l'enregistrement, le formulaire de modification s'ouvre à l'adresse
+Après l'enregistrement, le détail s'ouvre à l'adresse `/commandes/{id}` avec un
+message de succès. Le bouton **Modifier le brouillon** ouvre le formulaire
 `/commandes/{id}/modifier`. Il permet de changer le client et les quantités,
 d'ajouter des produits ou de retirer des lignes. Les changements sont enregistrés
 ensemble dans une transaction : une erreur ne laisse aucune commande partielle.
 Le prix unitaire est copié depuis le catalogue lors du premier ajout ; les lignes
 déjà enregistrées conservent leur prix, même si le catalogue a changé.
 Le prix, l'auteur et le statut envoyés par le navigateur ne sont pas acceptés.
+
+Le total est calculé côté serveur à chaque lecture :
+`COALESCE(SUM(quantity * unit_price), 0)`. Il est donc recalculé après ajout,
+modification ou retrait d'une ligne, sans valeur stockée qui pourrait devenir
+périmée. La liste et le détail utilisent les mêmes prix historiques, en ariary
+entiers. Les produits ou clients archivés restent présents dans l'historique ;
+les commandes supprimées sont exclues de la liste et leur détail renvoie 404.
 
 Un utilisateur peut modifier uniquement ses propres brouillons. Un gestionnaire
 ou un administrateur peut aussi modifier ceux des autres utilisateurs. Les
@@ -107,6 +122,8 @@ retirer des lignes ; sans JavaScript, les lignes affichées restent enregistrabl
 
 | Méthode | Adresse | Fonction |
 | --- | --- | --- |
+| GET | `/commandes` | Liste paginée avec totaux (`?page=2`) |
+| GET | `/commandes/{id}` | Détail et total d'une commande |
 | GET | `/commandes/nouveau` | Formulaire de création |
 | POST | `/commandes` | Enregistrement d'un brouillon |
 | GET | `/commandes/{id}/modifier` | Formulaire de modification |
@@ -116,6 +133,7 @@ Tests du modèle, sur une base SQLite en mémoire :
 
 ```bash
 php tests/order-write.php
+php tests/order-read.php
 ```
 
 ## Base de données SQLite

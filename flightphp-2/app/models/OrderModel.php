@@ -19,10 +19,31 @@ class OrderModel
 
     public function __construct(private PDO $db) {}
 
+    public function count(): int
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL')->fetchColumn();
+    }
+
+    /** Une requête pour la page et ses totaux, calculés depuis les prix historiques. */
+    public function findPage(int $page, int $perPage): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT o.*, c.first_name, c.last_name, u.name AS user_name,
+                    COALESCE((SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = o.id), 0) AS total
+             FROM orders o JOIN clients c ON c.id = o.client_id JOIN users u ON u.id = o.user_id
+             WHERE o.deleted_at IS NULL ORDER BY o.id DESC LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findById(int $id): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT o.*, c.first_name, c.last_name, u.name AS user_name
+            'SELECT o.*, c.first_name, c.last_name, c.deleted_at AS client_deleted_at, u.name AS user_name,
+                    COALESCE((SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = o.id), 0) AS total
              FROM orders o JOIN clients c ON c.id = o.client_id JOIN users u ON u.id = o.user_id
              WHERE o.id = ? AND o.deleted_at IS NULL'
         );
@@ -33,7 +54,7 @@ class OrderModel
     public function lines(int $id): array
     {
         $stmt = $this->db->prepare(
-            'SELECT l.*, p.name AS product_name FROM order_lines l
+            'SELECT l.*, p.name AS product_name, quantity * unit_price AS subtotal FROM order_lines l
              JOIN products p ON p.id = l.product_id WHERE l.order_id = ? ORDER BY l.id'
         );
         $stmt->execute([$id]);

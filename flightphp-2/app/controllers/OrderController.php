@@ -6,6 +6,28 @@ class OrderController
 {
     private function model(): OrderModel { return new OrderModel(Flight::db()); }
 
+    public function index(): void
+    {
+        $model = $this->model();
+        $total = $model->count();
+        $pageCount = max(1, (int) ceil($total / 10));
+        $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);
+        $page = min(max($requested ?: 1, 1), $pageCount);
+        render('orders/list', [
+            'title' => 'Commandes', 'orders' => $model->findPage($page, 10),
+            'total' => $total, 'page' => $page, 'pageCount' => $pageCount,
+        ]);
+    }
+
+    public function show(string $id): void
+    {
+        $order = $this->order($id);
+        render('orders/show', [
+            'title' => 'Commande n°' . $order['id'], 'order' => $order,
+            'lines' => $this->model()->lines((int) $id),
+        ]);
+    }
+
     private function order(string $id, bool $edit = false): array
     {
         $order = $this->model()->findById((int) $id);
@@ -84,6 +106,6 @@ class OrderController
             return;
         }
         flash('success', 'La commande a été enregistrée.');
-        Flight::redirect('/commandes/' . $savedId . '/modifier', 303);
+        Flight::redirect('/commandes/' . $savedId, 303);
     }
 }

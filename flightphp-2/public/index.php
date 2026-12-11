@@ -94,6 +94,8 @@ Flight::route('POST /produits/@id:[0-9]+', allow('gestionnaire', [$products, 'up
 // Commandes : création et modification des brouillons.
 // Le contrôleur et le modèle vérifient aussi l'auteur et le statut de la commande.
 $orders = new OrderController();
+Flight::route('GET /commandes', allow('utilisateur', [$orders, 'index']));
+Flight::route('GET /commandes/@id:[0-9]+', allow('utilisateur', [$orders, 'show']));
 Flight::route('GET /commandes/nouveau', allow('utilisateur', [$orders, 'create']));
 Flight::route('POST /commandes', allow('utilisateur', [$orders, 'store']));
 Flight::route('GET /commandes/@id:[0-9]+/modifier', allow('utilisateur', [$orders, 'edit']));
