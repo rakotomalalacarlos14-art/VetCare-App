@@ -1,8 +1,8 @@
 /*
  * Charte graphique VetCare
- * Couleur principale : vert #1b6b5a (santé, nature) — texte blanc dessus : contraste 6,37:1
+ * Couleur principale : vert #1b6b5a (santé, nature) — texte blanc dessus : contraste 6,36:1
  * Couleur d'accent / danger : rouge #b42318 (suppression) — contraste 6,57:1
- * Texte #1f2933 sur fond #f7f9fa : contraste 13,97:1 ; texte secondaire #52606d : 6,46:1
+ * Texte #1f2933 sur fond #f7f9fa : contraste 13,97:1 ; texte secondaire #52606d : 6,11:1
  * Police : police système (system-ui), rapide et lisible sur ordinateur et téléphone.
  * Boutons : 3 niveaux au maximum — principal (vert), danger (rouge), lien simple.
  */
@@ -35,7 +35,7 @@ a:hover { text-decoration-thickness: 2px; }
 .empty-state { padding: 2rem; text-align: center; background: #fff; border: 1px dashed #9aa5b1; border-radius: 4px; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 1rem; }
 .pagination a { color: #1b6b5a; }
-.pagination .disabled { color: #9aa5b1; }
+.pagination .disabled { color: #52606d; } /* texte sans lien : reste lisible */
 
 /* Fiche détail */
 .order-table-scroll { max-width: 100%; overflow-x: auto; }
@@ -106,6 +106,7 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .table th a.sort:hover, .table th a.sort:focus { text-decoration: underline; }
 .table th[aria-sort="ascending"], .table th[aria-sort="descending"] { background: #dde7ee; }
 .form-field input { width: 100%; max-width: 32rem; padding: 0.5rem; border: 1px solid #697680; border-radius: 4px; font: inherit; }
+.form-field input::placeholder { color: #52606d; opacity: 1; }
 .form-field input[aria-invalid="true"] { border-color: #a11; }
 .form-error { color: #a11; margin: 0.25rem 0; }
 .error-summary { border: 2px solid #a11; border-radius: 4px; background: #fdf1f1; padding: 0.75rem 1rem; margin: 1rem 0; }
