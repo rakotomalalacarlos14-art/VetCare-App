@@ -14,7 +14,7 @@ class OrderController
             'statut' => read_choice('statut', array_keys(OrderModel::statusFilters())),
             'du' => read_date('du'),
             'au' => read_date('au'),
-        ];
+        ] + read_sort(array_keys(OrderModel::SORTS), 'date', 'desc');
         $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / 10));
         $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);

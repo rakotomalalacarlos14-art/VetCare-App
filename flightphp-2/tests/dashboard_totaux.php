@@ -97,7 +97,7 @@ $listPage = function (array $params, int $total, array $orders): string {
     require __DIR__ . '/../app/views/orders/list.php';
     return (string) ob_get_clean();
 };
-$params = ['statut' => 'ventes', 'du' => '2026-12-01', 'au' => '2026-12-31'];
+$params = ['statut' => 'ventes', 'du' => '2026-12-01', 'au' => '2026-12-31', 'tri' => 'date', 'ordre' => 'desc'];
 $html = $listPage($params, 1, $orders->findPage(1, 1, $params));
 check(str_contains($html, '<option value="ventes" selected>'), true, 'Filtre de statut affiché et sélectionné');
 check(str_contains($html, 'name="du" type="date" value="2026-12-01"'), true, 'Date de début affichée');

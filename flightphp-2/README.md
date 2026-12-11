@@ -150,7 +150,7 @@ un jeton CSRF ; aucune action n'est déclenchée par un simple lien GET.
 
 | Méthode | Adresse | Fonction |
 | --- | --- | --- |
-| GET | `/commandes` | Liste paginée avec totaux (`?page=2`), filtres par statut et par dates |
+| GET | `/commandes` | Liste paginée avec totaux (`?page=2`), filtres par statut et par dates, tri par colonne (`?tri=total&ordre=desc`) |
 | GET | `/commandes/{id}` | Détail et total d'une commande |
 | GET | `/commandes/nouveau` | Formulaire de création |
 | POST | `/commandes` | Enregistrement d'un brouillon |

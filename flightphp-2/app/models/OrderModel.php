@@ -26,6 +26,19 @@ class OrderModel
         'ventes'       => ['Validées ou livrées', self::SALE_STATUSES],
     ];
 
+    /**
+     * Colonnes triables : nom dans l'adresse => colonnes SQL (liste blanche, jamais la saisie dans le SQL).
+     * Le statut suit l'ordre de traitement (brouillon, validée, livrée, annulée), pas l'ordre alphabétique.
+     */
+    public const SORTS = [
+        'numero' => 'o.id',
+        'client' => 'c.last_name, c.first_name',
+        'auteur' => 'u.name',
+        'statut' => "CASE o.status WHEN 'draft' THEN 1 WHEN 'validated' THEN 2 WHEN 'delivered' THEN 3 ELSE 4 END",
+        'date'   => 'o.created_at',
+        'total'  => 'total',
+    ];
+
     public function __construct(private PDO $db) {}
 
     /** Choix du filtre « Statut » : clé d'adresse => libellé (les 4 statuts, puis les groupes). */
@@ -87,11 +100,15 @@ class OrderModel
     public function findPage(int $page, int $perPage, array $params = []): array
     {
         [$where, $binds] = $this->where($params);
+        // Plus récentes d'abord par défaut ; à égalité, le numéro départage (pages stables, sans doublon).
+        $direction = ($params['ordre'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
+        $columns = explode(', ', self::SORTS[$params['tri'] ?? 'date'] ?? self::SORTS['date']);
+        $orderBy = implode(', ', array_map(fn ($column) => "$column $direction", $columns)) . ", o.id $direction";
         $stmt = $this->db->prepare(
             "SELECT o.*, c.first_name, c.last_name, u.name AS user_name,
                     COALESCE((SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = o.id), 0) AS total
              FROM orders o JOIN clients c ON c.id = o.client_id JOIN users u ON u.id = o.user_id
-             WHERE $where ORDER BY o.id DESC LIMIT :limit OFFSET :offset"
+             WHERE $where ORDER BY $orderBy LIMIT :limit OFFSET :offset"
         );
         foreach ($binds as $name => $value) $stmt->bindValue($name, $value);
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);

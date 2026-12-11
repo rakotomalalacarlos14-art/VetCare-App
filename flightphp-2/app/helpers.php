@@ -130,11 +130,11 @@ function sort_header(string $label, string $column, string $path, array $params)
 }
 
 /** Lit « tri » et « ordre » dans l'adresse ; une valeur inconnue est remplacée par la valeur par défaut. */
-function read_sort(array $allowed, string $default): array
+function read_sort(array $allowed, string $default, string $defaultOrder = 'asc'): array
 {
     $query = Flight::request()->query;
     $sort = is_string($query['tri'] ?? null) && in_array($query['tri'], $allowed, true) ? $query['tri'] : $default;
-    $order = ($query['ordre'] ?? '') === 'desc' ? 'desc' : 'asc';
+    $order = in_array($query['ordre'] ?? null, ['asc', 'desc'], true) ? $query['ordre'] : $defaultOrder;
     return ['tri' => $sort, 'ordre' => $order];
 }
 

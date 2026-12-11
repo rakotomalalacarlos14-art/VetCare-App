@@ -21,6 +21,9 @@
         <label for="au">Jusqu'au</label>
         <input id="au" name="au" type="date" value="<?= e($params['au']) ?>">
     </div>
+    <?php // Le tri choisi est conservé quand on change un filtre. ?>
+    <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">
+    <input type="hidden" name="ordre" value="<?= e($params['ordre']) ?>">
     <button class="btn" type="submit">Appliquer</button>
     <a class="reset-link" href="/commandes">Réinitialiser</a>
 </form>
@@ -44,7 +47,11 @@
     </p>
     <div class="order-table-scroll" role="region" aria-label="Liste des commandes" tabindex="0">
         <table class="table order-table">
-            <thead><tr><th scope="col">Commande</th><th scope="col">Client</th><th scope="col">Auteur</th><th scope="col">Statut</th><th scope="col">Date</th><th scope="col" class="num">Total</th></tr></thead>
+            <thead><tr>
+                <?php foreach (['Commande' => 'numero', 'Client' => 'client', 'Auteur' => 'auteur', 'Statut' => 'statut', 'Date' => 'date', 'Total' => 'total'] as $label => $column): ?>
+                    <?= sort_header($label, $column, '/commandes', $params) ?>
+                <?php endforeach; ?>
+            </tr></thead>
             <tbody>
                 <?php foreach ($orders as $order): ?>
                     <tr>
