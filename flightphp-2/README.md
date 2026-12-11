@@ -293,6 +293,115 @@ Scénario conseillé pour la démonstration manuelle, avec des données de test 
 La vérification automatisée des requêtes ne remplace pas l'observation visuelle
 des écrans pendant cette démonstration.
 
+## Navigation (étape 8)
+
+Les détails, formulaires et confirmations partagent un fil d'Ariane :
+Accueil, liste concernée, fiche éventuelle, puis page actuelle. La page actuelle
+porte `aria-current="page"` ; les noms et adresses sont échappés avant affichage.
+La connexion, l'inscription et le profil disposent aussi de ce repère.
+
+Les liens de liste mémorisent le tri, la recherche, les filtres et la pagination
+des clients et produits ; les commandes et la corbeille mémorisent leur page.
+Le fil d'Ariane et les liens de retour réutilisent ce contexte. Annuler une création
+revient à la liste mémorisée ; annuler une modification revient à la fiche.
+Après une suppression définitive, le retour vers la corbeille conserve la page,
+ajustée si nécessaire lorsqu'il n'y a plus assez de résultats.
+
+Le contexte est stocké séparément pour chaque liste dans la session : il correspond
+à la dernière liste visitée dans cette session. Un accès direct sans contexte
+utilise l'adresse de liste normale. Une adresse mémorisée étrangère à la liste
+est ignorée.
+
+Test autonome, sans base de données :
+
+```bash
+php tests/navigation.php
+```
+
+### Retour arrière et rafraîchissement (étape 8 — partie 2)
+
+Les listes clients et produits annulent les recherches en cours lorsqu'on quitte
+la page. Une réponse ancienne ne peut pas remplacer une recherche plus récente.
+Lors d'un retour depuis le cache du navigateur ou d'un déplacement dans l'historique,
+la liste est rechargée depuis son URL GET : champs, résultats, filtres, tri et
+pagination correspondent à nouveau à cette adresse.
+
+Les erreurs de formulaire utilisent désormais une redirection POST → GET (303).
+Cela concerne les clients, produits, commandes, connexion, inscription et profil.
+Le formulaire GET réaffiche les valeurs déjà soumises et refusées, avec leurs erreurs,
+y compris après rafraîchissement. L'URL contient seulement un identifiant opaque ;
+les valeurs restent dans la session, limitées à dix états d'erreur. Un état est lié
+à son formulaire et à la session. Les mots de passe ne sont ni conservés dans cet
+état ni réaffichés. Après succès, les erreurs de ce formulaire sont supprimées.
+La page GET d'erreur conserve le statut 422, ou 401 pour les identifiants incorrects.
+
+La redirection après succès reste en place : rafraîchir une fiche après création
+ne renvoie pas le formulaire et ne crée pas de doublon. Le bouton d'enregistrement
+est réactivé lorsqu'un formulaire revient depuis le cache du navigateur.
+
+Test autonome des états d'erreur, sans base de données :
+
+```bash
+php tests/form-history.php
+```
+
+Vérification sur une copie temporaire : 35 contrôles dans Chrome, 72 contrôles HTTP
+sur les formulaires et 18 contrôles PHP des états d'erreur réussis. Les essais dans
+Chrome couvrent Retour, Avancer, Rafraîchir, la recherche en direct, la pagination,
+la correction d'un formulaire et l'absence de double création.
+
+### Messages et retours visuels (étape 8 — partie 3)
+
+Les messages après action indiquent explicitement **Succès** ou **Erreur**, avec
+du texte et une icône. Le message principal reçoit le focus au chargement de la
+page ; les erreurs utilisent `role="alert"` et les succès `role="status"`.
+Les erreurs de formulaire gardent leurs indications près des champs concernés.
+
+Pendant un envoi, le formulaire est marqué occupé et son bouton affiche son
+texte de chargement, avec une animation. Il est désactivé pour éviter un second
+envoi, puis réactivé au retour dans l'historique. Pendant une recherche en direct,
+un message « Recherche en cours… » accompagne l'indicateur sur les résultats,
+puis « Recherche terminée. » confirme la mise à jour.
+
+Si la recherche échoue, un message explique comment réessayer avec **Appliquer** ;
+les résultats précédents et l'adresse de la dernière recherche réussie sont
+conservés. Une nouvelle recherche réussie retire l'état d'erreur. Une session
+expirée ramène à la page de connexion.
+
+Les listes vides proposent une consigne adaptée : création d'un élément,
+réinitialisation des filtres, ou explication du contenu de la corbeille.
+Les exceptions prises en charge par Flight affichent une page 500 simple avec
+un retour à l'accueil. Le diagnostic reste dans le journal PHP ; le rendu ne
+dépend pas de la base, pour fonctionner même lorsqu'elle est indisponible.
+
+Vérification sur copies temporaires : 25 contrôles dans Chrome et 23 contrôles
+HTTP réussis, avec simulation d'erreurs réseau et serveur. Les suites PHP
+existantes passent toujours.
+
+### Vérification finale de l'étape 8
+
+Le 11/12/26, les neuf suites PHP ci-dessous totalisent **524 contrôles réussis**.
+Les essais sur copies temporaires passent également : **23 contrôles HTTP** et
+**33 contrôles Chrome**, couvrant les messages, le chargement, les erreurs simulées,
+la reprise de recherche, Retour, Avancer et Rafraîchir. La base temporaire confirme
+une seule création après l'essai de double envoi et le rafraîchissement de la fiche.
+La syntaxe PHP et JavaScript est valide. Aucun correctif supplémentaire nécessaire.
+
+Pour relancer les suites PHP depuis `flightphp-2/` :
+
+```bash
+for test in navigation form-history deletions trash purge order-statuses order-write order-read order-transitions; do
+    php "tests/$test.php" || break
+done
+```
+
+Pour une vérification manuelle dans le navigateur : se connecter, rechercher un
+produit, ouvrir une autre liste, puis utiliser Retour, Avancer et Rafraîchir.
+Vérifier que la recherche et ses résultats correspondent à l'adresse affichée.
+Créer ensuite un client et rafraîchir sa fiche : aucun nouvel envoi de formulaire
+ni doublon ne doit apparaître. Vérifier aussi une saisie invalide, sa correction,
+les messages après action et une recherche sans résultat.
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)

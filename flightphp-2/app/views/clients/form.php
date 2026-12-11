@@ -10,7 +10,12 @@ $fields = [
     'address' => ['Adresse', 'text', false],
 ];
 ?>
-<p><a href="<?= e(back_to_list('/clients')) ?>">← Retour à la liste</a></p>
+<?php
+$trail = [['Clients', back_to_list('/clients')]];
+if ($isEdit) $trail[] = ['Fiche client', '/clients/' . (int) $client['id']];
+$trail[] = [$title];
+echo breadcrumbs($trail);
+?>
 <h1><?= e($title) ?></h1>
 <?= error_summary($errors) ?>
 <form method="post" action="<?= e($action) ?>">
@@ -31,5 +36,5 @@ $fields = [
         </div>
     <?php endforeach; ?>
     <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer</button>
-    <a href="<?= $isEdit ? '/clients/' . (int) $client['id'] : '/clients' ?>">Annuler</a>
+    <a href="<?= e($isEdit ? '/clients/' . (int) $client['id'] : back_to_list('/clients')) ?>">Annuler</a>
 </form>

@@ -5,7 +5,7 @@
  */
 $isEdit = isset($product['id']);
 $action = $isEdit ? '/produits/' . (int) $product['id'] : '/produits';
-$cancel = $isEdit ? '/produits/' . (int) $product['id'] : '/produits';
+$cancel = $isEdit ? '/produits/' . (int) $product['id'] : back_to_list('/produits');
 
 /** Attributs d'accessibilité d'un champ en erreur. */
 $invalid = fn (string $name): string => isset($errors[$name])
@@ -18,7 +18,12 @@ $error = function (string $name) use ($errors): void {
     }
 };
 ?>
-<p><a href="<?= e($cancel) ?>">← Retour</a></p>
+<?php
+$trail = [['Produits', back_to_list('/produits')]];
+if ($isEdit) $trail[] = ['Fiche produit', '/produits/' . (int) $product['id']];
+$trail[] = [$title];
+echo breadcrumbs($trail);
+?>
 <h1><?= e($title) ?></h1>
 
 <?= error_summary($errors) ?>

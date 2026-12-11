@@ -14,6 +14,7 @@ $limits = [
     'password_confirm' => 'minlength="' . UserModel::PASSWORD_MIN . '" maxlength="' . UserModel::PASSWORD_MAX . '"',
 ];
 ?>
+<?= breadcrumbs([['Inscription']]) ?>
 <div class="auth-box">
     <h1>Créer un compte</h1>
 

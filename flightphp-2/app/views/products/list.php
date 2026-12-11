@@ -65,7 +65,7 @@
         <p><a class="btn" href="/produits">Réinitialiser la recherche</a></p>
     </div>
 <?php elseif ($total === 0): ?>
-    <div class="empty-state">
+    <div class="empty-state" role="status">
         <p><strong>Aucun produit pour le moment.</strong></p>
         <?php if (can('gestionnaire')): ?>
             <p>Cliquez sur « Nouveau produit » pour ajouter le premier article ou la première prestation.</p>

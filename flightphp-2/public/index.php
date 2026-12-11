@@ -3,6 +3,10 @@
 
 declare(strict_types=1);
 
+// Les diagnostics restent dans les journaux du serveur, pas dans les pages HTML.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/helpers.php';
 require __DIR__ . '/../app/models/ClientModel.php';
@@ -26,6 +30,14 @@ session_start();
 
 // Les vues (pages HTML) sont dans app/views.
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
+Flight::set('flight.debug', false);
+Flight::map('error', function (Throwable $error): void {
+    error_log((string) $error);
+    if (ob_get_level() > 0) ob_clean();
+    // Cette page reste disponible même si la base ou la mise en page habituelle échoue.
+    Flight::response()->cache(0)->clearBody()->status(500)
+        ->write(file_get_contents(__DIR__ . '/../app/views/errors/500.php'))->send();
+});
 
 // Connexion à la base, partagée par toute l'application : Flight::db().
 // Elle n'est ouverte qu'au premier appel, puis réutilisée (static).

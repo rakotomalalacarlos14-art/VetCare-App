@@ -13,6 +13,7 @@ $passwordFields = [
     'new_password_confirm' => ['Confirmer le nouveau mot de passe', 'new-password'],
 ];
 ?>
+<?= breadcrumbs([['Mon profil']]) ?>
 <h1>Mon profil</h1>
 
 <section class="card">

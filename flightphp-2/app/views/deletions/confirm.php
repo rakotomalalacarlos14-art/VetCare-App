@@ -1,5 +1,5 @@
 <?php $id = (int) $item['id']; ?>
-<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="<?= e('/' . $type) ?>"><?= e(DeletionModel::TYPES[$type]['label']) ?></a> / Confirmation</nav>
+<?= breadcrumbs([[DeletionModel::TYPES[$type]['label'], back_to_list('/' . $type)], [$item['name'], '/' . $type . '/' . $id], ['Confirmation de suppression']]) ?>
 <h1><?= e($title) ?></h1>
 <p>Voulez-vous vraiment supprimer <strong><?= e($item['name']) ?></strong> ?</p>
 <p>L’élément sera masqué dans les listes et les recherches, mais ses données et ses liens seront conservés. Cette action ne change pas le statut d’une commande.</p>

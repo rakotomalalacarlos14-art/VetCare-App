@@ -9,6 +9,22 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+/** Fil d'Ariane commun : [[libellé, adresse], ..., [page actuelle]]. */
+function breadcrumbs(array $items): string
+{
+    array_unshift($items, ['Accueil', '/']);
+    $parts = [];
+    $last = array_key_last($items);
+    foreach ($items as $index => $item) {
+        $label = e($item[0]);
+        $parts[] = $index === $last
+            ? '<span aria-current="page">' . $label . '</span>'
+            : '<a href="' . e($item[1]) . '">' . $label . '</a>';
+    }
+    return '<nav class="breadcrumb" aria-label="Fil d’Ariane">'
+        . implode('<span aria-hidden="true"> › </span>', $parts) . '</nav>';
+}
+
 /**
  * Affiche une vue à l'intérieur de la mise en page commune (layout.php).
  * Exemple : render('clients/list', ['title' => 'Clients', 'clients' => $clients]);
@@ -37,6 +53,34 @@ function take_flash(): ?array
     $flash = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     return $flash;
+}
+
+/** Conserve uniquement les champs explicitement autorisés par le contrôleur, jamais les mots de passe. */
+function form_error_redirect(string $path, array $data, array $errors, int $status = 422): void
+{
+    $token = bin2hex(random_bytes(16));
+    $_SESSION['form_errors'][$token] = compact('path', 'data', 'errors', 'status');
+    // Limite la mémoire de session quand plusieurs formulaires sont ouverts.
+    $_SESSION['form_errors'] = array_slice($_SESSION['form_errors'], -10, null, true);
+    Flight::redirect($path . '?saisie=' . $token, 303);
+}
+
+/** Une erreur se réaffiche par GET : Retour et Rafraîchir ne renvoient aucun POST. */
+function form_error_state(string $path): ?array
+{
+    $token = Flight::request()->query['saisie'] ?? '';
+    $state = is_string($token) ? ($_SESSION['form_errors'][$token] ?? null) : null;
+    if (!is_array($state) || $state['path'] !== $path) return null;
+    Flight::response()->status($state['status']);
+    return $state;
+}
+
+/** Après succès, les anciennes erreurs de ce formulaire ne doivent plus réapparaître. */
+function forget_form_errors(string $path): void
+{
+    foreach ($_SESSION['form_errors'] ?? [] as $token => $state) {
+        if ($state['path'] === $path) unset($_SESSION['form_errors'][$token]);
+    }
 }
 
 /** Transforme une date SQL (2026-12-08 ou 2026-12-08 10:30:00) en date française (08/12/2026). */
@@ -141,7 +185,7 @@ function remember_list(string $path, string $url): void
 function back_to_list(string $path): string
 {
     $url = $_SESSION['last_list'][$path] ?? '';
-    return is_string($url) && str_starts_with($url, $path) ? $url : $path;
+    return is_string($url) && ($url === $path || str_starts_with($url, $path . '?')) ? $url : $path;
 }
 
 /** Vrai si au moins une recherche ou un filtre est actif (le tri n'en est pas un). */

@@ -32,7 +32,12 @@ $lineFields = function (string $index, array $line) use ($products, $invalid, $e
         <button type="button" class="btn btn-danger" data-remove-order-line>Retirer cette ligne</button>
     </fieldset>
 <?php }; ?>
-<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/commandes">Commandes</a> / <?php if ($isEdit): ?><a href="/commandes/<?= (int) $order['id'] ?>">Commande n°<?= (int) $order['id'] ?></a> / <?php endif; ?><?= e($title) ?></nav>
+<?php
+$trail = [['Commandes', back_to_list('/commandes')]];
+if ($isEdit) $trail[] = ['Commande n°' . (int) $order['id'], '/commandes/' . (int) $order['id']];
+$trail[] = [$title];
+echo breadcrumbs($trail);
+?>
 <h1><?= e($title) ?><?= $isEdit ? ' n°' . (int) $order['id'] : '' ?></h1>
 <p>Brouillon : ajoutez des produits, indiquez les quantités, puis enregistrez.</p>
 <p class="muted">Un produit déjà enregistré conserve son prix unitaire, même si son prix catalogue change. Un nouvel ajout utilise le prix catalogue au moment de l’enregistrement.</p>
@@ -40,7 +45,7 @@ $lineFields = function (string $index, array $line) use ($products, $invalid, $e
 <?php if ($clients === [] || $products === []): ?>
     <p role="alert">Il faut au moins un client et un produit disponibles pour créer une commande. <a href="/clients/nouveau">Créer un client</a> · <a href="/produits">Voir les produits</a></p>
 <?php endif; ?>
-<form method="post" action="<?= $isEdit ? '/commandes/' . (int) $order['id'] : '/commandes' ?>" data-order-form>
+<form method="post" action="<?= e($isEdit ? '/commandes/' . (int) $order['id'] : back_to_list('/commandes')) ?>" data-order-form>
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
     <div class="form-field">
         <label for="client_id">Client *</label>
@@ -61,7 +66,7 @@ $lineFields = function (string $index, array $line) use ($products, $invalid, $e
     <p><button type="button" class="btn" data-add-order-line>Ajouter une ligne</button></p>
     <noscript><p>Activez JavaScript pour ajouter ou retirer des lignes. L’enregistrement des lignes affichées reste possible.</p></noscript>
     <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer le brouillon</button>
-    <a href="<?= $isEdit ? '/commandes/' . (int) $order['id'] : '/commandes' ?>">Annuler</a>
+    <a href="<?= e($isEdit ? '/commandes/' . (int) $order['id'] : back_to_list('/commandes')) ?>">Annuler</a>
 </form>
 <template id="order-line-template"><?php $lineFields('__INDEX__', ['product_id' => '', 'quantity' => '1']); ?></template>
 <script src="/js/orders.js" defer></script>

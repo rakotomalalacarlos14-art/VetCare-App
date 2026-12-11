@@ -2,9 +2,7 @@
 /** Fiche détail d'un client — membre 1. Variables : $client, $animals. */
 $id = (int) $client['id'];
 ?>
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
-    <a href="<?= e(back_to_list('/clients')) ?>">Clients</a> › <span><?= e($client['first_name'] . ' ' . $client['last_name']) ?></span>
-</nav>
+<?= breadcrumbs([['Clients', back_to_list('/clients')], [$client['first_name'] . ' ' . $client['last_name']]]) ?>
 
 <div class="page-header">
     <h1><?= e($client['first_name'] . ' ' . $client['last_name']) ?></h1>

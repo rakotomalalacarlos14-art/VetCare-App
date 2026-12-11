@@ -2,38 +2,8 @@
     <h1>Commandes</h1>
     <a class="btn" href="/commandes/nouveau">+ Nouvelle commande</a>
 </div>
-
-<form class="search-bar" method="get" action="/commandes" data-live-search>
-    <div class="form-field form-field-small">
-        <label for="statut">Statut</label>
-        <select id="statut" name="statut">
-            <option value="">Tous</option>
-            <?php foreach (OrderModel::statusFilters() as $key => $label): ?>
-                <option value="<?= e($key) ?>"<?= $params['statut'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="form-field form-field-small">
-        <label for="du">Créée à partir du</label>
-        <input id="du" name="du" type="date" value="<?= e($params['du']) ?>">
-    </div>
-    <div class="form-field form-field-small">
-        <label for="au">Jusqu'au</label>
-        <input id="au" name="au" type="date" value="<?= e($params['au']) ?>">
-    </div>
-    <button class="btn" type="submit">Appliquer</button>
-    <a class="reset-link" href="/commandes">Réinitialiser</a>
-</form>
-
-<div id="results">
-<?php if ($total === 0 && has_filters($params)): ?>
+<?php if ($total === 0): ?>
     <div class="empty-state" role="status">
-        <p><strong>✖ Aucune commande trouvée.</strong></p>
-        <p>Aucune commande ne correspond aux filtres choisis.</p>
-        <p><a class="btn" href="/commandes">Réinitialiser les filtres</a></p>
-    </div>
-<?php elseif ($total === 0): ?>
-    <div class="empty-state">
         <p><strong>Aucune commande pour le moment.</strong></p>
         <p>Cliquez sur « Nouvelle commande » pour enregistrer votre premier brouillon.</p>
     </div>

@@ -12,6 +12,7 @@ class DeletionController
         $pageCount = max(1, (int) ceil($total / 10));
         $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);
         $page = min(max($requested ?: 1, 1), $pageCount);
+        remember_list('/corbeille', list_url('/corbeille', [], ['page' => $page > 1 ? $page : null]));
         render('deletions/trash', [
             'title' => 'Corbeille', 'items' => $this->model()->deletedPage($page, 10),
             'total' => $total, 'page' => $page, 'pageCount' => $pageCount,
@@ -92,6 +93,6 @@ class DeletionController
             return;
         }
         flash('success', 'L’élément a été supprimé définitivement.');
-        Flight::redirect('/corbeille', 303);
+        Flight::redirect(back_to_list('/corbeille'), 303);
     }
 }

@@ -85,7 +85,8 @@ class ClientController
     /** GET /clients/nouveau : formulaire vide. */
     public function create(): void
     {
-        render('clients/form', ['title' => 'Nouveau client', 'client' => [], 'errors' => [], 'formToken' => new_form_token()]);
+        $state = form_error_state('/clients/nouveau');
+        render('clients/form', ['title' => 'Nouveau client', 'client' => $state['data'] ?? [], 'errors' => $state['errors'] ?? []]);
     }
 
     /** POST /clients : valide puis crée, ou réaffiche le formulaire avec les erreurs. */
@@ -110,12 +111,11 @@ class ClientController
             $token = new_form_token();
         }
         if ($errors !== []) {
-            Flight::response()->status(422);
-            render('clients/form', ['title' => 'Nouveau client', 'client' => $data, 'errors' => $errors, 'formToken' => $token]);
+            form_error_redirect('/clients/nouveau', $data, $errors);
             return;
         }
         $id = $model->create($data);
-        use_form_token($token, '/clients/' . $id);
+        forget_form_errors('/clients/nouveau');
         flash('success', 'Le client a été créé.');
         Flight::redirect('/clients/' . $id, 303);
     }
@@ -128,7 +128,8 @@ class ClientController
             Flight::notFound();
             return;
         }
-        render('clients/form', ['title' => 'Modifier le client', 'client' => $client, 'errors' => []]);
+        $state = form_error_state('/clients/' . (int) $id . '/modifier');
+        render('clients/form', ['title' => 'Modifier le client', 'client' => ($state['data'] ?? []) + $client, 'errors' => $state['errors'] ?? []]);
     }
 
     /** POST /clients/@id : valide puis modifie. */
@@ -146,11 +147,11 @@ class ClientController
         $data = $this->formData();
         $errors = $model->validate($data);
         if ($errors !== []) {
-            Flight::response()->status(422);
-            render('clients/form', ['title' => 'Modifier le client', 'client' => $data + ['id' => $client['id']], 'errors' => $errors]);
+            form_error_redirect('/clients/' . (int) $id . '/modifier', $data, $errors);
             return;
         }
         $model->update((int) $id, $data);
+        forget_form_errors('/clients/' . (int) $id . '/modifier');
         flash('success', 'Le client a été modifié.');
         Flight::redirect('/clients/' . (int) $id, 303);
     }
