@@ -13,10 +13,13 @@ INSERT INTO animals (id, client_id, name, species, breed, birth_date) VALUES
     (1, 1, 'Rex', 'Chien', 'Berger allemand', '2020-05-12'),
     (2, 1, 'Mina', 'Chat', NULL, '2022-03-15'),
     (3, 2, 'Luna', 'Chien', NULL, NULL);
-INSERT INTO categories (id, name) VALUES (1, 'Soins'), (2, 'Alimentation');
+INSERT INTO categories (id, name) VALUES (1, 'Soins'), (2, 'Alimentation'), (3, 'Hygiène'), (4, 'Médicaments');
 INSERT INTO products (id, category_id, name, kind, price, stock) VALUES
     (1, 1, 'Consultation', 'prestation', 30000, NULL),
-    (2, 2, 'Croquettes', 'produit', 20000, 10);
+    (2, 2, 'Croquettes', 'produit', 20000, 10),
+    (3, 1, 'Vaccination antirabique', 'prestation', 25000, NULL),
+    (4, 3, 'Shampoing antiparasitaire', 'produit', 15000, 0),
+    (5, 4, 'Vermifuge (boîte de 4)', 'produit', 12000, 25);
 INSERT INTO orders (id, client_id, user_id, status) VALUES (1, 1, 1, 'brouillon');
 INSERT INTO order_lines (id, order_id, product_id, quantity, unit_price) VALUES
     (1, 1, 1, 1, 30000), (2, 1, 2, 2, 20000);
