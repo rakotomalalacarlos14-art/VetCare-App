@@ -18,9 +18,7 @@ $passwordFields = [
 <section class="card">
     <h2>Mes informations</h2>
 
-    <?php if ($profileErrors !== []): ?>
-        <p class="form-error" role="alert">✖ Veuillez corriger les champs indiqués.</p>
-    <?php endif; ?>
+    <?= error_summary($profileErrors) ?>
 
     <form method="post" action="/profil">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -48,9 +46,7 @@ $passwordFields = [
 <section class="card">
     <h2>Changer mon mot de passe</h2>
 
-    <?php if ($passwordErrors !== []): ?>
-        <p class="form-error" role="alert">✖ Veuillez corriger les champs indiqués.</p>
-    <?php endif; ?>
+    <?= error_summary($passwordErrors) ?>
 
     <form method="post" action="/profil/mot-de-passe">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">

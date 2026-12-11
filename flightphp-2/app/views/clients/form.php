@@ -12,9 +12,7 @@ $fields = [
 ?>
 <p><a href="<?= e(back_to_list('/clients')) ?>">← Retour à la liste</a></p>
 <h1><?= e($title) ?></h1>
-<?php if ($errors !== []): ?>
-    <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>
-<?php endif; ?>
+<?= error_summary($errors) ?>
 <form method="post" action="<?= e($action) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
     <?php foreach ($fields as $name => [$label, $type, $required]): ?>

@@ -74,6 +74,11 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .form-field input { width: 100%; max-width: 32rem; padding: 0.5rem; border: 1px solid #697680; border-radius: 4px; font: inherit; }
 .form-field input[aria-invalid="true"] { border-color: #a11; }
 .form-error { color: #a11; margin: 0.25rem 0; }
+.error-summary { border: 2px solid #a11; border-radius: 4px; background: #fdf1f1; padding: 0.75rem 1rem; margin: 1rem 0; }
+.error-summary:focus { outline: 3px solid #1b6b5a; outline-offset: 2px; }
+.error-summary p { margin: 0 0 0.25rem; color: #a11; }
+.error-summary ul { margin: 0; padding-left: 1.25rem; }
+.error-summary a { color: #a11; }
 
 /* Authentification */
 .site-header { flex-wrap: wrap; }

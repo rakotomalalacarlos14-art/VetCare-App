@@ -149,6 +149,27 @@ function has_filters(array $params): bool
     return false;
 }
 
+/**
+ * Résumé des erreurs en haut d'un formulaire : nombre d'erreurs + un lien vers chaque champ.
+ * $errors : ['nom_du_champ' => 'message'] ; le lien vise l'élément id="nom_du_champ".
+ * Le résumé reçoit le focus au chargement (public/js/app.js) : au clavier ou avec un
+ * lecteur d'écran, on arrive directement sur la liste des corrections à faire.
+ */
+function error_summary(array $errors): string
+{
+    if ($errors === []) {
+        return '';
+    }
+    $count = count($errors);
+    $html = '<div class="error-summary" tabindex="-1" aria-labelledby="error-summary-title">'
+        . '<p id="error-summary-title"><strong>✖ ' . $count . ' champ' . ($count > 1 ? 's' : '')
+        . ' à corriger</strong></p><ul>';
+    foreach ($errors as $field => $message) {
+        $html .= '<li><a href="#' . e((string) $field) . '">' . e($message) . '</a></li>';
+    }
+    return $html . '</ul></div>';
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {

@@ -21,9 +21,7 @@ $error = function (string $name) use ($errors): void {
 <p><a href="<?= e($cancel) ?>">← Retour</a></p>
 <h1><?= e($title) ?></h1>
 
-<?php if ($errors !== []): ?>
-    <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>
-<?php endif; ?>
+<?= error_summary($errors) ?>
 
 <?php if ($categories === []): ?>
     <p class="form-error" role="alert">Aucune catégorie n'existe : il faut en créer une avant d'ajouter un produit.</p>
@@ -52,7 +50,7 @@ $error = function (string $name) use ($errors): void {
         <?php $error('category_id'); ?>
     </div>
 
-    <fieldset class="form-field" <?= $invalid('kind') ?>>
+    <fieldset class="form-field" id="kind" <?= $invalid('kind') ?>>
         <legend>Type *</legend>
         <?php foreach (ProductModel::KINDS as $value => $label): ?>
             <label class="inline">

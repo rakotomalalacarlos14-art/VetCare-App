@@ -10,9 +10,7 @@ $fields = [
 <div class="auth-box">
     <h1>Créer un compte</h1>
 
-    <?php if ($errors !== []): ?>
-        <p class="form-error" role="alert">✖ Veuillez corriger les champs indiqués.</p>
-    <?php endif; ?>
+    <?= error_summary($errors) ?>
 
     <form method="post" action="/inscription">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
