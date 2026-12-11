@@ -16,7 +16,7 @@ a:hover { text-decoration-thickness: 2px; }
 .site-header { display: flex; align-items: center; gap: 2rem; padding: 0.75rem 1.5rem; background: #1b6b5a; }
 .site-header a { color: #fff; text-decoration: none; }
 .site-header nav { display: flex; gap: 1rem; }
-.logo { font-weight: bold; font-size: 1.25rem; }
+.logo { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: bold; font-size: 1.25rem; }
 .container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
 .btn { display: inline-block; padding: 0.5rem 1rem; border-radius: 4px; background: #1b6b5a; color: #fff; text-decoration: none; border: 0; cursor: pointer; font: inherit; }
 .btn:hover { background: #14564a; }
@@ -150,7 +150,10 @@ form > .btn + a { margin-left: 1rem; }
     .site-header { gap: 0 1rem; padding: 0.25rem 1rem 0.5rem; }
     .site-header a, .site-header .link-button { display: inline-flex; align-items: center; min-height: 44px; }
     .site-header nav { order: 1; flex: 1 0 100%; flex-wrap: wrap; gap: 0 1.25rem; }
-    .user-menu { flex: 1 1 0; min-width: 0; justify-content: flex-end; text-align: right; line-height: 1.25; }
+    .logo img { width: 28px; height: 28px; }
+    /* Sous 12.5rem disponibles, le nom et « Déconnexion » passent sur leur propre ligne */
+    .user-menu { flex: 1 1 12.5rem; min-width: 0; justify-content: flex-end; gap: 0.75rem; text-align: right; line-height: 1.25; }
+    .user-menu a[href="/profil"] { font-size: 0.8rem; }
 
     .container { padding: 1rem; }
     h1 { font-size: 1.6rem; }

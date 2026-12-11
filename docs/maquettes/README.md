@@ -1,4 +1,4 @@
-# Maquettes et charte graphique – VetCare
+# Maquettes – VetCare
 
 ## Maquettes des écrans principaux
 
@@ -11,18 +11,7 @@ Les numéros orange renvoient aux explications sous chaque maquette.
 | Fiche client | ![Fiche client](03-fiche-client.svg) |
 | Formulaire client | ![Formulaire client](04-formulaire-client.svg) |
 
-## Charte graphique
-
-| Élément | Choix | Pourquoi |
-| --- | --- | --- |
-| Couleur principale | Vert `#1b6b5a` (en-tête, boutons, liens) | Évoque la santé et la nature, adapté à une clinique vétérinaire |
-| Couleur d'accent | Rouge `#b42318`, réservé à la suppression | Signale une action difficile à rattraper |
-| Texte | `#1f2933` sur fond `#f7f9fa` ; texte secondaire `#52606d` | Lisible sans être un noir pur agressif |
-| Police | Police système (`system-ui`) | Aucun téléchargement, lisible sur ordinateur et téléphone |
-| Boutons | 3 niveaux au maximum : principal (vert), danger (rouge), lien simple | Hiérarchie claire des actions |
-| Messages | Toujours une icône (✔ / ✖ / ⛔) en plus de la couleur | Compréhensible même sans distinguer les couleurs |
-| Ton des messages | Phrases courtes, polies, qui disent quoi faire (« Veuillez corriger les champs indiqués. ») | Aucun message technique affiché à l'utilisateur |
-| Zone tactile | Boutons de 44 px de haut au minimum | Utilisable au doigt sur téléphone |
+Les couleurs, le logo, les boutons et le ton des messages sont décrits dans la [charte graphique](../charte.md).
 
 ## Contraste mesuré (norme WCAG 2.1, minimum 4,5:1 pour le texte)
 

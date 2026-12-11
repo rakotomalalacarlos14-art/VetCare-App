@@ -10,12 +10,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'VetCare') ?> – VetCare</title>
+    <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
     <link rel="stylesheet" href="/css/style.css">
     <script src="/js/app.js" defer></script>
 </head>
 <body>
     <header class="site-header">
-        <a class="logo" href="/">VetCare</a>
+        <a class="logo" href="/"><img src="/img/logo.svg" alt="" width="36" height="36">VetCare</a>
         <?php $user = current_user(); ?>
         <nav>
             <a href="/">Accueil</a>
