@@ -46,4 +46,9 @@ Format : `type: description courte au présent`
 
 ## Installation et lancement
 
-Les instructions seront ajoutées à l'étape 3 (premier « Hello » avec Flight).
+Les instructions d'installation, de lancement et les comptes de démonstration
+sont décrits dans le [README du niveau 1](flightphp-1/README.md)
+et le [README du niveau 2](flightphp-2/README.md).
+
+Pour travailler sur les commandes, suivre le README du niveau 2 ; sa section
+« Vérification complète de l'étape 2 » décrit les tests à relancer.

@@ -8,7 +8,7 @@ Technologies : FlightPHP 3 + SQLite.
 
 ## Prérequis
 
-- PHP 8.1 ou plus, avec l'extension `pdo_sqlite` (vérifier avec `php -m | grep sqlite`)
+- PHP 8.1 ou plus, avec les extensions `pdo_sqlite` et `mbstring` (vérifier avec `php -m`)
 - Composer 2
 
 ## Installation et lancement
@@ -29,8 +29,8 @@ Ouvrir ensuite <http://localhost:8000> dans le navigateur.
 | `public/index.php` | Point d'entrée unique : déclare les routes et lance Flight |
 | `public/css/style.css` | Style commun |
 | `app/helpers.php` | Fonctions utiles partout : `e()` (échapper le HTML), `render()` (afficher une vue dans la mise en page), `flash()` (message de succès/erreur), `csrf_check()`, et la gestion des rôles : `current_user()`, `can()`, `allow()` |
-| `app/models/` | Accès à la base (requêtes SQL) : `ClientModel.php`, `UserModel.php` |
-| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue : `ClientController.php`, `AuthController.php` |
+| `app/models/` | Accès à la base (requêtes SQL) : clients, utilisateurs, produits et commandes (`OrderModel.php`) |
+| `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue, dont `OrderController.php` pour les commandes |
 | `app/views/` | Pages HTML ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql`, `seed.sql`, `init.php` (création de la base), `connection.php` (PDO) |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
@@ -150,13 +150,26 @@ un jeton CSRF ; aucune action n'est déclenchée par un simple lien GET.
 | POST | `/commandes/{id}` | Enregistrement des modifications |
 | POST | `/commandes/{id}/statut` | Validation, livraison ou annulation selon les droits |
 
-Tests du modèle, sur une base SQLite en mémoire :
+### Vérification complète de l'étape 2
+
+Depuis `flightphp-2/`, lancer les quatre suites PHP. Elles utilisent des bases
+en mémoire ou des fichiers temporaires, sans modifier `database/vetcare.sqlite` :
 
 ```bash
+php tests/order-statuses.php
 php tests/order-write.php
 php tests/order-read.php
 php tests/order-transitions.php
 ```
+
+Résultat de référence : **380 contrôles réussis** (23 de migration, 43 d'écriture,
+24 de lecture et 290 de transitions).
+
+Pour une démonstration manuelle dans le navigateur, créer une commande
+avec une consultation et deux croquettes (70 000 Ar), modifier les quantités,
+puis la valider et la livrer. Créer un second brouillon pour montrer l'annulation
+avec le compte gestionnaire. Les changements de statut ne modifient pas le stock :
+la gestion des mouvements de stock ne fait pas partie de cette étape.
 
 ## Base de données SQLite
 
