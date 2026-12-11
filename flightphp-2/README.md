@@ -191,13 +191,31 @@ ne change pas son statut et n'efface pas ses lignes.
 | GET, POST | `/produits/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
 | GET, POST | `/commandes/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
 
-La corbeille et la suppression définitive seront ajoutées dans les parties
-suivantes. Les champs `deleted_at` existent déjà : aucune migration ni
-réinitialisation n'est nécessaire. Test du modèle sur SQLite en mémoire,
+La suppression définitive sera ajoutée dans une prochaine partie. Les champs
+`deleted_at` existent déjà : aucune migration ni réinitialisation n'est nécessaire. Test du modèle sur SQLite en mémoire,
 sans modifier la base du projet :
 
 ```bash
 php tests/deletions.php
+```
+
+### Corbeille administrateur (étape 5 — partie 2)
+
+L'administrateur dispose du lien **Corbeille** dans le menu (`/corbeille`).
+La liste réunit les clients, produits/prestations et commandes archivés, avec
+leur type, identifiant, nom et date de suppression. Elle affiche 10 éléments par
+page (`?page=2`), du plus récemment supprimé au plus ancien, et un message si elle
+est vide. Les éléments actifs ne sont pas inclus.
+
+Un visiteur est redirigé vers la connexion ; un utilisateur ou un gestionnaire
+reçoit une page 403, même en saisissant directement l'adresse. La corbeille est
+en lecture seule : cette partie n'ajoute ni suppression définitive ni restauration.
+La consultation ne modifie pas les éléments archivés ni leurs données liées.
+
+Test de lecture et de pagination, sur SQLite en mémoire :
+
+```bash
+php tests/trash.php
 ```
 
 ## Base de données SQLite

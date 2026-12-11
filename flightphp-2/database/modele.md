@@ -87,4 +87,6 @@ Le gestionnaire et l'administrateur peuvent les archiver après confirmation.
 La suppression remplit `deleted_at` ; elle ne se propage pas aux références et ne
 change pas le statut d'une commande. Animaux, commandes et prix historiques restent
 conservés. Les éléments archivés sont exclus des listes et des recherches.
-La corbeille et la suppression définitive restent à développer.
+La corbeille administrateur réunit les lignes archivées de ces trois tables,
+avec une pagination commune et sans modifier leurs données. La suppression
+définitive reste à développer.

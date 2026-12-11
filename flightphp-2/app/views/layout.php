@@ -23,6 +23,7 @@
                 <a href="/clients">Clients</a>
                 <a href="/produits">Produits</a>
                 <a href="/commandes">Commandes</a>
+                <?php if (can('administrateur')): ?><a href="/corbeille">Corbeille</a><?php endif; ?>
             <?php endif; ?>
         </nav>
         <div class="user-menu">

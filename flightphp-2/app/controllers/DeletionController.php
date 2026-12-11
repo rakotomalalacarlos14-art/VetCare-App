@@ -6,6 +6,18 @@ class DeletionController
 {
     private function model(): DeletionModel { return new DeletionModel(Flight::db()); }
 
+    public function trash(): void
+    {
+        $total = $this->model()->countDeleted();
+        $pageCount = max(1, (int) ceil($total / 10));
+        $requested = filter_var(Flight::request()->query['page'] ?? '1', FILTER_VALIDATE_INT);
+        $page = min(max($requested ?: 1, 1), $pageCount);
+        render('deletions/trash', [
+            'title' => 'Corbeille', 'items' => $this->model()->deletedPage($page, 10),
+            'total' => $total, 'page' => $page, 'pageCount' => $pageCount,
+        ]);
+    }
+
     private function fail(RuntimeException $error): void
     {
         if (!in_array($error->getCode(), [403, 404, 409, 422], true)) throw $error;

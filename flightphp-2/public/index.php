@@ -111,6 +111,9 @@ foreach (array_keys(DeletionModel::TYPES) as $type) {
     }));
 }
 
+// Consultation de la corbeille : administrateur uniquement.
+Flight::route('GET /corbeille', allow('administrateur', [$deletions, 'trash']));
+
 // Adresse inexistante ou identifiant introuvable : page 404.
 // halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.
 Flight::map('notFound', function () {

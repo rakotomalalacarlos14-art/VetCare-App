@@ -30,6 +30,30 @@ class DeletionModel
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    public function countDeleted(): int
+    {
+        $total = 0;
+        foreach (self::TABLES as $table) {
+            $total += (int) $this->db->query("SELECT COUNT(*) FROM $table WHERE deleted_at IS NOT NULL")->fetchColumn();
+        }
+        return $total;
+    }
+
+    /** Les identifiants peuvent se répéter entre types : l'ordre inclut type et id. */
+    public function deletedPage(int $page, int $perPage): array
+    {
+        $queries = [];
+        foreach (self::TABLES as $type => $table) {
+            $name = self::TYPES[$type]['name'];
+            $queries[] = "SELECT '$type' AS type, id, $name AS name, deleted_at FROM $table WHERE deleted_at IS NOT NULL";
+        }
+        $stmt = $this->db->prepare(implode(' UNION ALL ', $queries) . ' ORDER BY deleted_at DESC, type, id DESC LIMIT :limit OFFSET :offset');
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function archive(string $type, int $id, array $actor): void
     {
         if (!in_array($actor['role'], ['gestionnaire', 'administrateur'], true)) {

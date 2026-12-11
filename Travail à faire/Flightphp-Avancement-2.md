@@ -157,14 +157,13 @@ après confirmation ; l'utilisateur simple est refusé. Les données liées ne s
 pas supprimées en cascade : animaux, commandes, lignes et prix historiques restent
 conservés. Archiver une commande ne change pas son statut.
 
-Tests automatisés réussis : 43 contrôles du modèle et 63 contrôles HTTP sur une
-copie temporaire (droits, confirmations, CSRF, masquage des éléments et conservation
-des données). Les tests de l'étape 2 passent toujours. La base du projet n'a pas été
-modifiée ; aucune migration ni réinitialisation n'est nécessaire.
+Partie 2 réalisée : la corbeille (`/corbeille`) est réservée à l'administrateur.
+Elle rassemble les clients, produits et commandes archivés, avec leur type, nom,
+identifiant et date, par pages de 10. Les autres rôles reçoivent 403 ; un visiteur
+est redirigé vers la connexion. La consultation ne modifie aucune donnée.
+Les 20 contrôles du modèle de corbeille et 33 contrôles HTTP sur copie temporaire
+passent ; les tests de suppression logique et des commandes passent toujours.
 
-Restent à réaliser séparément : la corbeille administrateur, la suppression
-définitive avec gestion des références, puis les tests finaux et la documentation
-complète des règles de suppression définitive.
 
 ---
 
@@ -257,6 +256,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 5 — partie 2 | Codex | Aide à la création de la corbeille administrateur avec liste paginée | Accès administrateur autorisé ; accès utilisateur et gestionnaire refusés (403) ; liste vide, pagination et conservation des données vérifiées | Consultation des éléments archivés uniquement ; suppression définitive à poursuivre |
 | 5 — partie 1 | Codex | Aide au développement de la suppression logique avec confirmation | … | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre |
 | 2 — statuts et annulation | Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés réussis : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |
 | 2 — liste, détail et total | Codex | Aide au développement de la liste et du détail des commandes, avec génération du code et des tests de calcul du total | Tests automatisés réussis : pagination, sous-totaux, recalcul et conservation des prix historiques | Total calculé à partir des lignes à chaque lecture ; ajout des liens de navigation |
