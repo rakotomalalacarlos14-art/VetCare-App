@@ -78,9 +78,26 @@ Depuis le dossier `flightphp-2`, avec la base déjà créée :
 
 ```bash
 php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modifié depuis le profil
+php tests/perf_listes.php         # temps des listes (tri, recherche, filtres) avec 50 000 clients
 ```
 
 Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
+
+`perf_listes.php` travaille sur une copie temporaire de la base (la vraie n'est pas modifiée) : il ajoute 50 000 clients et 20 000 produits, puis mesure les requêtes des pages `/clients` et `/produits`. On peut choisir le nombre de clients : `php tests/perf_listes.php 100000`.
+
+### Paramètres des listes
+
+Les listes se pilotent par l'adresse, ce qui permet de partager ou de mettre en favori une recherche :
+
+| Paramètre | Pages | Valeurs |
+|---|---|---|
+| `q` | clients, produits | texte cherché (clients : nom, prénom, e-mail, téléphone ; produits : nom) |
+| `tri`, `ordre` | clients, produits | `tri` : `nom`, `prenom`, `date` (clients) ou `nom`, `categorie`, `prix`, `stock` (produits) ; `ordre` : `asc` ou `desc` |
+| `du`, `au` | clients | dates `AAAA-MM-JJ` (enregistrés entre ces dates, incluses) |
+| `categorie`, `type`, `stock` | produits | id de catégorie ; `produit` ou `prestation` ; `disponible` ou `rupture` |
+| `page` | clients, produits | numéro de page |
+
+Une valeur inconnue est ignorée (liste blanche côté serveur). Exemple : `/produits?categorie=2&stock=disponible&tri=prix&ordre=desc`.
 
 ## Base de données SQLite
 
