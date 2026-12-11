@@ -6,6 +6,13 @@ $fields = [
     'password'         => ['Mot de passe (8 caractères minimum)', 'password', 'new-password'],
     'password_confirm' => ['Confirmer le mot de passe', 'password', 'new-password'],
 ];
+// Mêmes limites que le serveur (constantes de UserModel).
+$limits = [
+    'name'             => 'maxlength="' . UserModel::NAME_MAX . '"',
+    'email'            => 'maxlength="' . UserModel::EMAIL_MAX . '"',
+    'password'         => 'minlength="' . UserModel::PASSWORD_MIN . '" maxlength="' . UserModel::PASSWORD_MAX . '"',
+    'password_confirm' => 'minlength="' . UserModel::PASSWORD_MIN . '" maxlength="' . UserModel::PASSWORD_MAX . '"',
+];
 ?>
 <div class="auth-box">
     <h1>Créer un compte</h1>
@@ -17,7 +24,7 @@ $fields = [
         <?php foreach ($fields as $name => [$label, $type, $autocomplete]): ?>
             <div class="form-field">
                 <label for="<?= $name ?>"><?= e($label) ?> *</label>
-                <input id="<?= $name ?>" name="<?= $name ?>" type="<?= $type ?>" required
+                <input id="<?= $name ?>" name="<?= $name ?>" type="<?= $type ?>" required <?= $limits[$name] ?>
                        autocomplete="<?= $autocomplete ?>"
                        value="<?= $type === 'password' ? '' : e($data[$name] ?? '') ?>"
                        <?= isset($errors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . $name . '"' : '' ?>>

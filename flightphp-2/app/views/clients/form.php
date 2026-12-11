@@ -23,7 +23,7 @@ $fields = [
         <div class="form-field">
             <label for="<?= e($name) ?>"><?= e($label) ?><?= $required ? ' *' : '' ?></label>
             <input id="<?= e($name) ?>" name="<?= e($name) ?>" type="<?= e($type) ?>"
-                   value="<?= e($client[$name] ?? '') ?>" <?= $required ? 'required' : '' ?>
+                   value="<?= e($client[$name] ?? '') ?>" <?= $required ? 'required' : '' ?> maxlength="<?= ClientModel::MAX[$name] ?>"
                    <?= isset($errors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . e($name) . '"' : '' ?>>
             <?php if (isset($errors[$name])): ?>
                 <p class="form-error" id="error-<?= e($name) ?>"><?= e($errors[$name]) ?></p>

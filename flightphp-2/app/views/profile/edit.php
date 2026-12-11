@@ -25,7 +25,8 @@ $passwordFields = [
         <?php foreach ($fields as $name => [$label, $type, $autocomplete]): ?>
             <div class="form-field">
                 <label for="<?= $name ?>"><?= e($label) ?> *</label>
-                <input id="<?= $name ?>" name="<?= $name ?>" type="<?= $type ?>" required maxlength="100"
+                <input id="<?= $name ?>" name="<?= $name ?>" type="<?= $type ?>" required
+                       maxlength="<?= $name === 'email' ? UserModel::EMAIL_MAX : UserModel::NAME_MAX ?>"
                        autocomplete="<?= $autocomplete ?>" value="<?= e($profile[$name] ?? '') ?>"
                        <?= isset($profileErrors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . $name . '"' : '' ?>>
                 <?php if (isset($profileErrors[$name])): ?>
@@ -54,6 +55,7 @@ $passwordFields = [
             <div class="form-field">
                 <label for="<?= $name ?>"><?= e($label) ?> *</label>
                 <input id="<?= $name ?>" name="<?= $name ?>" type="password" required autocomplete="<?= $autocomplete ?>"
+                       <?= $name === 'current_password' ? '' : 'minlength="' . UserModel::PASSWORD_MIN . '" maxlength="' . UserModel::PASSWORD_MAX . '"' ?>
                        <?= isset($passwordErrors[$name]) ? 'aria-invalid="true" aria-describedby="error-' . $name . '"' : '' ?>>
                 <?php if (isset($passwordErrors[$name])): ?>
                     <p class="form-error" id="error-<?= $name ?>"><?= e($passwordErrors[$name]) ?></p>

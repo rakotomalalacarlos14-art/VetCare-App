@@ -36,7 +36,7 @@ $error = function (string $name) use ($errors): void {
 
     <div class="form-field">
         <label for="name">Nom *</label>
-        <input id="name" name="name" type="text" maxlength="100" required
+        <input id="name" name="name" type="text" maxlength="<?= ProductModel::NAME_MAX ?>" required
                value="<?= e($product['name'] ?? '') ?>" <?= $invalid('name') ?>>
         <?php $error('name'); ?>
     </div>

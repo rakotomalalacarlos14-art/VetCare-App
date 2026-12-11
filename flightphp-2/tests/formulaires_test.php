@@ -129,6 +129,66 @@ function checkKept(string $label, string $formPath, string $action, array $sent,
     }
 }
 
+/** Attributs de validation du navigateur pour un champ : required, minlength, maxlength, type. */
+function browserRules(string $html, string $name): array
+{
+    $doc = new DOMDocument();
+    @$doc->loadHTML('<?xml encoding="UTF-8">' . $html);
+    $el = (new DOMXPath($doc))->query("//main//*[@name='$name']")->item(0);
+    if ($el === null) {
+        return [];
+    }
+    return [
+        'required'  => $el->hasAttribute('required'),
+        'minlength' => $el->hasAttribute('minlength') ? (int) $el->getAttribute('minlength') : null,
+        'maxlength' => $el->hasAttribute('maxlength') ? (int) $el->getAttribute('maxlength') : null,
+        'type'      => $el->getAttribute('type'),
+    ];
+}
+
+/**
+ * Pour chaque champ : lit ce que le NAVIGATEUR exige (required, minlength, maxlength, type email),
+ * puis envoie directement au SERVEUR une valeur qui viole cette règle (comme avec curl).
+ * Le serveur doit refuser (422) avec une erreur sur ce champ : il est au moins aussi strict.
+ * $valid : données valides de base ; $twins : champs à remplir avec la même valeur (confirmation).
+ */
+function checkServerStrict(string $label, string $formPath, string $action, array $valid, array $fields, array $twins = []): void
+{
+    [$csrf, $formToken] = tokens($formPath);
+    [, $page] = http('GET', $formPath);
+    foreach ($fields as $field) {
+        $rules = browserRules($page, $field);
+        $bad = [];
+        if ($rules['required'] ?? false) {
+            $bad['vide (required)'] = '';
+        }
+        if (($rules['maxlength'] ?? null) !== null) {
+            $max = $rules['maxlength'];
+            $bad["trop long (maxlength $max)"] = $rules['type'] === 'email'
+                ? str_repeat('a', $max - 11) . '@example.com'
+                : str_repeat('7', $max + 1);
+        }
+        if (($rules['minlength'] ?? null) !== null) {
+            $bad["trop court (minlength {$rules['minlength']})"] = str_repeat('b', $rules['minlength'] - 1);
+        }
+        if (($rules['type'] ?? '') === 'email') {
+            $bad['e-mail invalide (type=email)'] = 'pas-un-email';
+        }
+        if ($bad === []) {
+            check("$label / $field : aucune règle côté navigateur à comparer", true);
+            continue;
+        }
+        foreach ($bad as $what => $value) {
+            $data = [$field => $value] + $valid;
+            if (isset($twins[$field])) {
+                $data[$twins[$field]] = $value;
+            }
+            [$code, $html] = http('POST', $action, ['csrf_token' => $csrf, 'form_token' => $formToken] + $data);
+            check("$label / $field $what : refusé par le serveur", $code === 422 && str_contains($html, 'id="error-' . $field . '"'));
+        }
+    }
+}
+
 // ------------------------------------------------------------------
 // Serveur de test
 // ------------------------------------------------------------------
@@ -168,6 +228,20 @@ try {
     checkKept('Mot de passe', '/profil', '/profil/mot-de-passe', [],
         ['current_password' => 'ancien-faux', 'new_password' => 'nouveau-123', 'new_password_confirm' => 'nouveau-123']);
 
+    echo "\n--- Validation serveur au moins aussi stricte que le navigateur ---\n";
+    checkServerStrict('Client', '/clients/nouveau', '/clients',
+        ['first_name' => 'Test', 'last_name' => 'Valide', 'email' => '', 'phone' => '', 'address' => ''],
+        ['first_name', 'last_name', 'email', 'phone', 'address']);
+    checkServerStrict('Produit', '/produits/nouveau', '/produits',
+        ['name' => 'Test', 'category_id' => '1', 'kind' => 'prestation', 'price' => '100'],
+        ['name', 'category_id', 'price']);
+    checkServerStrict('Profil', '/profil', '/profil',
+        ['name' => 'Gestionnaire Démo', 'email' => 'gestionnaire@example.com'],
+        ['name', 'email']);
+    checkServerStrict('Mot de passe', '/profil', '/profil/mot-de-passe',
+        ['current_password' => 'password', 'new_password' => 'nouveau-123', 'new_password_confirm' => 'nouveau-123'],
+        ['new_password'], ['new_password' => 'new_password_confirm']);
+
     echo "\n--- Double envoi (jeton à usage unique côté serveur) ---\n";
     $pdo = require __DIR__ . '/../database/connection.php';
     $name = 'Doublon-' . bin2hex(random_bytes(3));
@@ -192,6 +266,11 @@ try {
     $pdo->prepare('DELETE FROM clients WHERE last_name = :n')->execute([':n' => $name]);
 
     logout();
+
+    echo "\n--- Validation serveur (inscription, en visiteur) ---\n";
+    checkServerStrict('Inscription', '/inscription', '/inscription',
+        ['name' => 'Test', 'email' => 'test.inscription@example.com', 'password' => 'motdepasse1', 'password_confirm' => 'motdepasse1'],
+        ['name', 'email', 'password'], ['password' => 'password_confirm']);
 } finally {
     proc_terminate($server);
 }
