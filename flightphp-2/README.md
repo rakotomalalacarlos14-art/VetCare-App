@@ -285,7 +285,7 @@ Scénario conseillé pour la démonstration manuelle, avec des données de test 
 La vérification automatisée des requêtes ne remplace pas l'observation visuelle
 des écrans pendant cette démonstration.
 
-## Navigation (étape 8 — partie 1)
+## Navigation (étape 8)
 
 Les détails, formulaires et confirmations partagent un fil d'Ariane :
 Accueil, liste concernée, fiche éventuelle, puis page actuelle. La page actuelle
@@ -340,8 +340,7 @@ php tests/form-history.php
 Vérification sur une copie temporaire : 35 contrôles dans Chrome, 72 contrôles HTTP
 sur les formulaires et 18 contrôles PHP des états d'erreur réussis. Les essais dans
 Chrome couvrent Retour, Avancer, Rafraîchir, la recherche en direct, la pagination,
-la correction d'un formulaire et l'absence de double création. Les autres retours
-visuels et messages seront complétés dans les parties suivantes.
+la correction d'un formulaire et l'absence de double création.
 
 ### Messages et retours visuels (étape 8 — partie 3)
 
@@ -369,7 +368,31 @@ dépend pas de la base, pour fonctionner même lorsqu'elle est indisponible.
 
 Vérification sur copies temporaires : 25 contrôles dans Chrome et 23 contrôles
 HTTP réussis, avec simulation d'erreurs réseau et serveur. Les suites PHP
-existantes passent toujours. La vérification finale de l'étape reste à réaliser.
+existantes passent toujours.
+
+### Vérification finale de l'étape 8
+
+Le 11/12/26, les neuf suites PHP ci-dessous totalisent **524 contrôles réussis**.
+Les essais sur copies temporaires passent également : **23 contrôles HTTP** et
+**33 contrôles Chrome**, couvrant les messages, le chargement, les erreurs simulées,
+la reprise de recherche, Retour, Avancer et Rafraîchir. La base temporaire confirme
+une seule création après l'essai de double envoi et le rafraîchissement de la fiche.
+La syntaxe PHP et JavaScript est valide. Aucun correctif supplémentaire nécessaire.
+
+Pour relancer les suites PHP depuis `flightphp-2/` :
+
+```bash
+for test in navigation form-history deletions trash purge order-statuses order-write order-read order-transitions; do
+    php "tests/$test.php" || break
+done
+```
+
+Pour une vérification manuelle dans le navigateur : se connecter, rechercher un
+produit, ouvrir une autre liste, puis utiliser Retour, Avancer et Rafraîchir.
+Vérifier que la recherche et ses résultats correspondent à l'adresse affichée.
+Créer ensuite un client et rafraîchir sa fiche : aucun nouvel envoi de formulaire
+ni doublon ne doit apparaître. Vérifier aussi une saisie invalide, sa correction,
+les messages après action et une recherche sans résultat.
 
 ## Base de données SQLite
 

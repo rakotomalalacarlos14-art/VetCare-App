@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
-| 8 | Navigation et retours à l'utilisateur | En cours | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -263,7 +263,16 @@ les détails sont conservés dans le journal PHP.
 Vérification : 25 contrôles Chrome et 23 contrôles HTTP sur copies temporaires
 réussis, dont le double envoi, la reprise après erreur réseau, la session expirée,
 les listes vides et les erreurs serveur simulées. Les suites PHP existantes
-passent toujours. La vérification finale reste à réaliser avant de terminer l'étape 8.
+passent toujours.
+
+Partie 4 réalisée : vérification finale du 11/12/26, avec 524 contrôles PHP,
+23 contrôles HTTP et 33 contrôles dans Chrome réussis sur copies temporaires.
+Les essais confirment les retours visuels, la reprise après erreur, le retour
+arrière, l'avance dans l'historique et le rafraîchissement d'une recherche.
+Le rafraîchissement après création ne renvoie pas de POST ; la base temporaire
+confirme une seule création malgré l'essai de double envoi. La syntaxe des fichiers
+PHP et des scripts JavaScript de l'application a été vérifiée. Aucun correctif
+fonctionnel supplémentaire n'a été nécessaire. L'étape 8 est terminée.
 
 ---
 
