@@ -12,6 +12,12 @@ class DashboardModel
 {
     public const TIMEZONE = 'Indian/Antananarivo';
 
+    /**
+     * Statuts comptés dans le chiffre d'affaires : la vente est confirmée.
+     * Un brouillon n'est pas encore une vente ; une commande annulée n'en est plus une.
+     */
+    public const REVENUE_STATUSES = ['validated', 'delivered'];
+
     public function __construct(private PDO $db)
     {
     }
@@ -26,6 +32,19 @@ class DashboardModel
             $start->setTimezone($utc)->format('Y-m-d H:i:s'),
             $start->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s'),
         ];
+    }
+
+    /** Bornes UTC [début inclus, fin exclue] des journées locales $fromDay à $toDay (incluses). */
+    public static function rangeBoundsUtc(string $fromDay, string $toDay): array
+    {
+        return [self::dayBoundsUtc($fromDay)[0], self::dayBoundsUtc($toDay)[1]];
+    }
+
+    /** Premier et dernier jour du mois contenant $day (AAAA-MM-JJ). */
+    public static function monthOf(string $day): array
+    {
+        $date = new DateTimeImmutable($day);
+        return [$date->format('Y-m-01'), $date->format('Y-m-t')];
     }
 
     /** Date du jour à Madagascar (AAAA-MM-JJ). */
@@ -55,5 +74,29 @@ class DashboardModel
             $counts[$status] = (int) $n;
         }
         return $counts;
+    }
+
+    /**
+     * Chiffre d'affaires entre deux instants UTC : somme de quantité × prix unitaire
+     * des lignes des commandes validées ou livrées, créées dans la période.
+     * Le prix unitaire est celui enregistré dans la ligne (prix au moment de la commande).
+     * Retourne ['revenue' => montant en ariary, 'orders' => nombre de commandes comptées].
+     */
+    public function revenue(string $fromUtc, string $toUtc): array
+    {
+        $in = implode(', ', array_map(fn ($s) => "'$s'", self::REVENUE_STATUSES)); // constantes, pas de saisie
+        $stmt = $this->db->prepare(
+            "SELECT COALESCE(SUM(l.quantity * l.unit_price), 0) AS revenue,
+                    COUNT(DISTINCT o.id) AS orders
+             FROM orders o
+             JOIN order_lines l ON l.order_id = o.id
+             WHERE o.deleted_at IS NULL
+               AND o.status IN ($in)
+               AND o.created_at >= :from AND o.created_at < :to"
+        );
+        $stmt->execute([':from' => $fromUtc, ':to' => $toUtc]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return ['revenue' => (int) $row['revenue'], 'orders' => (int) $row['orders']];
     }
 }
