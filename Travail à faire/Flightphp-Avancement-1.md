@@ -11,7 +11,7 @@
 | ETU 1 (numéro étudiant du membre 1)       | 4172                                                                                                              |
 | Membre 2 (usergit)                          | carlos010                                                                                                         |
 | ETU 2 (numéro étudiant du membre 2)       | 4124                                                                                                              |
-| Contexte choisi (gargote, papeterie, autre) | Clinique Veterinnaire                                                                                             |
+| Contexte choisi (gargote, papeterie, autre) | Clinique vétérinaire                                                                                            |
 | Nom du projet                               | VetCare                                                                                                           |
 | Adresse du dépôt Git                      | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
 
@@ -31,7 +31,7 @@
 | 6 | Première entité de bout en bout (clients)           | Terminé | 2026-12-08  |
 | 7 | Authentification et rôles                            | Terminé | 2026-12-10  |
 | 8 | Maquettes et retours visuels                          | Terminé | 2026-12-11  |
-| 9 | Jalon de fin de séance                               | À faire | …          |
+| 9 | Jalon de fin de séance                               | Terminé | 2026-12-11  |
 
 ---
 
@@ -42,16 +42,16 @@
 - [X] `.gitignore` en place (au minimum `vendor/`)
 - [X] Règles de travail écrites (branches, messages de commit)|
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** choix du contexte (clinique vétérinaire) et du nom du projet. 4124 : création du dépôt GitHub et remplissage de l'identité du binôme. 4172 : `.gitignore` et règles de travail (branches, messages de commit)
 
-**Difficultés rencontrées : trouver la phrase  pour le commit**
+**Difficultés rencontrées :** trouver la phrase pour le commit
 
 ---
 
 ## Étape 2 : Environnement
 
-- [X] PHP installé (version : …)
-- [X] Composer installé (version : …)
+- [X] PHP installé (version : 8.3.6)
+- [X] Composer installé (version : 2.7.1)
 - [X] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [X] Environnement identique ou comparable chez les deux membres
 
@@ -63,13 +63,16 @@
 
 - [X] FlightPHP installé
 - [X] Une première route répond dans le navigateur
-- [X] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [X] Choix de départ : minimal / ~~squelette~~ (barrer la mention inutile)
 - [X] Le rôle de chaque dossier ou fichier principal est compris
 
-**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :  Le navigateur envoie une requête HTTP (ex. GET /hello/Rex) au serveur, qui la passe à public/index.php.
-Flight::start() cherche la route correspondant à la méthode et à l'adresse, et récupère @name = « Rex ».
-La fonction de la route s'exécute et son echo est renvoyé au navigateur (200), sinon notFound renvoie une 404.
-**
+**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
+
+Le navigateur envoie une requête HTTP (ex. `GET /hello/Rex`) au serveur, qui la passe à `public/index.php`.
+
+`Flight::start()` cherche la route correspondant à la méthode et à l'adresse, et récupère `@name` = « Rex ».
+
+La fonction de la route s'exécute et son `echo` est renvoyé au navigateur (200), sinon `notFound` renvoie une 404.
 
 ---
 
@@ -133,7 +136,9 @@ Réponses complètes avec liens et sections à lire : `docs/note-de-recherche.md
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-Utilisateurs, clients, animaux, catégories, produits et prestations, commandes et lignes de commande. Les clés étrangères empêchent la suppression physique des données liées ; `deleted_at` permet la suppression logique des entités concernées. Les prix sont des entiers en ariary et le prix unitaire est conservé dans chaque ligne de commande. Le schéma complet est dans `flightphp-1/database/modele.md`.Nous avons ajouté une table `animals`, car une clinique doit suivre les animaux de chaque client. Les tables sont en minuscules et au pluriel (`clients`, `orders`…) ; `orders` évite le mot réservé `ORDER` en SQL. Une prestation est un produit sans stock. Un e-mail ne peut pas être utilisé deux fois. La base se crée avec `php database/init.php`.
+Utilisateurs, clients, animaux, catégories, produits et prestations, commandes et lignes de commande. Les clés étrangères empêchent la suppression physique des données liées ; `deleted_at` permet la suppression logique des entités concernées. Les prix sont des entiers en ariary et le prix unitaire est conservé dans chaque ligne de commande. Le schéma complet est dans `flightphp-1/database/modele.md`.
+
+Nous avons ajouté une table `animals`, car une clinique doit suivre les animaux de chaque client. Les tables sont en minuscules et au pluriel (`clients`, `orders`…) ; `orders` évite le mot réservé `ORDER` en SQL. Une prestation est un produit sans stock. Un e-mail ne peut pas être utilisé deux fois. La base se crée avec `php database/init.php`.
 
 **Difficultés rencontrées :** définir le comportement des données liées et conserver le prix appliqué aux commandes. Les clés étrangères utilisent `RESTRICT` et le prix est copié dans chaque ligne. Les règles de validation et de droits restent à programmer dans les étapes suivantes.
 
@@ -190,12 +195,12 @@ Connectés avec le compte Utilisateur, nous avons tapé directement l'adresse `/
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` expliquant comment installer et lancer le projet
+- [X] Base SQLite créée par script
+- [X] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** [https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/e092c04138b467fb8b6e4d037672c00c4c454528](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/e092c04138b467fb8b6e4d037672c00c4c454528)
 
 ---
 
@@ -203,27 +208,29 @@ Connectés avec le compte Utilisateur, nous avons tapé directement l'adresse `/
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| Date       | Durée | Réalisé                                                                                                                      | Reste à faire                        | Blocages                                                                               |
+| ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------- |
+| 08/12/2026 | 6h     | Organisation Git, environnement, Hello Flight, note de recherche, modèle de données et base SQLite, CRUD complet des clients | Authentification et rôles, maquettes | `sqlite3` non installé (remplacé par un script PHP) ; conflits de push sur `dev` |
+| 10/12/2026 | 3h     | Inscription, connexion, déconnexion, droits par rôle sur chaque route                                                        | Maquettes et retours visuels, jalon   | aucun                                                                                  |
+| 11/12/2026 | 3h     | Maquettes, charte graphique, indicateur de chargement, vérification finale du dépôt                                         | Niveau 2                              | creer la maquette                                                                      |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre   | Principales contributions |
-| -------- | ------------------------- |
-| Membre 1 | …                        |
-| Membre 2 | …                        |
+| Membre          | Principales contributions                                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Membre 1 (4172) | Organisation du dépôt et règles Git, note de recherche, tableau des droits, script de création de la base, liste paginée, fiche détail, page 404, authentification et rôles, maquettes et charte |
+| Membre 2 (4124) | Initialisation du dépôt, modèle de données (`schema.sql`, `seed.sql`, connexion PDO), dessin du MCD, création avec validation, modification, suppression avec confirmation, protection CSRF    |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** l'application marche de bout en bout
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** maquette , et on l'a generer sur IA
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** qu'est-ce qu'une route, la différence entre GET et POST, les requêtes préparées avec PDO, pourquoi hacher un mot de passe
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** les maquettes générées par l'IA sont-elles acceptées ?
