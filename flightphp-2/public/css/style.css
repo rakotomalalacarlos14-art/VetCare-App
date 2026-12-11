@@ -29,13 +29,9 @@ body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background
 .pagination { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 1rem; }
 .pagination a { color: #1b6b5a; }
 .pagination .disabled { color: #9aa5b1; }
-@media (max-width: 600px) {
-    .table th:nth-child(4), .table td:nth-child(4) { display: none; }
-}
 
 /* Fiche détail */
 .order-table-scroll { max-width: 100%; overflow-x: auto; }
-.order-table th:nth-child(4), .order-table td:nth-child(4) { display: table-cell; }
 .order-total { text-align: right; font-size: 1.2rem; }
 .breadcrumb { font-size: 0.9rem; color: #52606d; margin-bottom: 0.5rem; }
 .breadcrumb a { color: #1b6b5a; }
@@ -131,3 +127,41 @@ button[aria-busy="true"]::before {
 /* Zone tactile confortable sur téléphone (44 px minimum) */
 .btn, .link-button { min-height: 44px; }
 .btn { line-height: 1.75; }
+
+/* Textes longs sans espace (e-mail, nom) : ils passent à la ligne au lieu d'élargir la page */
+.container { overflow-wrap: break-word; }
+.details { grid-template-columns: max-content minmax(0, 1fr); }
+
+/* Téléphone */
+@media (max-width: 600px) {
+    /* Menu : les liens passent à la ligne, chacun avec une zone tactile de 44 px */
+    .site-header { gap: 0 1rem; padding: 0.25rem 1rem 0.5rem; }
+    .site-header a, .site-header .link-button { display: inline-flex; align-items: center; min-height: 44px; }
+    .site-header nav { order: 1; flex: 1 0 100%; flex-wrap: wrap; gap: 0 1.25rem; }
+    .user-menu { flex: 1 1 0; min-width: 0; justify-content: flex-end; text-align: right; line-height: 1.25; }
+
+    .container { padding: 1rem; }
+    h1 { font-size: 1.6rem; }
+
+    /* Tableaux : toutes les colonnes restent accessibles, en faisant glisser le tableau */
+    .table { display: block; overflow-x: auto; }
+    .order-table-scroll .table { display: table; background: none; }
+    /* Ombre au bord tant qu'il reste des colonnes à voir de ce côté */
+    .table, .order-table-scroll {
+        background:
+            linear-gradient(to right, #fff 40%, transparent) left / 2.5rem 100% no-repeat local,
+            linear-gradient(to left, #fff 40%, transparent) right / 2.5rem 100% no-repeat local,
+            linear-gradient(to right, rgba(31, 41, 51, 0.35), transparent) left / 0.9rem 100% no-repeat scroll,
+            linear-gradient(to left, rgba(31, 41, 51, 0.35), transparent) right / 0.9rem 100% no-repeat scroll,
+            #fff;
+    }
+    .table th, .table td { padding: 0.6rem 0.5rem; }
+    .table td a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Liens isolés (« Retour à la liste », « Annuler ») : zone tactile de 44 px */
+    .breadcrumb a, .container > p > a:only-child, form > a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Filtres : un champ par ligne, sur toute la largeur */
+    .search-bar .form-field, .search-bar .form-field-small { flex: 1 1 100%; }
+    .period-form .btn { margin-top: 0; }
+}
