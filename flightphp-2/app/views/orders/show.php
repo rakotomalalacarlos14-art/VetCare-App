@@ -5,6 +5,7 @@
     <?php if ($order['status'] === 'draft' && OrderModel::canManage($order, current_user())): ?>
         <a class="btn" href="/commandes/<?= $id ?>/modifier">Modifier le brouillon</a>
     <?php endif; ?>
+    <?php if (can('gestionnaire')): ?><a class="btn btn-danger" href="/commandes/<?= $id ?>/supprimer">Supprimer</a><?php endif; ?>
 </div>
 <section class="card">
     <h2>Informations</h2>

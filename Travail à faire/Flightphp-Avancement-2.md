@@ -40,7 +40,7 @@
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -143,15 +143,28 @@ Le modèle ajoute alors `AND p.category_id = :categorie` à la requête prépar�
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Partie 1 réalisée : la suppression logique des clients, produits/prestations et
+commandes remplit `deleted_at`. Le gestionnaire et l'administrateur peuvent archiver
+après confirmation ; l'utilisateur simple est refusé. Les données liées ne sont
+pas supprimées en cascade : animaux, commandes, lignes et prix historiques restent
+conservés. Archiver une commande ne change pas son statut.
+
+Tests automatisés réussis : 43 contrôles du modèle et 63 contrôles HTTP sur une
+copie temporaire (droits, confirmations, CSRF, masquage des éléments et conservation
+des données). Les tests de l'étape 2 passent toujours. La base du projet n'a pas été
+modifiée ; aucune migration ni réinitialisation n'est nécessaire.
+
+Restent à réaliser séparément : la corbeille administrateur, la suppression
+définitive avec gestion des références, puis les tests finaux et la documentation
+complète des règles de suppression définitive.
 
 ---
 
@@ -244,6 +257,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 5 — partie 1 | Codex | Aide au développement de la suppression logique avec confirmation | … | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre |
 | 2 — statuts et annulation | Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés réussis : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |
 | 2 — liste, détail et total | Codex | Aide au développement de la liste et du détail des commandes, avec génération du code et des tests de calcul du total | Tests automatisés réussis : pagination, sous-totaux, recalcul et conservation des prix historiques | Total calculé à partir des lignes à chaque lecture ; ajout des liens de navigation |
 | 2 — création et modification | Codex | Aide au développement du formulaire de commande à plusieurs lignes, avec génération du code et des tests | Tests automatisés réussis : création, modification, quantités invalides, droits et annulation des écritures en cas d'erreur | Conservation du prix unitaire enregistré et refus de modifier la commande d'un autre utilisateur |

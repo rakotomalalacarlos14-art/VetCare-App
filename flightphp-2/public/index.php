@@ -9,11 +9,13 @@ require __DIR__ . '/../app/models/ClientModel.php';
 require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/ProductModel.php';
 require __DIR__ . '/../app/models/OrderModel.php';
+require __DIR__ . '/../app/models/DeletionModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
 require __DIR__ . '/../app/controllers/ProfileController.php';
 require __DIR__ . '/../app/controllers/OrderController.php';
+require __DIR__ . '/../app/controllers/DeletionController.php';
 
 // Session : garde l'utilisateur connecté et les messages de succès/erreur.
 // Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
@@ -73,10 +75,6 @@ Flight::route('POST /clients', allow('utilisateur', [$clients, 'store']));
 Flight::route('GET /clients/@id:[0-9]+/modifier', allow('utilisateur', [$clients, 'edit']));
 Flight::route('POST /clients/@id:[0-9]+', allow('utilisateur', [$clients, 'update']));
 
-// Suppression : gestionnaire et plus
-Flight::route('GET /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'confirmDelete']));
-Flight::route('POST /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'delete']));
-
 // ---------------------------------------------------------------
 // Produits et prestations
 // Lecture : utilisateur et plus. Création et modification : gestionnaire et plus.
@@ -101,6 +99,17 @@ Flight::route('POST /commandes', allow('utilisateur', [$orders, 'store']));
 Flight::route('GET /commandes/@id:[0-9]+/modifier', allow('utilisateur', [$orders, 'edit']));
 Flight::route('POST /commandes/@id:[0-9]+', allow('utilisateur', [$orders, 'update']));
 Flight::route('POST /commandes/@id:[0-9]+/statut', allow('utilisateur', [$orders, 'status']));
+
+// Suppression logique commune aux clients, produits et commandes.
+$deletions = new DeletionController();
+foreach (array_keys(DeletionModel::TYPES) as $type) {
+    Flight::route('GET /' . $type . '/@id:[0-9]+/supprimer', allow('gestionnaire', function ($id) use ($deletions, $type) {
+        $deletions->confirmArchive($type, $id);
+    }));
+    Flight::route('POST /' . $type . '/@id:[0-9]+/supprimer', allow('gestionnaire', function ($id) use ($deletions, $type) {
+        $deletions->archive($type, $id);
+    }));
+}
 
 // Adresse inexistante ou identifiant introuvable : page 404.
 // halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.

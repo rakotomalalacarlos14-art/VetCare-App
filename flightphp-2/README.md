@@ -171,6 +171,35 @@ puis la valider et la livrer. Créer un second brouillon pour montrer l'annulati
 avec le compte gestionnaire. Les changements de statut ne modifient pas le stock :
 la gestion des mouvements de stock ne fait pas partie de cette étape.
 
+## Suppression logique (étape 5 — partie 1)
+
+Le gestionnaire ou l'administrateur peut cliquer sur **Supprimer** dans la fiche
+d'un client, d'un produit/prestation ou d'une commande, puis confirmer sur une
+page dédiée. L'application remplit `deleted_at` sans effacer la ligne.
+Les utilisateurs simples ne peuvent pas supprimer (403) ; chaque POST exige
+un jeton CSRF. Ouvrir la confirmation ou cliquer sur Annuler ne supprime rien.
+
+L'élément disparaît des listes, recherches, filtres et sélecteurs de nouvelle
+commande ; son détail normal renvoie 404. Les données liées sont conservées,
+sans cascade : les animaux et commandes d'un client ne sont pas supprimés,
+et les lignes de commande gardent leurs prix historiques. Archiver une commande
+ne change pas son statut et n'efface pas ses lignes.
+
+| Méthode | Adresse | Accès |
+| --- | --- | --- |
+| GET, POST | `/clients/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
+| GET, POST | `/produits/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
+| GET, POST | `/commandes/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
+
+La corbeille et la suppression définitive seront ajoutées dans les parties
+suivantes. Les champs `deleted_at` existent déjà : aucune migration ni
+réinitialisation n'est nécessaire. Test du modèle sur SQLite en mémoire,
+sans modifier la base du projet :
+
+```bash
+php tests/deletions.php
+```
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)
