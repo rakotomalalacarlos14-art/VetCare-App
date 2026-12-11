@@ -3,7 +3,7 @@
 Une réponse courte (3 à 5 lignes) par piste de recherche du cahier des charges, avec la source consultée.
 Pour chaque source, la section à lire est indiquée entre guillemets.
 
-> Partie 1 : pistes utiles au niveau 1. Les pistes du niveau 2 (tableau de bord, profil, retour utilisateur, design) seront ajoutées plus tard.
+> Partie 1 (sections 1 à 7) : pistes du niveau 1. Partie 2 (sections 8 et suivantes) : pistes du niveau 2 (tableau de bord, profil, retour utilisateur, design).
 
 ---
 
@@ -158,3 +158,29 @@ Dans SQLite, il faut activer les clés étrangères avec `PRAGMA foreign_keys = 
 Pour VetCare : `RESTRICT` entre client et commandes (on ne perd pas de factures), et suppression logique du client pour le cacher sans casser l'historique.
 
 **Source :** SQLite, *SQLite Foreign Key Support*, sections « 2. Enabling Foreign Key Support » et « 4.3 ON DELETE and ON UPDATE Actions » : <https://www.sqlite.org/foreignkeys.html>
+
+---
+
+## 8. Tableau de bord
+
+### Quels indicateurs pour ce métier ?
+
+Un tableau de bord est une vue sur une seule page, lisible d'un coup d'œil, qui aide à **agir vite**. Il ne remplace pas une analyse détaillée.
+Pour l'accueil d'une clinique vétérinaire, nous gardons peu de chiffres, chacun lié à une action :
+- les **commandes du jour par statut** ;
+- le **chiffre d'affaires** de la période (commandes validées et livrées) ;
+- les **commandes en attente**, les plus anciennes en premier.
+
+Chaque chiffre est un lien vers la liste des commandes filtrée, pour passer de l'indicateur à l'action. Point laissé ouvert : aucune source consultée ne fixe un nombre maximal d'indicateurs.
+
+**Source :** Nielsen Norman Group, *Dashboards: Making Charts and Graphs Easier to Understand*, sections « Operational Dashboards vs. Analytical Dashboards » et « Conclusion » : <https://www.nngroup.com/articles/dashboards-preattentive/>
+
+### Quel graphique pour quelle donnée ?
+
+Le type de graphique dépend de la question posée : des **barres** pour comparer des valeurs entre elles, une **ligne** pour montrer une tendance continue dans le temps. Les camemberts sont à éviter, car on compare mal la taille des parts.
+Un graphique en barres doit **toujours partir de 0**, sinon les différences sont exagérées.
+Pour VetCare, nous montrons le chiffre d'affaires **par jour** (ou par mois sur une longue période) en **barres partant de 0**. La question est « combien ce jour-là ? », et les jours sans vente restent visibles. Un tableau des mêmes valeurs est proposé sous le graphique.
+
+**Sources :**
+- Nielsen Norman Group, *Choosing Chart Types: Consider Context*, sections « Bar Charts », « Line Charts » et « Chart Types to Avoid » : <https://www.nngroup.com/articles/choosing-chart-types/>
+- Financial Times, *Visual Vocabulary*, sections « Magnitude » (« Column ») et « Change over Time » (« Line ») : <https://github.com/Financial-Times/chart-doctor/tree/main/visual-vocabulary>
