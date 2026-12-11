@@ -103,14 +103,14 @@ class ClientModel
     /** Modifie un client existant. */
     public function update(int $id, array $data): void
     {
-        // TODO membre 2
-        throw new LogicException('ClientModel::update() pas encore écrit');
+        $stmt = $this->db->prepare('UPDATE clients SET first_name = :first_name, last_name = :last_name, email = :email, phone = :phone, address = :address WHERE id = :id AND deleted_at IS NULL');
+        $stmt->execute($data + ['id' => $id]);
     }
 
     /** Suppression logique : remplit deleted_at au lieu d'effacer la ligne. */
     public function softDelete(int $id): void
     {
-        // TODO membre 2
-        throw new LogicException('ClientModel::softDelete() pas encore écrit');
+        $stmt = $this->db->prepare('UPDATE clients SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL');
+        $stmt->execute(['id' => $id]);
     }
 }

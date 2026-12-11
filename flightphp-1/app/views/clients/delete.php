@@ -1,8 +1,8 @@
-<?php
-/** Confirmation de suppression — membre 2. Variable : $client. */
-?>
 <h1>Supprimer le client</h1>
-
-<!-- TODO membre 2 : « Voulez-vous vraiment supprimer … ? »,
-     formulaire POST vers /clients/ID/supprimer, bouton « Annuler » vers la fiche -->
-<p>Page en construction.</p>
+<p>Voulez-vous vraiment supprimer <?= e($client['first_name']) ?> <?= e($client['last_name']) ?> ?</p>
+<p>Le client sera masqué, mais ses données seront conservées.</p>
+<form method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer">
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <button class="btn btn-danger" type="submit" data-loading="Suppression…">Confirmer la suppression</button>
+    <a href="/clients/<?= (int) $client['id'] ?>">Annuler</a>
+</form>

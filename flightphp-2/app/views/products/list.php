@@ -1,0 +1,66 @@
+<?php
+/**
+ * Liste des produits et prestations.
+ * Variables : $products, $total, $page, $pageCount.
+ */
+?>
+<div class="page-header">
+    <h1>Produits et prestations</h1>
+    <?php if (can('gestionnaire')): ?>
+        <a class="btn" href="/produits/nouveau">+ Nouveau produit</a>
+    <?php endif; ?>
+</div>
+
+<?php if ($total === 0): ?>
+    <div class="empty-state">
+        <p><strong>Aucun produit pour le moment.</strong></p>
+        <?php if (can('gestionnaire')): ?>
+            <p>Cliquez sur « Nouveau produit » pour ajouter le premier article ou la première prestation.</p>
+        <?php else: ?>
+            <p>Un gestionnaire doit d'abord ajouter les produits de la clinique.</p>
+        <?php endif; ?>
+    </div>
+<?php else: ?>
+    <p class="muted"><?= $total ?> produit<?= $total > 1 ? 's' : '' ?></p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>Type</th>
+                <th class="num">Prix</th>
+                <th class="num">Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($products as $product): ?>
+                <tr>
+                    <td><a href="/produits/<?= (int) $product['id'] ?>"><?= e($product['name']) ?></a></td>
+                    <td><?= e($product['category_name']) ?></td>
+                    <td><?= e(ProductModel::KINDS[$product['kind']]) ?></td>
+                    <td class="num"><?= e(money((int) $product['price'])) ?></td>
+                    <td class="num"><?= $product['stock'] === null ? '—' : (int) $product['stock'] ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <?php if ($pageCount > 1): ?>
+        <nav class="pagination" aria-label="Pagination">
+            <?php if ($page > 1): ?>
+                <a href="/produits?page=<?= $page - 1 ?>">← Précédent</a>
+            <?php else: ?>
+                <span class="disabled">← Précédent</span>
+            <?php endif; ?>
+
+            <span>Page <?= $page ?> sur <?= $pageCount ?></span>
+
+            <?php if ($page < $pageCount): ?>
+                <a href="/produits?page=<?= $page + 1 ?>">Suivant →</a>
+            <?php else: ?>
+                <span class="disabled">Suivant →</span>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
+<?php endif; ?>

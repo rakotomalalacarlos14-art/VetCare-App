@@ -1,5 +1,7 @@
 <?php
-/** Formulaire de création. */
+/** Formulaire de création et de modification. */
+$isEdit = isset($client['id']);
+$action = $isEdit ? '/clients/' . (int) $client['id'] : '/clients';
 $fields = [
     'first_name' => ['Prénom', 'text', true],
     'last_name' => ['Nom', 'text', true],
@@ -13,7 +15,7 @@ $fields = [
 <?php if ($errors !== []): ?>
     <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>
 <?php endif; ?>
-<form method="post" action="/clients">
+<form method="post" action="<?= e($action) ?>">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
     <?php foreach ($fields as $name => [$label, $type, $required]): ?>
         <div class="form-field">
@@ -26,6 +28,6 @@ $fields = [
             <?php endif; ?>
         </div>
     <?php endforeach; ?>
-    <button class="btn" type="submit">Enregistrer</button>
-    <a href="/clients">Annuler</a>
+    <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer</button>
+    <a href="<?= $isEdit ? '/clients/' . (int) $client['id'] : '/clients' ?>">Annuler</a>
 </form>

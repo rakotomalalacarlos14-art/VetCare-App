@@ -1,0 +1,88 @@
+<?php
+// Point d'entrée unique : toutes les requêtes du navigateur arrivent ici.
+
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../app/helpers.php';
+require __DIR__ . '/../app/models/ClientModel.php';
+require __DIR__ . '/../app/models/UserModel.php';
+require __DIR__ . '/../app/models/ProductModel.php';
+require __DIR__ . '/../app/controllers/ClientController.php';
+require __DIR__ . '/../app/controllers/AuthController.php';
+require __DIR__ . '/../app/controllers/ProductController.php';
+
+// Session : garde l'utilisateur connecté et les messages de succès/erreur.
+// Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+// Les vues (pages HTML) sont dans app/views.
+Flight::set('flight.views.path', __DIR__ . '/../app/views');
+
+// Connexion à la base, partagée par toute l'application : Flight::db().
+// Elle n'est ouverte qu'au premier appel, puis réutilisée (static).
+Flight::map('db', function (): PDO {
+    static $pdo = null;
+    return $pdo ??= require __DIR__ . '/../database/connection.php';
+});
+
+// Page d'accueil.
+Flight::route('GET /', function () {
+    render('home', ['title' => 'Accueil']);
+});
+
+// ---------------------------------------------------------------
+// Authentification
+// guest_only : réservé aux visiteurs (un connecté est renvoyé vers /clients).
+// ---------------------------------------------------------------
+$auth = new AuthController();
+
+Flight::route('GET /connexion', guest_only([$auth, 'showLogin']));
+Flight::route('POST /connexion', guest_only([$auth, 'login']));
+Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
+Flight::route('POST /inscription', guest_only([$auth, 'register']));
+Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
+
+// ---------------------------------------------------------------
+// Clients
+// allow('rôle', ...) : le droit est vérifié côté serveur sur CHAQUE route
+// (voir le tableau des droits). @id:[0-9]+ : l'identifiant doit être un nombre.
+// ---------------------------------------------------------------
+$clients = new ClientController();
+
+// Lecture : utilisateur et plus
+Flight::route('GET /clients', allow('utilisateur', [$clients, 'index']));
+Flight::route('GET /clients/@id:[0-9]+', allow('utilisateur', [$clients, 'show']));
+
+// Création et modification : utilisateur et plus
+Flight::route('GET /clients/nouveau', allow('utilisateur', [$clients, 'create']));
+Flight::route('POST /clients', allow('utilisateur', [$clients, 'store']));
+Flight::route('GET /clients/@id:[0-9]+/modifier', allow('utilisateur', [$clients, 'edit']));
+Flight::route('POST /clients/@id:[0-9]+', allow('utilisateur', [$clients, 'update']));
+
+// Suppression : gestionnaire et plus
+Flight::route('GET /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'confirmDelete']));
+Flight::route('POST /clients/@id:[0-9]+/supprimer', allow('gestionnaire', [$clients, 'delete']));
+
+// ---------------------------------------------------------------
+// Produits et prestations
+// Lecture : utilisateur et plus. Création et modification : gestionnaire et plus.
+// ---------------------------------------------------------------
+$products = new ProductController();
+
+Flight::route('GET /produits', allow('utilisateur', [$products, 'index']));
+Flight::route('GET /produits/@id:[0-9]+', allow('utilisateur', [$products, 'show']));
+
+Flight::route('GET /produits/nouveau', allow('gestionnaire', [$products, 'create']));
+Flight::route('POST /produits', allow('gestionnaire', [$products, 'store']));
+Flight::route('GET /produits/@id:[0-9]+/modifier', allow('gestionnaire', [$products, 'edit']));
+Flight::route('POST /produits/@id:[0-9]+', allow('gestionnaire', [$products, 'update']));
+
+// Adresse inexistante ou identifiant introuvable : page 404.
+// halt() remplace tout ce qui a déjà été préparé par cette page, envoie le code 404 et s'arrête.
+Flight::map('notFound', function () {
+    Flight::halt(404, page('errors/404', ['title' => 'Page introuvable']));
+});
+
+Flight::start();

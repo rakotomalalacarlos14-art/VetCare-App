@@ -22,11 +22,8 @@ class ClientController
 
     private function checkCsrf(): bool
     {
-        $token = $_POST['csrf_token'] ?? '';
-        if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
-            Flight::halt(403, 'Le formulaire a expiré ou est invalide.');
-            return false;
-        }
+        // csrf_check() (helpers.php) affiche une page 403 claire et arrête si le jeton est invalide.
+        csrf_check();
         return true;
     }
 
@@ -101,26 +98,62 @@ class ClientController
     /** GET /clients/@id/modifier : formulaire prérempli. */
     public function edit(string $id): void
     {
-        // TODO membre 2 : findById() ; si null -> Flight::notFound()
-        render('clients/form', ['title' => 'Modifier le client', 'client' => [], 'errors' => []]);
+        $client = $this->model()->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        render('clients/form', ['title' => 'Modifier le client', 'client' => $client, 'errors' => []]);
     }
 
     /** POST /clients/@id : valide puis modifie. */
     public function update(string $id): void
     {
-        // TODO membre 2
+        if (!$this->checkCsrf()) {
+            return;
+        }
+        $model = $this->model();
+        $client = $model->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        $data = $this->formData();
+        $errors = $model->validate($data);
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            render('clients/form', ['title' => 'Modifier le client', 'client' => $data + ['id' => $client['id']], 'errors' => $errors]);
+            return;
+        }
+        $model->update((int) $id, $data);
+        flash('success', 'Le client a été modifié.');
+        Flight::redirect('/clients/' . (int) $id, 303);
     }
 
     /** GET /clients/@id/supprimer : page « Voulez-vous vraiment supprimer… ? ». */
     public function confirmDelete(string $id): void
     {
-        // TODO membre 2 : findById() ; si null -> Flight::notFound()
-        render('clients/delete', ['title' => 'Supprimer le client', 'client' => null]);
+        $client = $this->model()->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        render('clients/delete', ['title' => 'Supprimer le client', 'client' => $client]);
     }
 
     /** POST /clients/@id/supprimer : suppression logique puis retour à la liste. */
     public function delete(string $id): void
     {
-        // TODO membre 2 : softDelete(), flash('success', ...), redirection 303 vers /clients
+        if (!$this->checkCsrf()) {
+            return;
+        }
+        $model = $this->model();
+        if ($model->findById((int) $id) === null) {
+            Flight::notFound();
+            return;
+        }
+        $model->softDelete((int) $id);
+        flash('success', 'Le client a été supprimé.');
+        Flight::redirect('/clients', 303);
     }
 }

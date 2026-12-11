@@ -1,0 +1,159 @@
+<?php
+// Reçoit les requêtes sur /clients, utilise ClientModel, puis affiche une vue.
+
+declare(strict_types=1);
+
+class ClientController
+{
+    private function model(): ClientModel
+    {
+        return new ClientModel(Flight::db());
+    }
+
+    private function formData(): array
+    {
+        $data = [];
+        foreach (['first_name', 'last_name', 'email', 'phone', 'address'] as $field) {
+            $value = $_POST[$field] ?? '';
+            $data[$field] = is_string($value) ? trim($value) : '';
+        }
+        return $data;
+    }
+
+    private function checkCsrf(): bool
+    {
+        // csrf_check() (helpers.php) affiche une page 403 claire et arrête si le jeton est invalide.
+        csrf_check();
+        return true;
+    }
+
+    // ================= LECTURE (membre 1) =================
+
+    /** GET /clients : liste paginée (?page=2). */
+    public function index(): void
+    {
+        $perPage = 10;
+        $model = $this->model();
+
+        $total = $model->count();
+        $pageCount = max(1, (int) ceil($total / $perPage));
+
+        // ?page=… vient de l'adresse : on le force entre 1 et le nombre de pages.
+        $page = (int) (Flight::request()->query['page'] ?? 1);
+        $page = min(max($page, 1), $pageCount);
+
+        render('clients/list', [
+            'title'     => 'Clients',
+            'clients'   => $model->findPage($page, $perPage),
+            'total'     => $total,
+            'page'      => $page,
+            'pageCount' => $pageCount,
+        ]);
+    }
+
+    /** GET /clients/@id : fiche détail avec les animaux. */
+    public function show(string $id): void
+    {
+        $model = $this->model();
+        $client = $model->findById((int) $id);
+
+        // Client inexistant ou supprimé : page 404 (et on arrête là).
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+
+        render('clients/show', [
+            'title'   => $client['first_name'] . ' ' . $client['last_name'],
+            'client'  => $client,
+            'animals' => $model->findAnimals((int) $client['id']),
+        ]);
+    }
+
+    // ================= ÉCRITURE (membre 2) =================
+
+    /** GET /clients/nouveau : formulaire vide. */
+    public function create(): void
+    {
+        render('clients/form', ['title' => 'Nouveau client', 'client' => [], 'errors' => []]);
+    }
+
+    /** POST /clients : valide puis crée, ou réaffiche le formulaire avec les erreurs. */
+    public function store(): void
+    {
+        if (!$this->checkCsrf()) return;
+        $data = $this->formData();
+        $model = $this->model();
+        $errors = $model->validate($data);
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            render('clients/form', ['title' => 'Nouveau client', 'client' => $data, 'errors' => $errors]);
+            return;
+        }
+        $id = $model->create($data);
+        flash('success', 'Le client a été créé.');
+        Flight::redirect('/clients/' . $id, 303);
+    }
+
+    /** GET /clients/@id/modifier : formulaire prérempli. */
+    public function edit(string $id): void
+    {
+        $client = $this->model()->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        render('clients/form', ['title' => 'Modifier le client', 'client' => $client, 'errors' => []]);
+    }
+
+    /** POST /clients/@id : valide puis modifie. */
+    public function update(string $id): void
+    {
+        if (!$this->checkCsrf()) {
+            return;
+        }
+        $model = $this->model();
+        $client = $model->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        $data = $this->formData();
+        $errors = $model->validate($data);
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            render('clients/form', ['title' => 'Modifier le client', 'client' => $data + ['id' => $client['id']], 'errors' => $errors]);
+            return;
+        }
+        $model->update((int) $id, $data);
+        flash('success', 'Le client a été modifié.');
+        Flight::redirect('/clients/' . (int) $id, 303);
+    }
+
+    /** GET /clients/@id/supprimer : page « Voulez-vous vraiment supprimer… ? ». */
+    public function confirmDelete(string $id): void
+    {
+        $client = $this->model()->findById((int) $id);
+        if ($client === null) {
+            Flight::notFound();
+            return;
+        }
+        render('clients/delete', ['title' => 'Supprimer le client', 'client' => $client]);
+    }
+
+    /** POST /clients/@id/supprimer : suppression logique puis retour à la liste. */
+    public function delete(string $id): void
+    {
+        if (!$this->checkCsrf()) {
+            return;
+        }
+        $model = $this->model();
+        if ($model->findById((int) $id) === null) {
+            Flight::notFound();
+            return;
+        }
+        $model->softDelete((int) $id);
+        flash('success', 'Le client a été supprimé.');
+        Flight::redirect('/clients', 303);
+    }
+}

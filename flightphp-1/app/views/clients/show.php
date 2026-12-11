@@ -10,7 +10,9 @@ $id = (int) $client['id'];
     <h1><?= e($client['first_name'] . ' ' . $client['last_name']) ?></h1>
     <div class="actions">
         <a class="btn" href="/clients/<?= $id ?>/modifier">Modifier</a>
-        <a class="btn btn-danger" href="/clients/<?= $id ?>/supprimer">Supprimer</a>
+        <?php if (can('gestionnaire')): ?>
+            <a class="btn btn-danger" href="/clients/<?= $id ?>/supprimer">Supprimer</a>
+        <?php endif; ?>
     </div>
 </div>
 
