@@ -40,7 +40,7 @@
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | En cours | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -172,9 +172,14 @@ Le blocage affiche un message clair et un POST direct reçoit 409. Pour une comm
 ses lignes sont effacées puis la commande, dans une transaction : un échec restaure
 l'ensemble. Les clés étrangères `ON DELETE RESTRICT` restent actives.
 
-Les 47 contrôles PHP de suppression définitive et 89 contrôles HTTP sur copie
-temporaire passent. La vérification finale et le bilan complet restent à réaliser
-dans la partie 4 avant de marquer l'étape 5 terminée.
+Partie 4 réalisée : vérification finale du 11/12/26 avec 110 contrôles PHP de
+suppression réussis (43 de suppression logique, 20 de corbeille et 47 de suppression
+définitive), 99 contrôles HTTP sur copie temporaire et 380 contrôles de régression
+sur les commandes. Les confirmations mal formées sont refusées ; la pagination
+et les consultations ne modifient pas les données. Aucune erreur PHP n'a été
+relevée pendant le parcours HTTP. Les README contiennent les commandes des tests
+et le scénario de démonstration manuelle. La base du projet est restée intacte ;
+aucune migration ni réinitialisation n'est nécessaire.
 
 
 ---

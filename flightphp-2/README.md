@@ -249,6 +249,42 @@ Test du modèle sur SQLite en mémoire :
 php tests/purge.php
 ```
 
+### Bilan et vérification complète de l'étape 5
+
+Depuis `flightphp-2/`, ces trois suites vérifient la suppression logique, la
+corbeille et la suppression définitive sur SQLite en mémoire, sans modifier
+`database/vetcare.sqlite` :
+
+```bash
+php tests/deletions.php
+php tests/trash.php
+php tests/purge.php
+```
+
+Vérification finale du 11/12/26 : **110 contrôles PHP réussis** (43 de suppression
+logique, 20 de corbeille et 47 de suppression définitive), **99 contrôles HTTP
+réussis sur une copie temporaire**, et les **380 contrôles de l'étape 2** toujours
+réussis. Les essais HTTP couvrent aussi les confirmations mal formées, la pagination,
+l'échappement des noms et l'absence de modification lors d'une consultation.
+Aucune erreur PHP n'a été relevée pendant le parcours HTTP. Aucun script Python
+n'est nécessaire dans le projet ; la base locale n'a pas été modifiée par ces essais.
+
+Scénario conseillé pour la démonstration manuelle, avec des données de test :
+
+1. Avec un gestionnaire, créer un client sans animal ni commande, puis le supprimer
+   après confirmation. Vérifier qu'il disparaît de la recherche.
+2. Vérifier que le gestionnaire ne voit pas le lien Corbeille et que `/corbeille`
+   renvoie 403. Faire le même essai avec un utilisateur simple.
+3. Avec l'administrateur, retrouver le client dans la corbeille. Ouvrir la confirmation,
+   revenir en arrière pour constater qu'il est conservé, puis confirmer son effacement.
+4. Créer un autre client, un produit et une commande liés, puis les archiver.
+   Constater que les suppressions définitives du client et du produit sont bloquées.
+5. Effacer définitivement la commande ; ses lignes disparaissent aussi. Effacer
+   ensuite le produit et le client, si ce dernier ne possède aucun animal ni autre commande.
+
+La vérification automatisée des requêtes ne remplace pas l'observation visuelle
+des écrans pendant cette démonstration.
+
 ## Base de données SQLite
 
 ### Modèle de données (MCD)
