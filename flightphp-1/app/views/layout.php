@@ -11,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'VetCare') ?> – VetCare</title>
     <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -30,7 +31,7 @@
                 <span><?= e($user['name']) ?> (<?= e(ROLE_LABELS[$user['role']]) ?>)</span>
                 <form method="post" action="/deconnexion">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                    <button class="link-button" type="submit">Déconnexion</button>
+                    <button class="link-button" type="submit" data-loading="Déconnexion…">Déconnexion</button>
                 </form>
             <?php endif; ?>
         </div>

@@ -18,7 +18,7 @@
             <label for="password">Mot de passe</label>
             <input id="password" name="password" type="password" required autocomplete="current-password">
         </div>
-        <button class="btn" type="submit">Se connecter</button>
+        <button class="btn" type="submit" data-loading="Connexion…">Se connecter</button>
     </form>
 
     <p>Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>

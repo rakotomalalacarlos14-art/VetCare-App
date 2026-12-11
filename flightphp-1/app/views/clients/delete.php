@@ -3,6 +3,6 @@
 <p>Le client sera masqué, mais ses données seront conservées.</p>
 <form method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-    <button class="btn btn-danger" type="submit">Confirmer la suppression</button>
+    <button class="btn btn-danger" type="submit" data-loading="Suppression…">Confirmer la suppression</button>
     <a href="/clients/<?= (int) $client['id'] ?>">Annuler</a>
 </form>

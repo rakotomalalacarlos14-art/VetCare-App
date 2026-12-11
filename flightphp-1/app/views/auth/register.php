@@ -28,7 +28,7 @@ $fields = [
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
-        <button class="btn" type="submit">Créer mon compte</button>
+        <button class="btn" type="submit" data-loading="Création du compte…">Créer mon compte</button>
     </form>
 
     <p>Déjà un compte ? <a href="/connexion">Se connecter</a></p>
