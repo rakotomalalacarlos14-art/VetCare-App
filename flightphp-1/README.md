@@ -14,6 +14,7 @@ Technologies : FlightPHP 3 + SQLite.
 ```bash
 cd flightphp-1
 composer install                      # installe FlightPHP dans vendor/
+php database/init.php                 # crée la base avec les données de démonstration
 php -S localhost:8000 -t public       # lance le serveur de développement
 ```
 
