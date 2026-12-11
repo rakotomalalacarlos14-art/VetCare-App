@@ -10,12 +10,14 @@ require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/ProductModel.php';
 require __DIR__ . '/../app/models/OrderModel.php';
 require __DIR__ . '/../app/models/DeletionModel.php';
+require __DIR__ . '/../app/models/DashboardModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
 require __DIR__ . '/../app/controllers/ProfileController.php';
 require __DIR__ . '/../app/controllers/OrderController.php';
 require __DIR__ . '/../app/controllers/DeletionController.php';
+require __DIR__ . '/../app/controllers/DashboardController.php';
 
 // Session : garde l'utilisateur connecté et les messages de succès/erreur.
 // Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
@@ -48,6 +50,11 @@ Flight::route('POST /connexion', guest_only([$auth, 'login']));
 Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
 Flight::route('POST /inscription', guest_only([$auth, 'register']));
 Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
+
+// ---------------------------------------------------------------
+// Tableau de bord : chiffres clés (lecture seule), pour tout utilisateur connecté.
+// ---------------------------------------------------------------
+Flight::route('GET /tableau-de-bord', allow('utilisateur', [new DashboardController(), 'index']));
 
 // ---------------------------------------------------------------
 // Profil : chaque connecté modifie uniquement SON compte (id lu dans la session).
