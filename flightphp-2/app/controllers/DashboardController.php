@@ -17,20 +17,46 @@ class DashboardController
         $today = DashboardModel::today();
         $todayByStatus = $model->ordersByStatus(...DashboardModel::dayBoundsUtc($today));
 
-        // Chiffre d'affaires du mois en cours (le choix de la période viendra ensuite).
-        [$monthStart, $monthEnd] = DashboardModel::monthOf($today);
-        $revenue = $model->revenue(...DashboardModel::rangeBoundsUtc($monthStart, $monthEnd));
+        // Chiffre d'affaires de la période choisie.
+        $period = $this->readPeriod($today);
+        $revenue = $model->revenue(...DashboardModel::rangeBoundsUtc($period['from'], $period['to']));
 
         render('dashboard/index', [
             'title'         => 'Tableau de bord',
             'today'         => $today,
             'todayByStatus' => $todayByStatus,
             'todayCount'    => array_sum($todayByStatus) - $todayByStatus['cancelled'],
-            'periodStart'   => $monthStart,
-            'periodEnd'     => $monthEnd,
+            'period'        => $period,
             'revenue'       => $revenue,
             'pendingCount'  => $model->pendingCount(),
             'pending'       => $model->oldestPending(self::PENDING_SHOWN),
         ]);
+    }
+
+    /**
+     * Période demandée dans l'adresse : dates libres (?du=…&au=…), sinon période rapide (?periode=…),
+     * sinon le mois en cours. Des dates incorrectes affichent une erreur et le mois en cours.
+     * Retourne from, to (AAAA-MM-JJ, inclus), choice (clé de PERIODS ou '' si dates libres),
+     * du, au (valeurs des champs) et errors.
+     */
+    private function readPeriod(string $today): array
+    {
+        $query = Flight::request()->query;
+        $default = array_key_first(DashboardModel::PERIODS);
+
+        if (!empty($query['du']) || !empty($query['au'])) {
+            $from = read_date('du');
+            $to = read_date('au');
+            $errors = DashboardModel::validatePeriod($from, $to);
+            if ($errors === []) {
+                return ['from' => $from, 'to' => $to, 'choice' => '', 'du' => $from, 'au' => $to, 'errors' => []];
+            }
+            [$start, $end] = DashboardModel::periodDays($default, $today);
+            return ['from' => $start, 'to' => $end, 'choice' => $default, 'du' => $from, 'au' => $to, 'errors' => $errors];
+        }
+
+        $choice = read_choice('periode', array_keys(DashboardModel::PERIODS)) ?: $default;
+        [$from, $to] = DashboardModel::periodDays($choice, $today);
+        return ['from' => $from, 'to' => $to, 'choice' => $choice, 'du' => $from, 'au' => $to, 'errors' => []];
     }
 }

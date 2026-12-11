@@ -40,6 +40,50 @@ class DashboardModel
         return [self::dayBoundsUtc($fromDay)[0], self::dayBoundsUtc($toDay)[1]];
     }
 
+    /** Périodes proposées d'un clic (?periode=…). La première est celle affichée par défaut. */
+    public const PERIODS = [
+        'mois'         => 'Ce mois',
+        'mois-dernier' => 'Mois dernier',
+        '7-jours'      => '7 derniers jours',
+        'aujourdhui'   => "Aujourd'hui",
+    ];
+
+    /** Dates acceptées dans « Du » et « Au » (utilisées aussi par les attributs min et max du formulaire). */
+    public const DATE_MIN = '2000-01-01';
+    public const DATE_MAX = '2099-12-31';
+
+    /** Premier et dernier jour (inclus) d'une période de PERIODS, calculés à partir de $today. */
+    public static function periodDays(string $period, string $today): array
+    {
+        $date = new DateTimeImmutable($today);
+        return match ($period) {
+            'aujourdhui'   => [$today, $today],
+            '7-jours'      => [$date->modify('-6 days')->format('Y-m-d'), $today],
+            'mois-dernier' => self::monthOf($date->modify('first day of last month')->format('Y-m-d')),
+            default        => self::monthOf($today),
+        };
+    }
+
+    /**
+     * Vérifie une période libre. $from et $to valent '' si la date est absente ou invalide.
+     * Retourne les erreurs : ['du' => 'message', 'au' => 'message'] (vide si tout est correct).
+     */
+    public static function validatePeriod(string $from, string $to): array
+    {
+        $errors = [];
+        foreach (['du' => [$from, 'de début'], 'au' => [$to, 'de fin']] as $field => [$day, $label]) {
+            if ($day === '') {
+                $errors[$field] = "Indiquez une date $label valide.";
+            } elseif ($day < self::DATE_MIN || $day > self::DATE_MAX) {
+                $errors[$field] = "La date $label doit être comprise entre le " . date_fr(self::DATE_MIN) . ' et le ' . date_fr(self::DATE_MAX) . '.';
+            }
+        }
+        if ($errors === [] && $from > $to) {
+            $errors['au'] = 'La date de fin doit être égale ou postérieure à la date de début.';
+        }
+        return $errors;
+    }
+
     /** Premier et dernier jour du mois contenant $day (AAAA-MM-JJ). */
     public static function monthOf(string $day): array
     {

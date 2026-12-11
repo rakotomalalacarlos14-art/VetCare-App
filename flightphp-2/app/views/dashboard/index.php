@@ -2,7 +2,7 @@
 /**
  * Tableau de bord.
  * Variables : $today (AAAA-MM-JJ), $todayByStatus ([statut => nombre]), $todayCount (hors annulées),
- * $periodStart, $periodEnd (AAAA-MM-JJ), $revenue (['revenue' => ariary, 'orders' => nombre]),
+ * $period (from, to, choice, du, au, errors : voir DashboardController::readPeriod), $revenue (['revenue' => ariary, 'orders' => nombre]),
  * $pendingCount (toutes les commandes en attente), $pending (les plus anciennes d'entre elles).
  */
 ?>
@@ -24,20 +24,52 @@
     </section>
 
     <section class="card stat">
-        <h2>Chiffre d'affaires</h2>
-        <p class="stat-value"><?= e(money($revenue['revenue'])) ?></p>
-        <p class="muted">
-            Du <?= e(date_fr($periodStart)) ?> au <?= e(date_fr($periodEnd)) ?>,
-            <?= $revenue['orders'] ?> commande<?= $revenue['orders'] > 1 ? 's' : '' ?> validée<?= $revenue['orders'] > 1 ? 's' : '' ?> ou livrée<?= $revenue['orders'] > 1 ? 's' : '' ?>
-        </p>
-    </section>
-
-    <section class="card stat">
         <h2>Commandes en attente</h2>
         <p class="stat-value"><?= $pendingCount ?></p>
         <p class="muted">Brouillon<?= $pendingCount > 1 ? 's' : '' ?> à valider, toutes dates confondues</p>
     </section>
 </div>
+
+<section aria-labelledby="period-title">
+    <h2 id="period-title">Activité sur la période</h2>
+
+    <?= error_summary($period['errors']) ?>
+
+    <nav class="period-choices" aria-label="Périodes rapides">
+        <?php foreach (DashboardModel::PERIODS as $key => $label): ?>
+            <a href="/tableau-de-bord?periode=<?= e($key) ?>"<?= $period['choice'] === $key && $period['errors'] === [] ? ' aria-current="true"' : '' ?>><?= e($label) ?></a>
+        <?php endforeach; ?>
+    </nav>
+
+    <form class="search-bar period-form" method="get" action="/tableau-de-bord">
+        <?php foreach (['du' => 'Du', 'au' => 'Au'] as $field => $label): $error = $period['errors'][$field] ?? null; ?>
+            <div class="form-field form-field-small">
+                <label for="<?= $field ?>"><?= $label ?></label>
+                <input id="<?= $field ?>" name="<?= $field ?>" type="date" required value="<?= e($period[$field]) ?>"
+                       min="<?= DashboardModel::DATE_MIN ?>" max="<?= DashboardModel::DATE_MAX ?>"<?= $error ? ' aria-invalid="true" aria-describedby="' . $field . '-error"' : '' ?>>
+                <?php if ($error): ?><p class="form-error" id="<?= $field ?>-error"><?= e($error) ?></p><?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+        <button class="btn" type="submit">Appliquer</button>
+    </form>
+
+    <?php if ($period['errors'] !== []): ?>
+        <p>En attendant la correction, voici les chiffres du mois en cours.</p>
+    <?php endif; ?>
+
+    <div class="stats">
+        <div class="card stat">
+            <h3>Chiffre d'affaires</h3>
+            <p class="stat-value"><?= e(money($revenue['revenue'])) ?></p>
+            <p class="muted">
+                <?= $period['from'] === $period['to']
+                    ? 'Le ' . e(date_fr($period['from']))
+                    : 'Du ' . e(date_fr($period['from'])) . ' au ' . e(date_fr($period['to'])) ?>,
+                <?= $revenue['orders'] ?> commande<?= $revenue['orders'] > 1 ? 's' : '' ?> validée<?= $revenue['orders'] > 1 ? 's' : '' ?> ou livrée<?= $revenue['orders'] > 1 ? 's' : '' ?>
+            </p>
+        </div>
+    </div>
+</section>
 
 <h2>Commandes à traiter en premier</h2>
 <?php if ($pending === []): ?>

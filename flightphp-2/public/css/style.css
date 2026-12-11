@@ -63,7 +63,10 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .text-danger { color: #b42318; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 .stat { margin: 0; }
-.stat h2 { font-size: 1rem; color: #52606d; margin: 0; }
+.stat h2, .stat h3 { font-size: 1rem; color: #52606d; margin: 0; }
+.period-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.period-choices a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid #1b6b5a; border-radius: 4px; background: #fff; color: #1b6b5a; text-decoration: none; }
+.period-choices a[aria-current] { background: #1b6b5a; color: #fff; font-weight: 600; }
 .stat-value { font-size: 2.25rem; font-weight: 700; margin: 0.25rem 0; color: #1f2933; }
 .search-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid #d9e2ec; border-radius: 4px; }
 .search-bar .form-field { margin: 0; flex: 1 1 16rem; }
@@ -71,6 +74,9 @@ fieldset.form-field legend { font-weight: 600; padding: 0; }
 .search-bar .form-field-small { flex: 0 1 11rem; }
 .reset-link { color: #1b6b5a; align-self: center; padding: 0.5rem 0; }
 .search-bar input[type="date"] { min-height: 44px; }
+/* Champs alignés en haut : un message d'erreur sous une date ne décale pas les autres. */
+.period-form { align-items: flex-start; }
+.period-form .btn { margin-top: 1.5rem; }
 #results[aria-busy="true"] { opacity: 0.6; transition: opacity 0.2s; }
 .table th a.sort { color: inherit; text-decoration: none; display: inline-block; min-height: 24px; }
 .table th a.sort:hover, .table th a.sort:focus { text-decoration: underline; }
