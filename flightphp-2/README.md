@@ -75,16 +75,32 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 
 ## Tests
 
-Depuis le dossier `flightphp-2`, avec la base déjà créée :
+14 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-2`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
 
 ```bash
-php tests/profil_role_test.php    # vérifie que le rôle ne peut pas être modifié depuis le profil
-php tests/perf_listes.php         # temps des listes (tri, recherche, filtres) avec 50 000 clients
-php tests/dashboard_totaux.php    # mêmes totaux dans le tableau de bord et dans la liste des commandes
-php tests/formulaires_test.php    # formulaires : saisie conservée après une erreur (mots de passe jamais réaffichés)
+for f in tests/*.php; do php "$f" > /dev/null && echo "OK     $f" || echo "ÉCHEC  $f"; done
 ```
 
-Le script démarre son propre serveur de test, crée un compte temporaire, envoie une requête de profil avec `role=administrateur` ajouté à la main, vérifie dans la base que le rôle est resté « utilisateur », puis supprime le compte temporaire.
+Pour voir le détail d'un script : `php tests/nom_du_script.php`.
+
+| Script | Ce qu'il vérifie | Base utilisée |
+| --- | --- | --- |
+| `order-statuses.php` | Schéma des commandes et migration des anciens statuts | bases temporaires |
+| `order-write.php` | Création et modification des commandes et de leurs lignes | mémoire |
+| `order-read.php` | Liste et détail des commandes, totaux calculés avec les prix enregistrés | mémoire |
+| `order-transitions.php` | Changements de statut autorisés ou refusés, selon le rôle | mémoire |
+| `tri_commandes.php` | Tri de la liste des commandes, chaque colonne, sur toutes les pages | mémoire |
+| `dashboard_totaux.php` | Mêmes totaux dans le tableau de bord et dans la liste des commandes (heure de Madagascar) | mémoire |
+| `deletions.php` | Suppression logique : l'élément disparaît des listes, ses données restent | mémoire |
+| `trash.php` | Corbeille de l'administrateur | mémoire |
+| `purge.php` | Suppression définitive, bloquée si des données liées doivent être gardées | mémoire |
+| `navigation.php` | Fil d'Ariane et liens de retour vers la liste | aucune |
+| `form-history.php` | Saisie et erreurs conservées après une erreur de formulaire | aucune |
+| `formulaires_test.php` | Formulaires réels : saisie conservée, serveur aussi strict que le navigateur, double envoi | serveur de test (port 8098) |
+| `profil_role_test.php` | Le rôle ne peut pas être modifié depuis la page profil, même en ajoutant `role=administrateur` à la main | serveur de test (port 8099), compte temporaire supprimé à la fin |
+| `perf_listes.php` | Temps des listes avec 50 000 clients et 20 000 produits (moins de 200 ms par page) | copie temporaire de la base |
+
+Aucun script ne modifie la vraie base : ils travaillent en mémoire, sur une copie, ou suppriment ce qu'ils ont créé.
 
 ## Commandes
 
