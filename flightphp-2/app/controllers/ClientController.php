@@ -34,17 +34,27 @@ class ClientController
     {
         $perPage = 10;
         $model = $this->model();
+        // Paramètres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
+        $params = [
+            'q'  => read_search(),
+            'du' => read_date('du'),
+            'au' => read_date('au'),
+        ] + read_sort(array_keys(ClientModel::SORTS), 'nom');
 
-        $total = $model->count();
+        $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / $perPage));
 
         // ?page=… vient de l'adresse : on le force entre 1 et le nombre de pages.
         $page = (int) (Flight::request()->query['page'] ?? 1);
         $page = min(max($page, 1), $pageCount);
 
+        // On retient cette adresse pour que « Retour à la liste » ramène au même endroit.
+        remember_list('/clients', list_url('/clients', $params, ['page' => $page > 1 ? $page : null]));
+
         render('clients/list', [
             'title'     => 'Clients',
-            'clients'   => $model->findPage($page, $perPage),
+            'clients'   => $model->findPage($params, $page, $perPage),
+            'params'    => $params,
             'total'     => $total,
             'page'      => $page,
             'pageCount' => $pageCount,
@@ -154,6 +164,6 @@ class ClientController
         }
         $model->softDelete((int) $id);
         flash('success', 'Le client a été supprimé.');
-        Flight::redirect('/clients', 303);
+        Flight::redirect(back_to_list('/clients'), 303);
     }
 }

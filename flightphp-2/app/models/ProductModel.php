@@ -9,6 +9,7 @@ declare(strict_types=1);
 class ProductModel
 {
     public const KINDS = ['produit' => 'Produit', 'prestation' => 'Prestation'];
+    public const STOCK_FILTERS = ['disponible' => 'En stock', 'rupture' => 'En rupture'];
 
     public function __construct(private PDO $db)
     {
@@ -16,17 +17,61 @@ class ProductModel
 
     // ================= LECTURE =================
 
-    /** Produits d'une page, avec le nom de leur catégorie (une seule requête grâce au JOIN). */
-    public function findPage(int $page, int $perPage): array
+    /** Colonnes triables : nom dans l'adresse => colonne SQL (liste blanche, voir ClientModel). */
+    public const SORTS = [
+        'nom'       => 'p.name',
+        'categorie' => 'c.name',
+        'prix'      => 'p.price',
+        'stock'     => 'p.stock',
+    ];
+
+    /** Partie WHERE commune à la liste et au comptage : [morceau SQL, valeurs à lier]. */
+    private function where(array $params): array
     {
+        $sql = 'p.deleted_at IS NULL';
+        $binds = [];
+
+        if (($params['q'] ?? '') !== '') {
+            $sql .= " AND p.name LIKE :q ESCAPE '\\'";
+            $binds[':q'] = like_pattern($params['q']);
+        }
+        if (($params['categorie'] ?? '') !== '') {
+            $sql .= ' AND p.category_id = :categorie';
+            $binds[':categorie'] = (int) $params['categorie'];
+        }
+        if (($params['type'] ?? '') !== '') {
+            $sql .= ' AND p.kind = :type';
+            $binds[':type'] = $params['type'];
+        }
+        // État du stock (les prestations n'ont pas de stock : elles ne sortent dans aucun des deux).
+        if (($params['stock'] ?? '') === 'rupture') {
+            $sql .= ' AND p.stock = 0';
+        } elseif (($params['stock'] ?? '') === 'disponible') {
+            $sql .= ' AND p.stock > 0';
+        }
+
+        return [$sql, $binds];
+    }
+
+    /** Produits d'une page, avec le nom de leur catégorie (une seule requête grâce au JOIN). */
+    public function findPage(array $params, int $page, int $perPage): array
+    {
+        $direction = $params['ordre'] === 'desc' ? 'DESC' : 'ASC';
+        $column = self::SORTS[$params['tri']] ?? self::SORTS['nom'];
+
+        [$where, $binds] = $this->where($params);
+
         $stmt = $this->db->prepare(
-            'SELECT p.id, p.name, p.kind, p.price, p.stock, c.name AS category_name
+            "SELECT p.id, p.name, p.kind, p.price, p.stock, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             WHERE p.deleted_at IS NULL
-             ORDER BY p.name, p.id
-             LIMIT :limit OFFSET :offset'
+             WHERE $where
+             ORDER BY $column $direction, p.name, p.id
+             LIMIT :limit OFFSET :offset"
         );
+        foreach ($binds as $name => $value) {
+            $stmt->bindValue($name, $value);
+        }
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $stmt->execute();
@@ -34,12 +79,14 @@ class ProductModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Nombre total de produits (non supprimés). */
-    public function count(): int
+    /** Nombre de produits correspondant à la recherche. */
+    public function count(array $params = []): int
     {
-        return (int) $this->db
-            ->query('SELECT COUNT(*) FROM products WHERE deleted_at IS NULL')
-            ->fetchColumn();
+        [$where, $binds] = $this->where($params);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM products p WHERE $where");
+        $stmt->execute($binds);
+
+        return (int) $stmt->fetchColumn();
     }
 
     /** Un produit avec sa catégorie, ou null s'il n'existe pas ou s'il est supprimé. */

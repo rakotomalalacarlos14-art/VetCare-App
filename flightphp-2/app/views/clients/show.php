@@ -3,7 +3,7 @@
 $id = (int) $client['id'];
 ?>
 <nav class="breadcrumb" aria-label="Fil d'Ariane">
-    <a href="/clients">Clients</a> › <span><?= e($client['first_name'] . ' ' . $client['last_name']) ?></span>
+    <a href="<?= e(back_to_list('/clients')) ?>">Clients</a> › <span><?= e($client['first_name'] . ' ' . $client['last_name']) ?></span>
 </nav>
 
 <div class="page-header">
@@ -59,4 +59,4 @@ $id = (int) $client['id'];
     <?php endif; ?>
 </section>
 
-<p><a href="/clients">← Retour à la liste</a></p>
+<p><a href="<?= e(back_to_list('/clients')) ?>">← Retour à la liste</a></p>

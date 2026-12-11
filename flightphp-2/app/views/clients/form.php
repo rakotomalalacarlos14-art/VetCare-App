@@ -10,7 +10,7 @@ $fields = [
     'address' => ['Adresse', 'text', false],
 ];
 ?>
-<p><a href="/clients">← Retour à la liste</a></p>
+<p><a href="<?= e(back_to_list('/clients')) ?>">← Retour à la liste</a></p>
 <h1><?= e($title) ?></h1>
 <?php if ($errors !== []): ?>
     <p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p>

@@ -49,6 +49,106 @@ function date_fr(?string $date): string
     return $time === false ? '' : date('d/m/Y', $time);
 }
 
+/**
+ * Adresse d'une liste avec ses paramètres (tri, recherche, filtres, page).
+ * $params : paramètres actuels, DÉJÀ vérifiés par le contrôleur (jamais $_GET brut).
+ * $changes : paramètres à modifier, ex. ['page' => 2]. Les valeurs vides sont retirées.
+ */
+function list_url(string $path, array $params, array $changes = []): string
+{
+    $params = array_filter(array_merge($params, $changes), fn ($v) => $v !== null && $v !== '');
+    return $path . ($params === [] ? '' : '?' . http_build_query($params));
+}
+
+/**
+ * En-tête de colonne triable : un lien qui trie par cette colonne.
+ * Un clic sur la colonne déjà triée inverse l'ordre. Retour à la page 1 à chaque nouveau tri.
+ */
+function sort_header(string $label, string $column, string $path, array $params): string
+{
+    $active = ($params['tri'] ?? '') === $column;
+    $order = $params['ordre'] ?? 'asc';
+    $next = $active && $order === 'asc' ? 'desc' : 'asc';
+    $url = list_url($path, $params, ['tri' => $column, 'ordre' => $next, 'page' => null]);
+
+    $ariaSort = $active ? ($order === 'asc' ? 'ascending' : 'descending') : 'none';
+    $arrow = $active ? ($order === 'asc' ? ' ▲' : ' ▼') : '';
+    $hint = $active && $order === 'asc' ? 'trier par ordre décroissant' : 'trier par ordre croissant';
+
+    return '<th aria-sort="' . $ariaSort . '"><a class="sort" href="' . e($url) . '" title="' . e($hint) . '">'
+        . e($label) . $arrow . '</a></th>';
+}
+
+/** Lit « tri » et « ordre » dans l'adresse ; une valeur inconnue est remplacée par la valeur par défaut. */
+function read_sort(array $allowed, string $default): array
+{
+    $query = Flight::request()->query;
+    $sort = is_string($query['tri'] ?? null) && in_array($query['tri'], $allowed, true) ? $query['tri'] : $default;
+    $order = ($query['ordre'] ?? '') === 'desc' ? 'desc' : 'asc';
+    return ['tri' => $sort, 'ordre' => $order];
+}
+
+/**
+ * Motif LIKE « contient ce texte ». Les caractères spéciaux de LIKE (% et _) tapés par
+ * l'utilisateur sont échappés : ils sont cherchés tels quels (à utiliser avec ESCAPE '\\').
+ */
+function like_pattern(string $text): string
+{
+    return '%' . addcslashes($text, '%_\\') . '%';
+}
+
+/** Lit le texte recherché « q » dans l'adresse (100 caractères au plus). */
+function read_search(): string
+{
+    $q = Flight::request()->query['q'] ?? '';
+    return is_string($q) ? mb_substr(trim($q), 0, 100) : '';
+}
+
+/** Lit un paramètre de l'adresse s'il fait partie des valeurs autorisées, sinon ''. */
+function read_choice(string $name, array $allowed): string
+{
+    $value = Flight::request()->query[$name] ?? '';
+    return is_string($value) && in_array($value, $allowed, true) ? $value : '';
+}
+
+/** Lit une date AAAA-MM-JJ dans l'adresse ; une date invalide (ex. 2026-02-31) donne ''. */
+function read_date(string $name): string
+{
+    $value = Flight::request()->query[$name] ?? '';
+    if (!is_string($value)) {
+        return '';
+    }
+    $date = DateTime::createFromFormat('!Y-m-d', $value);
+    return $date !== false && $date->format('Y-m-d') === $value ? $value : '';
+}
+
+/**
+ * Mémorise l'adresse de la liste telle que l'utilisateur l'a laissée (recherche, filtres, tri, page).
+ * $url est construite par list_url() à partir des paramètres VÉRIFIÉS.
+ */
+function remember_list(string $path, string $url): void
+{
+    $_SESSION['last_list'][$path] = $url;
+}
+
+/** Adresse pour « Retour à la liste » : la liste mémorisée, sinon la liste sans paramètre. */
+function back_to_list(string $path): string
+{
+    $url = $_SESSION['last_list'][$path] ?? '';
+    return is_string($url) && str_starts_with($url, $path) ? $url : $path;
+}
+
+/** Vrai si au moins une recherche ou un filtre est actif (le tri n'en est pas un). */
+function has_filters(array $params): bool
+{
+    foreach ($params as $name => $value) {
+        if (!in_array($name, ['tri', 'ordre'], true) && $value !== '') {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {

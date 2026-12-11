@@ -40,15 +40,28 @@ class ProductController
     {
         $perPage = 10;
         $model = $this->model();
+        // Paramètres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
+        $categories = $model->categories();
+        $params = [
+            'q'         => read_search(),
+            'categorie' => read_choice('categorie', array_map('strval', array_keys($categories))),
+            'type'      => read_choice('type', array_keys(ProductModel::KINDS)),
+            'stock'     => read_choice('stock', array_keys(ProductModel::STOCK_FILTERS)),
+        ] + read_sort(array_keys(ProductModel::SORTS), 'nom');
 
-        $total = $model->count();
+        $total = $model->count($params);
         $pageCount = max(1, (int) ceil($total / $perPage));
         $page = (int) (Flight::request()->query['page'] ?? 1);
         $page = min(max($page, 1), $pageCount);
 
+        // On retient cette adresse pour que « Retour à la liste » ramène au même endroit.
+        remember_list('/produits', list_url('/produits', $params, ['page' => $page > 1 ? $page : null]));
+
         render('products/list', [
             'title'     => 'Produits et prestations',
-            'products'  => $model->findPage($page, $perPage),
+            'products'  => $model->findPage($params, $page, $perPage),
+            'params'     => $params,
+            'categories' => $categories,
             'total'     => $total,
             'page'      => $page,
             'pageCount' => $pageCount,
