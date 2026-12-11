@@ -48,6 +48,9 @@ class ClientController
         $page = (int) (Flight::request()->query['page'] ?? 1);
         $page = min(max($page, 1), $pageCount);
 
+        // On retient cette adresse pour que « Retour à la liste » ramène au même endroit.
+        remember_list('/clients', list_url('/clients', $params, ['page' => $page > 1 ? $page : null]));
+
         render('clients/list', [
             'title'     => 'Clients',
             'clients'   => $model->findPage($params, $page, $perPage),
@@ -161,6 +164,6 @@ class ClientController
         }
         $model->softDelete((int) $id);
         flash('success', 'Le client a été supprimé.');
-        Flight::redirect('/clients', 303);
+        Flight::redirect(back_to_list('/clients'), 303);
     }
 }

@@ -54,6 +54,9 @@ class ProductController
         $page = (int) (Flight::request()->query['page'] ?? 1);
         $page = min(max($page, 1), $pageCount);
 
+        // On retient cette adresse pour que « Retour à la liste » ramène au même endroit.
+        remember_list('/produits', list_url('/produits', $params, ['page' => $page > 1 ? $page : null]));
+
         render('products/list', [
             'title'     => 'Produits et prestations',
             'products'  => $model->findPage($params, $page, $perPage),

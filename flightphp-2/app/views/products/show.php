@@ -3,7 +3,7 @@
 $id = (int) $product['id'];
 ?>
 <nav class="breadcrumb" aria-label="Fil d'Ariane">
-    <a href="/produits">Produits</a> › <span><?= e($product['name']) ?></span>
+    <a href="<?= e(back_to_list('/produits')) ?>">Produits</a> › <span><?= e($product['name']) ?></span>
 </nav>
 
 <div class="page-header">
@@ -39,4 +39,4 @@ $id = (int) $product['id'];
     </dl>
 </section>
 
-<p><a href="/produits">← Retour à la liste</a></p>
+<p><a href="<?= e(back_to_list('/produits')) ?>">← Retour à la liste</a></p>

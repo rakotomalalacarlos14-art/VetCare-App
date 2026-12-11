@@ -28,6 +28,7 @@
     <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">
     <input type="hidden" name="ordre" value="<?= e($params['ordre']) ?>">
     <button class="btn" type="submit">Appliquer</button>
+    <a class="reset-link" href="/clients">Réinitialiser</a>
 </form>
 
 <div id="results">

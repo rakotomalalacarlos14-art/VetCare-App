@@ -122,6 +122,22 @@ function read_date(string $name): string
     return $date !== false && $date->format('Y-m-d') === $value ? $value : '';
 }
 
+/**
+ * Mémorise l'adresse de la liste telle que l'utilisateur l'a laissée (recherche, filtres, tri, page).
+ * $url est construite par list_url() à partir des paramètres VÉRIFIÉS.
+ */
+function remember_list(string $path, string $url): void
+{
+    $_SESSION['last_list'][$path] = $url;
+}
+
+/** Adresse pour « Retour à la liste » : la liste mémorisée, sinon la liste sans paramètre. */
+function back_to_list(string $path): string
+{
+    $url = $_SESSION['last_list'][$path] ?? '';
+    return is_string($url) && str_starts_with($url, $path) ? $url : $path;
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {
