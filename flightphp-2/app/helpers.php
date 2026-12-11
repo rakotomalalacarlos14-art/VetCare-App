@@ -138,6 +138,17 @@ function back_to_list(string $path): string
     return is_string($url) && str_starts_with($url, $path) ? $url : $path;
 }
 
+/** Vrai si au moins une recherche ou un filtre est actif (le tri n'en est pas un). */
+function has_filters(array $params): bool
+{
+    foreach ($params as $name => $value) {
+        if (!in_array($name, ['tri', 'ordre'], true) && $value !== '') {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {

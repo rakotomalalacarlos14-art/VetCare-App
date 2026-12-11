@@ -32,13 +32,24 @@
 </form>
 
 <div id="results">
-<?php if ($total === 0): ?>
+<?php if ($total === 0 && has_filters($params)): ?>
+    <div class="empty-state" role="status">
+        <p><strong>✖ Aucun client trouvé.</strong></p>
+        <?php if ($params['q'] !== ''): ?>
+            <p>Recherche : « <?= e($params['q']) ?> »<?= $params['du'] !== '' || $params['au'] !== '' ? ', avec le filtre de date' : '' ?></p>
+        <?php else: ?>
+            <p>Aucun élément ne correspond aux filtres choisis.</p>
+        <?php endif; ?>
+        <p>Vérifiez l'orthographe, essayez un autre mot ou retirez un filtre.</p>
+        <p><a class="btn" href="/clients">Réinitialiser la recherche</a></p>
+    </div>
+<?php elseif ($total === 0): ?>
     <div class="empty-state">
         <p><strong>Aucun client pour le moment.</strong></p>
         <p>Cliquez sur « Nouveau client » pour enregistrer le premier propriétaire.</p>
     </div>
 <?php else: ?>
-    <p class="muted"><?= $total ?> client<?= $total > 1 ? 's' : '' ?></p>
+    <p class="muted" role="status"><?= $total ?> client<?= $total > 1 ? 's' : '' ?><?= has_filters($params) ? ' trouvé' . ($total > 1 ? 's' : '') : '' ?></p>
 
     <table class="table">
         <thead>

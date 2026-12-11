@@ -53,7 +53,18 @@
 </form>
 
 <div id="results">
-<?php if ($total === 0): ?>
+<?php if ($total === 0 && has_filters($params)): ?>
+    <div class="empty-state" role="status">
+        <p><strong>✖ Aucun produit trouvé.</strong></p>
+        <?php if ($params['q'] !== ''): ?>
+            <p>Recherche : « <?= e($params['q']) ?> »<?= $params['categorie'] !== '' || $params['type'] !== '' || $params['stock'] !== '' ? ', avec les filtres choisis' : '' ?></p>
+        <?php else: ?>
+            <p>Aucun élément ne correspond aux filtres choisis.</p>
+        <?php endif; ?>
+        <p>Vérifiez l'orthographe, essayez un autre mot ou retirez un filtre.</p>
+        <p><a class="btn" href="/produits">Réinitialiser la recherche</a></p>
+    </div>
+<?php elseif ($total === 0): ?>
     <div class="empty-state">
         <p><strong>Aucun produit pour le moment.</strong></p>
         <?php if (can('gestionnaire')): ?>
@@ -63,7 +74,7 @@
         <?php endif; ?>
     </div>
 <?php else: ?>
-    <p class="muted"><?= $total ?> produit<?= $total > 1 ? 's' : '' ?></p>
+    <p class="muted" role="status"><?= $total ?> produit<?= $total > 1 ? 's' : '' ?><?= has_filters($params) ? ' trouvé' . ($total > 1 ? 's' : '') : '' ?></p>
 
     <table class="table">
         <thead>
