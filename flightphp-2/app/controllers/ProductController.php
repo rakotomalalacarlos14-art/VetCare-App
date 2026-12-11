@@ -40,6 +40,7 @@ class ProductController
     {
         $perPage = 10;
         $model = $this->model();
+        $params = read_sort(array_keys(ProductModel::SORTS), 'nom');
 
         $total = $model->count();
         $pageCount = max(1, (int) ceil($total / $perPage));
@@ -48,7 +49,8 @@ class ProductController
 
         render('products/list', [
             'title'     => 'Produits et prestations',
-            'products'  => $model->findPage($page, $perPage),
+            'products'  => $model->findPage($params, $page, $perPage),
+            'params'    => $params,
             'total'     => $total,
             'page'      => $page,
             'pageCount' => $pageCount,

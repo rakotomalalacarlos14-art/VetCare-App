@@ -1,7 +1,8 @@
 <?php
 /**
  * Liste des clients — membre 1.
- * Variables : $clients (clients de la page), $total (nombre total), $page (page actuelle), $pageCount (nombre de pages).
+ * Variables : $clients (clients de la page), $total (nombre total), $page (page actuelle), $pageCount (nombre de pages),
+ * $params (tri et ordre, déjà vérifiés).
  */
 ?>
 <div class="page-header">
@@ -20,10 +21,11 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Nom</th>
-                <th>Prénom</th>
+                <?= sort_header('Nom', 'nom', '/clients', $params) ?>
+                <?= sort_header('Prénom', 'prenom', '/clients', $params) ?>
                 <th>Téléphone</th>
                 <th>E-mail</th>
+                <?= sort_header('Client depuis', 'date', '/clients', $params) ?>
             </tr>
         </thead>
         <tbody>
@@ -33,6 +35,7 @@
                     <td><?= e($client['first_name']) ?></td>
                     <td><?= e($client['phone'] ?? '') ?: '—' ?></td>
                     <td><?= e($client['email'] ?? '') ?: '—' ?></td>
+                    <td><?= e(date_fr($client['created_at'])) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
@@ -41,7 +44,7 @@
     <?php if ($pageCount > 1): ?>
         <nav class="pagination" aria-label="Pagination">
             <?php if ($page > 1): ?>
-                <a href="/clients?page=<?= $page - 1 ?>">← Précédent</a>
+                <a href="<?= e(list_url('/clients', $params, ['page' => $page - 1])) ?>">← Précédent</a>
             <?php else: ?>
                 <span class="disabled">← Précédent</span>
             <?php endif; ?>
@@ -49,7 +52,7 @@
             <span>Page <?= $page ?> sur <?= $pageCount ?></span>
 
             <?php if ($page < $pageCount): ?>
-                <a href="/clients?page=<?= $page + 1 ?>">Suivant →</a>
+                <a href="<?= e(list_url('/clients', $params, ['page' => $page + 1])) ?>">Suivant →</a>
             <?php else: ?>
                 <span class="disabled">Suivant →</span>
             <?php endif; ?>

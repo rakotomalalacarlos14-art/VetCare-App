@@ -1,7 +1,7 @@
 <?php
 /**
  * Liste des produits et prestations.
- * Variables : $products, $total, $page, $pageCount.
+ * Variables : $products, $total, $page, $pageCount, $params (tri et ordre, déjà vérifiés).
  */
 ?>
 <div class="page-header">
@@ -26,11 +26,11 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Nom</th>
-                <th>Catégorie</th>
+                <?= sort_header('Nom', 'nom', '/produits', $params) ?>
+                <?= sort_header('Catégorie', 'categorie', '/produits', $params) ?>
                 <th>Type</th>
-                <th class="num">Prix</th>
-                <th class="num">Stock</th>
+                <?= sort_header('Prix', 'prix', '/produits', $params) ?>
+                <?= sort_header('Stock', 'stock', '/produits', $params) ?>
             </tr>
         </thead>
         <tbody>
@@ -49,7 +49,7 @@
     <?php if ($pageCount > 1): ?>
         <nav class="pagination" aria-label="Pagination">
             <?php if ($page > 1): ?>
-                <a href="/produits?page=<?= $page - 1 ?>">← Précédent</a>
+                <a href="<?= e(list_url('/produits', $params, ['page' => $page - 1])) ?>">← Précédent</a>
             <?php else: ?>
                 <span class="disabled">← Précédent</span>
             <?php endif; ?>
@@ -57,7 +57,7 @@
             <span>Page <?= $page ?> sur <?= $pageCount ?></span>
 
             <?php if ($page < $pageCount): ?>
-                <a href="/produits?page=<?= $page + 1 ?>">Suivant →</a>
+                <a href="<?= e(list_url('/produits', $params, ['page' => $page + 1])) ?>">Suivant →</a>
             <?php else: ?>
                 <span class="disabled">Suivant →</span>
             <?php endif; ?>

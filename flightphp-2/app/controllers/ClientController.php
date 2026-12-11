@@ -34,6 +34,7 @@ class ClientController
     {
         $perPage = 10;
         $model = $this->model();
+        $params = read_sort(array_keys(ClientModel::SORTS), 'nom');
 
         $total = $model->count();
         $pageCount = max(1, (int) ceil($total / $perPage));
@@ -44,7 +45,8 @@ class ClientController
 
         render('clients/list', [
             'title'     => 'Clients',
-            'clients'   => $model->findPage($page, $perPage),
+            'clients'   => $model->findPage($params, $page, $perPage),
+            'params'    => $params,
             'total'     => $total,
             'page'      => $page,
             'pageCount' => $pageCount,

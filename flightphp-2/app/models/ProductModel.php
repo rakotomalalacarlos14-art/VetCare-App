@@ -16,16 +16,27 @@ class ProductModel
 
     // ================= LECTURE =================
 
+    /** Colonnes triables : nom dans l'adresse => colonne SQL (liste blanche, voir ClientModel). */
+    public const SORTS = [
+        'nom'       => 'p.name',
+        'categorie' => 'c.name',
+        'prix'      => 'p.price',
+        'stock'     => 'p.stock',
+    ];
+
     /** Produits d'une page, avec le nom de leur catégorie (une seule requête grâce au JOIN). */
-    public function findPage(int $page, int $perPage): array
+    public function findPage(array $params, int $page, int $perPage): array
     {
+        $direction = $params['ordre'] === 'desc' ? 'DESC' : 'ASC';
+        $column = self::SORTS[$params['tri']] ?? self::SORTS['nom'];
+
         $stmt = $this->db->prepare(
-            'SELECT p.id, p.name, p.kind, p.price, p.stock, c.name AS category_name
+            "SELECT p.id, p.name, p.kind, p.price, p.stock, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
              WHERE p.deleted_at IS NULL
-             ORDER BY p.name, p.id
-             LIMIT :limit OFFSET :offset'
+             ORDER BY $column $direction, p.name, p.id
+             LIMIT :limit OFFSET :offset"
         );
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);

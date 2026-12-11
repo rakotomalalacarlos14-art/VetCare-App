@@ -12,16 +12,34 @@ class ClientModel
 
     // ================= LECTURE (membre 1) =================
 
-    /** Clients d'une page (LIMIT/OFFSET), triés par nom. */
-    public function findPage(int $page, int $perPage): array
+    /**
+     * Colonnes triables : nom dans l'adresse => colonne SQL.
+     * Le nom de colonne ne peut pas être un paramètre de requête préparée :
+     * on ne met donc dans le SQL QUE des valeurs de cette liste blanche.
+     */
+    public const SORTS = [
+        'nom'    => 'last_name, first_name',
+        'prenom' => 'first_name, last_name',
+        'date'   => 'created_at',
+    ];
+
+    /** Clients d'une page (LIMIT/OFFSET), triés sur l'ensemble des données (côté serveur). */
+    public function findPage(array $params, int $page, int $perPage): array
     {
+        $direction = $params['ordre'] === 'desc' ? 'DESC' : 'ASC';
+        $columns = implode(', ', array_map(
+            fn ($c) => "$c $direction",
+            explode(', ', self::SORTS[$params['tri']] ?? self::SORTS['nom'])
+        ));
+
         // Seule la page demandée est lue en base (pagination côté serveur).
+        // id en dernier : ordre stable entre deux pages quand deux clients ont le même nom.
         $stmt = $this->db->prepare(
-            'SELECT id, first_name, last_name, email, phone
+            "SELECT id, first_name, last_name, email, phone, created_at
              FROM clients
              WHERE deleted_at IS NULL
-             ORDER BY last_name, first_name, id
-             LIMIT :limit OFFSET :offset'
+             ORDER BY $columns, id $direction
+             LIMIT :limit OFFSET :offset"
         );
         $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);

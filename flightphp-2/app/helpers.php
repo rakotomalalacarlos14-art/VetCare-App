@@ -49,6 +49,45 @@ function date_fr(?string $date): string
     return $time === false ? '' : date('d/m/Y', $time);
 }
 
+/**
+ * Adresse d'une liste avec ses paramètres (tri, recherche, filtres, page).
+ * $params : paramètres actuels, DÉJÀ vérifiés par le contrôleur (jamais $_GET brut).
+ * $changes : paramètres à modifier, ex. ['page' => 2]. Les valeurs vides sont retirées.
+ */
+function list_url(string $path, array $params, array $changes = []): string
+{
+    $params = array_filter(array_merge($params, $changes), fn ($v) => $v !== null && $v !== '');
+    return $path . ($params === [] ? '' : '?' . http_build_query($params));
+}
+
+/**
+ * En-tête de colonne triable : un lien qui trie par cette colonne.
+ * Un clic sur la colonne déjà triée inverse l'ordre. Retour à la page 1 à chaque nouveau tri.
+ */
+function sort_header(string $label, string $column, string $path, array $params): string
+{
+    $active = ($params['tri'] ?? '') === $column;
+    $order = $params['ordre'] ?? 'asc';
+    $next = $active && $order === 'asc' ? 'desc' : 'asc';
+    $url = list_url($path, $params, ['tri' => $column, 'ordre' => $next, 'page' => null]);
+
+    $ariaSort = $active ? ($order === 'asc' ? 'ascending' : 'descending') : 'none';
+    $arrow = $active ? ($order === 'asc' ? ' ▲' : ' ▼') : '';
+    $hint = $active && $order === 'asc' ? 'trier par ordre décroissant' : 'trier par ordre croissant';
+
+    return '<th aria-sort="' . $ariaSort . '"><a class="sort" href="' . e($url) . '" title="' . e($hint) . '">'
+        . e($label) . $arrow . '</a></th>';
+}
+
+/** Lit « tri » et « ordre » dans l'adresse ; une valeur inconnue est remplacée par la valeur par défaut. */
+function read_sort(array $allowed, string $default): array
+{
+    $query = Flight::request()->query;
+    $sort = is_string($query['tri'] ?? null) && in_array($query['tri'], $allowed, true) ? $query['tri'] : $default;
+    $order = ($query['ordre'] ?? '') === 'desc' ? 'desc' : 'asc';
+    return ['tri' => $sort, 'ordre' => $order];
+}
+
 /** Montant en ariary lisible : 20000 → « 20 000 Ar ». */
 function money(int $amount): string
 {
