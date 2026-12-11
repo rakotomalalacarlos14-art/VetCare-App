@@ -58,4 +58,40 @@ class DeletionController
         flash('success', 'L’élément a été supprimé de la liste. Ses données sont conservées.');
         Flight::redirect(back_to_list('/' . $type), 303);
     }
+
+    public function confirmPurge(string $type, string $id): void
+    {
+        try {
+            $item = $this->model()->findDeleted($type, (int) $id);
+            if ($item === null) {
+                Flight::notFound();
+                return;
+            }
+            $blockedReason = $this->model()->blockedReason($type, (int) $id);
+        } catch (RuntimeException $e) {
+            $this->fail($e);
+            return;
+        }
+        render('deletions/purge', [
+            'title' => 'Supprimer définitivement : ' . $item['name'],
+            'type' => $type, 'item' => $item, 'blockedReason' => $blockedReason,
+        ]);
+    }
+
+    public function purge(string $type, string $id): void
+    {
+        csrf_check();
+        if (($_POST['confirm'] ?? '') !== '1') {
+            $this->fail(new RuntimeException('Cochez la confirmation avant de supprimer définitivement cet élément.', 422));
+            return;
+        }
+        try {
+            $this->model()->purge($type, (int) $id, current_user());
+        } catch (RuntimeException $e) {
+            $this->fail($e);
+            return;
+        }
+        flash('success', 'L’élément a été supprimé définitivement.');
+        Flight::redirect('/corbeille', 303);
+    }
 }

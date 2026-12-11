@@ -64,4 +64,64 @@ class DeletionModel
         $stmt->execute([$id]);
         if ($stmt->rowCount() !== 1) throw new RuntimeException('Élément introuvable ou déjà supprimé.', 404);
     }
+
+    public function findDeleted(string $type, int $id): ?array
+    {
+        $table = $this->table($type);
+        $name = self::TYPES[$type]['name'];
+        $stmt = $this->db->prepare("SELECT id, $name AS name, deleted_at FROM $table WHERE id = ? AND deleted_at IS NOT NULL");
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /** Les références archivées bloquent aussi l'effacement : leur historique reste lié. */
+    public function blockedReason(string $type, int $id): ?string
+    {
+        $this->table($type);
+        $links = match ($type) {
+            'clients' => ['SELECT COUNT(*) FROM animals WHERE client_id = ?', 'SELECT COUNT(*) FROM orders WHERE client_id = ?'],
+            'produits' => ['SELECT COUNT(*) FROM order_lines WHERE product_id = ?'],
+            default => [],
+        };
+        foreach ($links as $sql) {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$id]);
+            if ((int) $stmt->fetchColumn() > 0) {
+                return $type === 'clients'
+                    ? 'Suppression définitive impossible : ce client possède encore des animaux ou des commandes, même archivés.'
+                    : 'Suppression définitive impossible : ce produit est utilisé dans une commande, même archivée.';
+            }
+        }
+        return null;
+    }
+
+    public function purge(string $type, int $id, array $actor): void
+    {
+        if ($actor['role'] !== 'administrateur') {
+            throw new RuntimeException('La suppression définitive est réservée à l’administrateur.', 403);
+        }
+        $table = $this->table($type);
+        $this->db->beginTransaction();
+        try {
+            if ($this->findDeleted($type, $id) === null) {
+                throw new RuntimeException('Élément introuvable dans la corbeille. Archivez-le avant de le supprimer définitivement.', 404);
+            }
+            $blocked = $this->blockedReason($type, $id);
+            if ($blocked !== null) throw new RuntimeException($blocked, 409);
+            if ($type === 'commandes') {
+                $this->db->prepare('DELETE FROM order_lines WHERE order_id = ?')->execute([$id]);
+            }
+            $stmt = $this->db->prepare("DELETE FROM $table WHERE id = ? AND deleted_at IS NOT NULL");
+            $stmt->execute([$id]);
+            if ($stmt->rowCount() !== 1) throw new RuntimeException('Cet élément a changé. Rechargez la corbeille.', 409);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            // Une référence ajoutée entre-temps reste protégée par les clés étrangères.
+            if ($e instanceof PDOException && ($e->errorInfo[1] ?? null) === 19) {
+                throw new RuntimeException('Suppression définitive impossible : des données liées doivent être conservées.', 409, $e);
+            }
+            throw $e;
+        }
+    }
 }

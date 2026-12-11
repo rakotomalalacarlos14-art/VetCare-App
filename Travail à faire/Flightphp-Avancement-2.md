@@ -146,8 +146,8 @@ Le modèle ajoute alors `AND p.category_id = :categorie` à la requête prépar�
 - [x] Champ `deleted_at` présent sur les entités concernées
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -163,6 +163,18 @@ identifiant et date, par pages de 10. Les autres rôles reçoivent 403 ; un visi
 est redirigé vers la connexion. La consultation ne modifie aucune donnée.
 Les 20 contrôles du modèle de corbeille et 33 contrôles HTTP sur copie temporaire
 passent ; les tests de suppression logique et des commandes passent toujours.
+
+Partie 3 réalisée : seul l'administrateur peut supprimer définitivement un élément
+déjà archivé, avec confirmation et jeton CSRF vérifiés côté serveur. Un client
+possédant des animaux ou des commandes reste bloqué, même si ces références sont
+archivées ; un produit utilisé dans une ligne de commande reste également bloqué.
+Le blocage affiche un message clair et un POST direct reçoit 409. Pour une commande,
+ses lignes sont effacées puis la commande, dans une transaction : un échec restaure
+l'ensemble. Les clés étrangères `ON DELETE RESTRICT` restent actives.
+
+Les 47 contrôles PHP de suppression définitive et 89 contrôles HTTP sur copie
+temporaire passent. La vérification finale et le bilan complet restent à réaliser
+dans la partie 4 avant de marquer l'étape 5 terminée.
 
 
 ---

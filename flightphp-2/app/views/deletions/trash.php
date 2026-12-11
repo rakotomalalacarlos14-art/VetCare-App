@@ -1,15 +1,15 @@
 <h1>Corbeille</h1>
-<p>Clients, produits et commandes archivés : leurs données sont conservées et consultables ici par l’administrateur.</p>
+<p>Clients, produits et commandes archivés. L’administrateur peut demander leur suppression définitive ; les références à conserver peuvent bloquer cette action.</p>
 <?php if ($total === 0): ?>
     <div class="empty-state"><p>La corbeille est vide.</p></div>
 <?php else: ?>
     <p><?= (int) $total ?> élément<?= $total > 1 ? 's' : '' ?> archivé<?= $total > 1 ? 's' : '' ?></p>
     <div class="order-table-scroll" role="region" aria-label="Éléments de la corbeille" tabindex="0">
         <table class="table order-table">
-            <thead><tr><th scope="col">Type</th><th scope="col">Identifiant</th><th scope="col">Élément</th><th scope="col">Supprimé le</th></tr></thead>
+            <thead><tr><th scope="col">Type</th><th scope="col">Identifiant</th><th scope="col">Élément</th><th scope="col">Supprimé le</th><th scope="col">Action</th></tr></thead>
             <tbody>
                 <?php foreach ($items as $item): ?>
-                    <tr><td><?= e(DeletionModel::TYPES[$item['type']]['label']) ?></td><td><?= (int) $item['id'] ?></td><td><?= e($item['name']) ?></td><td><?= e(date_fr($item['deleted_at'])) ?></td></tr>
+                    <tr><td><?= e(DeletionModel::TYPES[$item['type']]['label']) ?></td><td><?= (int) $item['id'] ?></td><td><?= e($item['name']) ?></td><td><?= e(date_fr($item['deleted_at'])) ?></td><td><a href="/corbeille/<?= e($item['type']) ?>/<?= (int) $item['id'] ?>/supprimer">Supprimer définitivement</a></td></tr>
                 <?php endforeach; ?>
             </tbody>
         </table>

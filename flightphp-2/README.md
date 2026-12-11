@@ -191,8 +191,8 @@ ne change pas son statut et n'efface pas ses lignes.
 | GET, POST | `/produits/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
 | GET, POST | `/commandes/{id}/supprimer` | Gestionnaire ou administrateur ; confirmation puis archivage |
 
-La suppression définitive sera ajoutée dans une prochaine partie. Les champs
-`deleted_at` existent déjà : aucune migration ni réinitialisation n'est nécessaire. Test du modèle sur SQLite en mémoire,
+Les champs `deleted_at` existent déjà : aucune migration ni réinitialisation
+n'est nécessaire. Test du modèle sur SQLite en mémoire,
 sans modifier la base du projet :
 
 ```bash
@@ -208,14 +208,45 @@ page (`?page=2`), du plus récemment supprimé au plus ancien, et un message si 
 est vide. Les éléments actifs ne sont pas inclus.
 
 Un visiteur est redirigé vers la connexion ; un utilisateur ou un gestionnaire
-reçoit une page 403, même en saisissant directement l'adresse. La corbeille est
-en lecture seule : cette partie n'ajoute ni suppression définitive ni restauration.
-La consultation ne modifie pas les éléments archivés ni leurs données liées.
+reçoit une page 403, même en saisissant directement l'adresse. La consultation
+ne modifie pas les éléments archivés ni leurs données liées. Chaque ligne permet
+d'ouvrir la confirmation de suppression définitive décrite ci-dessous.
 
 Test de lecture et de pagination, sur SQLite en mémoire :
 
 ```bash
 php tests/trash.php
+```
+
+### Suppression définitive (étape 5 — partie 3)
+
+Depuis la corbeille, l'administrateur clique sur **Supprimer définitivement**.
+La confirmation affiche le nom de l'élément et exige de cocher une case. Le POST
+vérifie cette confirmation et le jeton CSRF. Ouvrir la page ou revenir à la corbeille
+n'efface rien. Les autres rôles sont refusés sur GET et POST (403) ; un élément
+actif ou absent de la corbeille est refusé (404).
+
+| Élément archivé | Règle d'effacement définitif |
+| --- | --- |
+| Client | Bloqué tant qu'un animal ou une commande le référence, même archivé |
+| Produit ou prestation | Bloqué tant qu'une ligne de commande le référence, même dans une commande archivée |
+| Commande | Ses lignes sont effacées, puis la commande, dans une même transaction |
+
+Ces blocages préservent les liens historiques. La page de confirmation explique
+le blocage et masque le bouton ; un POST direct est aussi refusé (409). Les clés
+étrangères `ON DELETE RESTRICT` restent actives. Si l'effacement d'une commande
+échoue après celui de ses lignes, la transaction restaure l'ensemble. Les comptes,
+animaux et catégories n'ont pas d'écran de suppression définitive dans cette étape.
+
+Après succès, l'administrateur revient à la corbeille avec un message de confirmation.
+Les routes GET et POST sont `/corbeille/clients/{id}/supprimer`,
+`/corbeille/produits/{id}/supprimer` et `/corbeille/commandes/{id}/supprimer`.
+Aucune migration n'est nécessaire.
+
+Test du modèle sur SQLite en mémoire :
+
+```bash
+php tests/purge.php
 ```
 
 ## Base de données SQLite
