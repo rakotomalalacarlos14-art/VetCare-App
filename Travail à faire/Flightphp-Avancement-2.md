@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Bolton017 |
+| ETU 1 (numéro étudiant du membre 1) | 4172 |
+| Membre 2 (user git) | carlos010 |
+| ETU 2 (numéro étudiant du membre 2) | 4124 |
+| Contexte choisi (gargote, papeterie, autre) | Clinique vétérinaire |
+| Nom du projet | VetCare |
+| Adresse du dépôt Git | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** aucun point bloquant, tout a été retesté avant de commencer (droits par rôle, CSRF, 404, base recréée depuis les scripts). Le niveau 2 repart d'une copie du niveau 1 dans `flightphp-2/`, où seuls les statuts de commande ont été corrigés (ajout de « livrée »).
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 08/12/26 | 4124 |
+| Liste des produits avec leur catégorie | [x] | 11/12/26 | 4172 |
+| Détail d'un produit | [x] | 11/12/26 | 4172 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 11/12/26 | 4172 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 11/12/26 | 4172 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Chaque produit appartient à une catégorie : `category_id` est une clé étrangère vers `categories` avec `ON DELETE RESTRICT`, donc on ne peut pas effacer une catégorie qui contient encore des produits. Le prix est un nombre entier en ariary avec `CHECK (price >= 0)`, ce qui évite les erreurs d'arrondi des nombres à virgule. Le stock est `>= 0`, et une contrainte impose qu'un produit ait un stock et qu'une prestation (consultation, vaccin) n'en ait pas. Ces règles sont vérifiées deux fois : dans le formulaire (message clair sous le champ) et dans la base (dernière protection).
 
 ---
 
@@ -223,7 +223,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
