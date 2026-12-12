@@ -54,19 +54,35 @@ les dates de fin seront renseignées après validation.
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 12/12/26 | 4124 |
 | Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 12/12/26 | 4124 |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
 | Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Restauration élément par élément, réservée à l’administrateur : restaurer un client
+ne restaure pas ses commandes ou animaux. Un produit exige une catégorie active ;
+une commande exige un client actif et des produits et catégories actifs pour ses
+lignes. Les références doivent être restaurées avant l’élément dépendant, sans
+modifier son statut, ses lignes, ses prix ou son stock. Cette règle évite de
+réactiver implicitement des éléments archivés volontairement.
+
+Partie 1 : copie du niveau 3-1 dans `flightphp-3-2/`, ajout de la restauration
+dans le modèle, du code `restore` dans le journal et d’une migration qui préserve
+les événements existants. Restauration et trace utilisent la même transaction.
+Vérification : 21 contrôles de restauration et 519 contrôles de régression réussis ;
+migration relancée deux fois sur une base temporaire du niveau 3-1.
+Le bouton de restauration et les essais HTTP restent à réaliser ; les cases
+correspondantes seront cochées après cette intégration.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Choix retenu : pas de vidage automatique. L’administrateur décide explicitement
+quand purger un élément ; les données liées et les historiques demandent de vérifier
+les références avant un effacement irréversible. Une politique de durée pourra être
+étudiée avec l’enseignant si le projet en a besoin.
 
 ---
 
