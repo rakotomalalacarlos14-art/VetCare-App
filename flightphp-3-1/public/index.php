@@ -44,7 +44,7 @@ Flight::map('error', function (Throwable $error): void {
 // Elle est fixée ici, et non lue dans l'en-tête Host de la requête, qu'un attaquant peut falsifier.
 Flight::set('app.url', getenv('APP_URL') ?: 'http://localhost:8000');
 // Envoi d'e-mails simulé : chaque message est ajouté à ce fichier au lieu d'être envoyé.
-Flight::set('mail.log', __DIR__ . '/../storage/mails.log');
+Flight::set('mail.log', getenv('VETCARE_MAIL_LOG') ?: __DIR__ . '/../storage/mails.log');
 
 // Connexion à la base, partagée par toute l'application : Flight::db().
 // Elle n'est ouverte qu'au premier appel, puis réutilisée (static).

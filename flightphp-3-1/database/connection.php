@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-$dbPath = __DIR__ . '/vetcare.sqlite';
+// VETCARE_DB : base temporaire utilisée par les scripts de tests (sinon la base du projet).
+$dbPath = getenv('VETCARE_DB') ?: __DIR__ . '/vetcare.sqlite';
 
 if (!is_file($dbPath)) {
     throw new RuntimeException('La base de données VetCare est introuvable.');
