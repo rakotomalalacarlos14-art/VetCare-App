@@ -39,9 +39,9 @@
 | 1 | Mot de passe oublié | Terminé | 12/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 12/12/26 |
 | 3 | Journal des actions sensibles | Terminé | 12/12/26 |
-| 4 | Historique des changements de statut des commandes | En cours | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 4 | Historique des changements de statut des commandes | Terminé | 12/12/26 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 12/12/26 |
+| 6 | Jalon de la partie 1 | Terminé | 12/12/26 |
 
 ---
 
@@ -145,7 +145,7 @@ trace sont validées ensemble ; un échec du journal annule aussi la suppression
 Les refus d'autorisation et les suppressions bloquées ne créent pas de trace de succès.
 Vérification : 28 contrôles des actions, 19 du modèle de journal et 400 contrôles
 de régression réussis ; syntaxe des trois fichiers PHP modifiés vérifiée.
-Restent les changements de rôle, l'écran administrateur et ses filtres.
+Les changements de rôle et l'écran administrateur sont décrits dans les parties suivantes.
 
 Partie 3 : ajout d'une commande locale de changement de rôle, car le profil
 ne permet pas cette opération. Le modèle relit en base le rôle de l'administrateur
@@ -154,8 +154,8 @@ transaction commune. Un rôle identique ne crée pas de trace ; le dernier
 administrateur ne peut pas perdre son rôle. La commande est réservée à
 l'opérateur ayant déjà accès au serveur ; elle n'est pas une authentification Web.
 Vérification : 19 contrôles des rôles, 447 contrôles précédents et 6 parcours
-de la commande locale sur base temporaire réussis. Restent l'écran du journal,
-sa pagination, ses filtres et la validation finale de l'étape 3.
+de la commande locale sur base temporaire réussis. L'écran du journal et sa validation
+sont décrits dans les parties suivantes.
 
 Partie 4 : écran `/admin/journal` réservé à l'administrateur, accessible depuis
 le menu. Liste de 20 événements par page, triés par date puis identifiant
@@ -210,7 +210,7 @@ la purge le retire avec la commande, tout en gardant l'événement `purge` dans
 le journal des actions. Les règles de transition existantes sont conservées.
 Vérification : 22 nouveaux contrôles et 615 contrôles existants réussis ; syntaxe
 PHP vérifiée et migration exécutée deux fois sur une base temporaire.
-Restent l'affichage chronologique dans la fiche et la vérification finale.
+L'affichage chronologique et la vérification finale sont décrits ci-dessous.
 
 Partie 2 : la fiche commande affiche les changements du plus ancien au plus
 récent, avec les deux statuts en français, le nom de l'auteur, son identifiant
@@ -222,7 +222,12 @@ sur une base temporaire réussis. Les essais HTTP couvrent la création réelle
 des événements, l'ordre d'affichage, l'échappement HTML, les doubles envois,
 les commandes absentes ou archivées et la séparation des historiques.
 La syntaxe des trois fichiers PHP modifiés est valide.
-Reste la vérification finale de l'étape 4.
+Vérification finale du 12/12/26 réussie : les 21 scripts de tests du niveau 3-1
+passent sur une copie temporaire et une base recréée. Ils totalisent 2 272 contrôles,
+dont les 290 de la matrice des transitions et les 28 de l'historique. Les 50 contrôles
+HTTP supplémentaires du journal et de l'historique passent également. Les 76 fichiers
+PHP et les deux scripts JavaScript contrôlés ont une syntaxe valide. Aucun correctif
+nécessaire ; l'étape 4 est terminée.
 
 **Transitions autorisées (à compléter) :**
 
@@ -244,9 +249,17 @@ Reste la vérification finale de l'étape 4.
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Réussi : texte identique, mot pour mot, pour une adresse connue et inconnue ; aucun e-mail ni jeton créé pour l'adresse inconnue |
 | Plusieurs demandes rapprochées | Limite appliquée | Réussi : 3 e-mails au plus en 15 minutes ; la 4ᵉ demande (et la même adresse en majuscules) n'envoie rien et affiche le même message ; 16 minutes plus tard, une demande est de nouveau acceptée |
 | Accès au journal avec un compte non administrateur | Refus (403) | Réussi : accès direct à `/admin/journal` refusé avec 403 pour les comptes utilisateur et gestionnaire ; accès administrateur accepté (HTTP sur base temporaire) |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Changement de statut non autorisé par un utilisateur | Refus | Réussi : modification de la commande d’un autre auteur et annulation par un simple utilisateur refusées (403) ; transitions impossibles refusées (409), sans changement de statut ni nouvel événement ; matrice de 290 contrôles et suite d’historique réussies |
 
 **Autres tests réalisés :**
+
+Validation globale du 12/12/26 : 21 scripts réussis, soit 2 272 contrôles (2 213
+contrôles chiffrés et 59 vérifications de formulaires et de profil), plus 50 contrôles
+HTTP supplémentaires. La base a été recréée depuis `schema.sql` et `seed.sql` dans
+une copie temporaire. Le test de performance utilise 50 000 clients et 20 000
+produits : cas le plus lent mesuré à 39,2 ms pour un objectif inférieur à 200 ms.
+Les empreintes des 205 fichiers du projet sont identiques avant et après cette
+vérification : aucun fichier du projet ni sa base n’a été modifié par les tests.
 
 Les quatre premiers tests du tableau sont automatisés dans `php tests/mot_de_passe_oublie.php` (31 contrôles). Le script crée une base temporaire et lance son propre serveur : la base du projet n'est pas touchée.
 
@@ -270,12 +283,19 @@ En plus :
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** [1d5d089 — affiche l’historique des statuts des commandes](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/1d5d0895b39a9332e4959d8778ba31888db43b41)
+
+Commit vérifié avant cette finalisation documentaire. Le dépôt était propre et la
+branche `carlos` alignée avec `origin/carlos` au contrôle. Les modifications de
+ce document et du README restent à commiter et pousser manuellement. Les fonctions
+sont démontrables avec les comptes et l’envoi simulé décrits dans le README ; les
+parcours ont été validés par les tests, sans prétendre à une nouvelle démonstration
+collective du binôme.
 
 ---
 
@@ -290,7 +310,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Une première version de la page du journal passait au fil d’Ariane un tableau
+associatif (`label`), alors que le helper attend un tableau positionnel. Le test
+HTTP administrateur a renvoyé 500 et le journal PHP indiquait une clé `0` absente.
+Le format a été corrigé, puis les 22 contrôles HTTP de la page ont réussi.
 
 ---
 
@@ -301,6 +324,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 12/12/2026 | 2 h 30 | 4172 : copie du niveau 2 dans `flightphp-3-1` ; mot de passe oublié (étape 1) ; vérification de l'adresse e-mail et changement d'adresse confirmé par lien (étape 2) ; scripts de test (31 et 46 contrôles) ; tests de sécurité de l'étape 1 (étape 5) ; README (envoi des e-mails, routes, démonstration rejouée dans Chrome) | Journal des actions et historique des statuts (étapes 3 et 4, 4124) ; jalon de la partie 1 et bilan | aucun |
+| 12/12/2026 | Non chronométrée | 4124 : journal des actions, commande locale de rôle, historique des statuts, affichage, migrations, tests et documentation ; validation globale des 21 scripts et 50 contrôles HTTP supplémentaires | Commit et push manuels de la finalisation documentaire ; préparation du niveau 3-2 | Aucun blocage fonctionnel détecté dans les parcours testés |
 
 ---
 
@@ -308,17 +332,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | 4172 : copie du niveau 2, mot de passe oublié, vérification et changement d’adresse e-mail, tests associés et documentation des e-mails simulés |
+| Membre 2 (ETU 2) | 4124 : journal des actions, changements de rôle par commande locale, historique des statuts, migrations, tests associés et finalisation documentaire, avec assistance IA |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les quatre fonctions prévues sont en place ; les contrôles de droits sont côté serveur ; les jetons expirent et ne servent qu’une fois ; les changements sensibles et leurs traces sont enregistrés dans une même transaction ; tous les tests exécutés passent.
 
-**Difficultés principales :** …
+**Difficultés principales :** conserver l’ancienne adresse jusqu’à confirmation, éviter les doubles usages de jetons, ne pas enregistrer de secrets dans le journal, annuler une opération si sa trace échoue, et migrer les bases sans inventer d’historique passé.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** un bouton caché ne protège pas une action : le serveur doit vérifier les droits à chaque requête. Une trace doit décrire une action réellement validée sans contenir de mot de passe ou de jeton. La transaction garantit que le changement et sa trace sont conservés ensemble. Texte à relire ensemble avant la présentation.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** faut-il limiter aussi les demandes par IP, uniformiser le temps de réponse et fermer les sessions déjà ouvertes après une réinitialisation ? Quelle durée de conservation retenir pour les journaux et l’historique supprimé avec une commande ?

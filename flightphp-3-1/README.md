@@ -537,7 +537,7 @@ php tests/order-statuses.php
 ```
 
 
-## Journal des actions sensibles (niveau 3, étape 3 — en cours)
+## Journal des actions sensibles (niveau 3, étape 3 — terminée)
 
 La première partie ajoute la table `audit_logs` et `AuditLogModel`. Seuls les codes
 `login_failed`, `archive`, `purge` et `role_changed`, des identifiants et une date UTC
@@ -689,7 +689,7 @@ Les changements SQL manuels restent hors de ce parcours de journalisation ;
 utiliser les actions de l'application et la commande dédiée pour les rôles.
 
 
-## Historique des statuts des commandes (niveau 3, étape 4 — en cours)
+## Historique des statuts des commandes (niveau 3, étape 4 — terminée)
 
 `order_status_history` enregistre chaque changement de statut réussi : commande,
 ancien et nouveau statuts, utilisateur et date UTC. L'écriture se fait dans la même
@@ -744,4 +744,25 @@ avec lecture, ordre stable, séparation des commandes et auteur effacé.
 Les **643 contrôles PHP** exécutés et **16 contrôles HTTP** sur base temporaire
 passent. Les essais HTTP vérifient deux changements réels, leur rendu, les noms
 échappés, l'absence de doublon après nouvel envoi, l'historique vide et les pages
-absentes ou archivées. La vérification finale de l'étape 4 reste à réaliser.
+absentes ou archivées. La vérification globale ci-dessous clôt l'étape 4.
+
+
+## Validation globale du niveau 3, partie 1 (12/12/26)
+
+Les 21 scripts de `tests/` ont réussi sur une copie temporaire avec une base
+recréée depuis les scripts : **2 272 contrôles**, plus **50 contrôles HTTP
+supplémentaires** du journal et de l’historique. Les 76 fichiers PHP et les deux
+scripts JavaScript contrôlés ont une syntaxe valide. Les tests n’ont modifié
+aucun fichier ni aucune donnée du projet original.
+
+Le test de performance a utilisé 50 000 clients et 20 000 produits : cas le plus
+lent à 39,2 ms, sous l’objectif de 200 ms. Cette mesure dépend de la machine.
+Les tests couvrent notamment les jetons expirés ou déjà utilisés, les limites
+de demandes, les accès non administrateurs, les changements de statut interdits,
+l’absence de doublon et l’annulation d’une opération lorsque sa trace échoue.
+
+Les limites décrites plus haut restent applicables : e-mails simulés, limitation
+des demandes par compte, sessions existantes conservées après réinitialisation,
+adresses en attente non réservées et modifications SQL directes non journalisées.
+La validation porte sur les parcours testés ; le binôme doit encore relire les
+explications ensemble avant sa présentation.
