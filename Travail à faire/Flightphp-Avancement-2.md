@@ -44,8 +44,8 @@
 | 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 9 | Design finalisé | En cours | … |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -297,36 +297,45 @@ fonctionnel supplémentaire n'a été nécessaire. L'étape 8 est terminée.
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : 6,03:1 au minimum, avec axe-core 4.10.2 sur 28 pages ou états ; norme : 4,5:1)
+- [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Test pas encore réalisé. Consigne prévue : « Marie Rabe achète 2 boîtes de vermifuge et une consultation. Enregistrez sa commande, puis validez-la. »
+
+**Travail réalisé sur le design :**
+
+- **Charte** : `docs/charte.md`. Elle décrit le logo (une patte avec une croix, `public/img/logo.svg`), le vert `#1b6b5a` comme couleur principale, le rouge `#b42318` comme accent réservé aux suppressions, et le ton des messages avec des exemples « À écrire / À éviter ».
+- **Composants** : trois niveaux de boutons (vert, rouge, simple lien). Les liens et les champs sont homogènes sur toutes les pages, avec un contour vert de 3 px au clavier. Les boutons et les champs font 44 px de haut au minimum.
+- **Contraste** : mesuré avec axe-core dans Chrome. Un seul défaut a été trouvé : « Précédent / Suivant » désactivés étaient à 2,36:1. Ils ont été corrigés à 6,11:1. Les éléments sans texte (bordures, contour, barres du graphique) dépassent tous 3:1. Le détail est dans `docs/maquettes/README.md`.
+- **Téléphone** : 20 pages vérifiées à 320, 375 et 768 px de large, sans débordement. Le menu passe à la ligne, et les tableaux glissent avec une ombre qui indique la suite. Le prix des produits, qui était caché sur téléphone, est maintenant visible.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
+
+Le scénario suit le guide « Démonstration » du `README` de `flightphp-2`, sur une base recréée avec `php database/init.php --reset`. Nous l'avons joué en entier, puis rejoué automatiquement dans Chrome : 14 contrôles sur 14 réussis. Par exemple, la commande de 54 000 Ar apparaît avec le même montant dans le tableau de bord et dans la liste filtrée.
 
 **Adresse du dernier commit : …**
 
@@ -349,6 +358,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut laissé pour les commandes (étape 2, 4124) |
 | 4 | Claude (Claude Code) | Vérifier et compléter les formulaires : résumé des erreurs avec liens, saisie conservée, jeton à usage unique contre le double envoi, limites identiques navigateur/serveur, script de test | Tests dans Chrome (focus sur le résumé, liens vers les champs) ; 5 envois simultanés = 1 seul enregistrement ; envois qui contournent le navigateur (nom de 10 000 caractères, mot de passe de 90 caractères) ; chaque test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Faille trouvée et corrigée : bcrypt ignore la fin d'un mot de passe au-delà de 72 octets, donc refus au-delà de 72 caractères ; une erreur dans le test lui-même (`location()` lisait une variable vide) repérée et corrigée |
 | 6 | Claude (Claude Code) | Écrire le tableau de bord (commandes du jour, chiffre d'affaires, commandes en attente, choix de la période, graphique), les filtres de la liste des commandes et un script de test des totaux | Commandes placées juste avant et après minuit, heure de Madagascar ; dates inversées ou impossibles refusées ; chaque chiffre comparé à la liste dans Chrome avec 3 000 commandes ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test | Droits corrigés : l'IA avait ouvert la page à tous les utilisateurs connectés, alors que notre tableau des droits la réserve au gestionnaire et à l'administrateur ; montant total de la liste caché à l'utilisateur pour la même raison |
+| 9 | Claude (Claude Code) | Adapter l'affichage au téléphone, homogénéiser les boutons, liens et champs, mesurer le contraste, dessiner le logo et écrire la charte | 20 pages vérifiées dans Chrome à 320, 375 et 768 px (aucun débordement, cibles de 44 px) ; contraste mesuré avec axe-core sur 28 pages ou états | Défaut trouvé et corrigé : « Précédent / Suivant » désactivés à 2,36:1 ; une règle CSS existante cachait le prix des produits sur téléphone, elle a été remplacée par des tableaux qui glissent |
+| 10 | Claude (Claude Code) | Mettre à jour le README (tests, organisation des fichiers, guide de démonstration) et compléter la note de recherche (tableau de bord, profil, retour utilisateur, design) | Guide de démonstration rejoué dans Chrome sur une base neuve (14/14) ; chaque source de la note ouverte pour vérifier qu'elle existe et dit bien ce qui est écrit ; chaque phrase sur VetCare comparée au code | Deux phrases de la note corrigées car elles ne correspondaient pas au code ; points faibles signalés comme « laissés ouverts » (changement d'e-mail sans mot de passe, persona non vérifié, pas de tri par cartes) |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
