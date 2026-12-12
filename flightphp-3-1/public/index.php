@@ -15,6 +15,7 @@ require __DIR__ . '/../app/models/ProductModel.php';
 require __DIR__ . '/../app/models/OrderModel.php';
 require __DIR__ . '/../app/models/DeletionModel.php';
 require __DIR__ . '/../app/models/DashboardModel.php';
+require __DIR__ . '/../app/models/PasswordResetModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
@@ -39,6 +40,12 @@ Flight::map('error', function (Throwable $error): void {
         ->write(file_get_contents(__DIR__ . '/../app/views/errors/500.php'))->send();
 });
 
+// Adresse publique de l'application, utilisée dans les liens envoyés par e-mail.
+// Elle est fixée ici, et non lue dans l'en-tête Host de la requête, qu'un attaquant peut falsifier.
+Flight::set('app.url', getenv('APP_URL') ?: 'http://localhost:8000');
+// Envoi d'e-mails simulé : chaque message est ajouté à ce fichier au lieu d'être envoyé.
+Flight::set('mail.log', __DIR__ . '/../storage/mails.log');
+
 // Connexion à la base, partagée par toute l'application : Flight::db().
 // Elle n'est ouverte qu'au premier appel, puis réutilisée (static).
 Flight::map('db', function (): PDO {
@@ -59,6 +66,8 @@ $auth = new AuthController();
 
 Flight::route('GET /connexion', guest_only([$auth, 'showLogin']));
 Flight::route('POST /connexion', guest_only([$auth, 'login']));
+Flight::route('GET /mot-de-passe-oublie', guest_only([$auth, 'showForgot']));
+Flight::route('POST /mot-de-passe-oublie', guest_only([$auth, 'sendForgot']));
 Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
 Flight::route('POST /inscription', guest_only([$auth, 'register']));
 Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));

@@ -387,3 +387,15 @@ function guest_only(callable $action): Closure
         $action(...$params);
     };
 }
+
+/**
+ * Envoi d'e-mail simulé : le message est ajouté à la fin du fichier storage/mails.log
+ * (ouvert pendant la démonstration) au lieu de partir sur Internet.
+ */
+function send_mail(string $to, string $subject, string $body): void
+{
+    $path = Flight::get('mail.log');
+    if (!is_dir(dirname($path))) mkdir(dirname($path), 0775, true);
+    $message = "==== " . gmdate('Y-m-d H:i:s') . " UTC\nÀ : $to\nObjet : $subject\n\n$body\n\n";
+    file_put_contents($path, $message, FILE_APPEND | LOCK_EX);
+}

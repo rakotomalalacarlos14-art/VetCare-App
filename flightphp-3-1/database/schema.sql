@@ -10,6 +10,18 @@ CREATE TABLE users (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Mot de passe oublié : un jeton par demande. Seule l'empreinte SHA-256 du jeton est stockée,
+-- jamais le jeton lui-même : une base volée ne permet pas de réinitialiser un compte.
+CREATE TABLE password_resets (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_password_resets_user ON password_resets (user_id, created_at);
+
 CREATE TABLE clients (
     id INTEGER PRIMARY KEY,
     first_name TEXT NOT NULL CHECK (length(trim(first_name)) > 0),

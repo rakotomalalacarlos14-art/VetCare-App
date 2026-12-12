@@ -48,6 +48,40 @@ class AuthController
         Flight::redirect('/clients', 303);
     }
 
+    /** GET /mot-de-passe-oublie */
+    public function showForgot(): void
+    {
+        $state = form_error_state('/mot-de-passe-oublie');
+        render('auth/forgot', ['title' => 'Mot de passe oublié', 'email' => $state['data']['email'] ?? '', 'errors' => $state['errors'] ?? []]);
+    }
+
+    /** POST /mot-de-passe-oublie : envoie un lien de réinitialisation si le compte existe. */
+    public function sendForgot(): void
+    {
+        csrf_check();
+
+        $email = $this->input('email');
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($email) > UserModel::EMAIL_MAX) {
+            form_error_redirect('/mot-de-passe-oublie', ['email' => $email], ['email' => 'Veuillez saisir une adresse e-mail valide.']);
+            return;
+        }
+
+        $user = $this->model()->findByEmailForLogin($email);
+        if ($user !== null) {
+            $token = (new PasswordResetModel(Flight::db()))->create((int) $user['id']);
+            $link = Flight::get('app.url') . '/reinitialiser-mot-de-passe?jeton=' . $token;
+            send_mail($email, 'VetCare : réinitialiser votre mot de passe',
+                "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien :\n$link\n\n"
+                . 'Ce lien ne fonctionne qu\'une fois et expire dans ' . PasswordResetModel::LIFETIME_MINUTES . " minutes.\n"
+                . "Si vous n'avez rien demandé, ignorez ce message : votre mot de passe ne change pas.");
+        }
+
+        // Même message, que le compte existe ou non : la page ne révèle pas qui est inscrit.
+        forget_form_errors('/mot-de-passe-oublie');
+        flash('success', 'Si un compte existe avec cette adresse, un lien de réinitialisation vient de lui être envoyé. Il expire dans ' . PasswordResetModel::LIFETIME_MINUTES . ' minutes.');
+        Flight::redirect('/mot-de-passe-oublie', 303);
+    }
+
     /** GET /inscription */
     public function showRegister(): void
     {
