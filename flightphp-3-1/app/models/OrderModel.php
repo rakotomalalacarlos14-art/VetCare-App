@@ -170,6 +170,18 @@ class OrderModel
         return $next;
     }
 
+    /** Du premier changement au dernier ; l'identifiant départage les dates identiques. */
+    public function statusHistory(int $orderId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.*, u.name AS user_name FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = ? ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $stmt->execute([$orderId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function changeStatus(int $id, string $status, array $actor): void
     {
         $this->db->beginTransaction();
@@ -188,6 +200,9 @@ class OrderModel
             $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND status = ? AND deleted_at IS NULL');
             $stmt->execute([$status, $id, $order['status']]);
             if ($stmt->rowCount() !== 1) throw new RuntimeException('La commande a changé. Rechargez la page.', 409);
+            // L'événement est validé dans la même transaction que le nouveau statut.
+            $this->db->prepare('INSERT INTO order_status_history (order_id, old_status, new_status, user_id) VALUES (?, ?, ?, ?)')
+                ->execute([$id, $order['status'], $status, (int) $actor['id']]);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();

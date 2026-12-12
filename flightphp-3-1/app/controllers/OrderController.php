@@ -34,6 +34,7 @@ class OrderController
         render('orders/show', [
             'title' => 'Commande n°' . $order['id'], 'order' => $order,
             'lines' => $this->model()->lines((int) $id),
+            'history' => $this->model()->statusHistory((int) $id),
         ]);
     }
 
