@@ -44,7 +44,7 @@
 | 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
-| 9 | Design finalisé | En cours | … |
+| 9 | Design finalisé | Terminé | 12/12/26 |
 | 10 | Jalon final et démonstration | En cours | … |
 
 ---
@@ -301,11 +301,23 @@ fonctionnel supplémentaire n'a été nécessaire. L'étape 8 est terminée.
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : 6,03:1 au minimum, avec axe-core 4.10.2 sur 28 pages ou états ; norme : 4,5:1)
 - [x] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-Test pas encore réalisé. Consigne prévue : « Marie Rabe achète 2 boîtes de vermifuge et une consultation. Enregistrez sa commande, puis validez-la. »
+Test réalisé le 12/12/26 avec une personne extérieure au binôme. Elle était connectée avec le compte « Utilisateur » (employé d'accueil), et on ne l'a pas aidée. Consigne : « Marie Rabe achète 2 boîtes de vermifuge et une consultation. Enregistre sa commande, puis valide-la. »
+
+- **Résultat** : réussi. La commande est juste (2 × 12 000 + 30 000 = 54 000 Ar) et validée.
+- **Le plus facile** : trouver qu'il fallait aller dans « Commandes ».
+- **La difficulté** : elle a hésité sur la façon d'ajouter deux produits dans la même commande. Le formulaire ne montrait qu'une ligne, le bouton s'appelait « Ajouter une ligne » et rien n'expliquait qu'il faut une ligne par produit.
+- **Suggestion de la personne** : aucune.
+
+**Correction apportée :**
+- une phrase d'aide : « Une ligne par produit ou prestation : choisissez-le, indiquez la quantité, puis cliquez sur « + Ajouter un produit » pour le suivant » ;
+- le bouton s'appelle maintenant « + Ajouter un produit » ;
+- les blocs sont numérotés « Produit 1 », « Produit 2 »…, et la numérotation se refait quand on retire un produit.
+
+Correction vérifiée dans Chrome : ajout, retrait, commande à 54 000 Ar, page de modification, affichage sur téléphone. Le test a aussi été relancé avec une erreur ajoutée exprès, et il l'a bien détectée.
 
 **Travail réalisé sur le design :**
 
