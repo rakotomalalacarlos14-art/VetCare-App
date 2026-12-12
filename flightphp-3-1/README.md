@@ -578,7 +578,7 @@ php tests/audit-actions.php
 Ces 28 contrôles vérifient les appels de connexion et de suppression, les refus,
 l'absence de secrets et l'annulation d'une suppression si le journal échoue.
 Ils utilisent une base en mémoire et le contrôleur de connexion sans serveur HTTP.
-Les changements de rôle sont traités ci-dessous ; l'écran `/admin/journal` reste à réaliser.
+Les changements de rôle et l'écran `/admin/journal` sont décrits ci-dessous.
 
 
 ### Changer un rôle et conserver une trace
@@ -616,4 +616,36 @@ php tests/audit-roles.php
 
 Ces 19 contrôles couvrent les droits, les rôles invalides, l'absence de doublons,
 la protection du dernier administrateur et l'annulation en cas d'échec du journal.
-L'écran du journal, la pagination et les filtres restent à réaliser.
+L'écran du journal, sa pagination et ses filtres sont décrits ci-dessous.
+
+
+### Consulter le journal (administrateur)
+
+Le menu **Journal** ouvre `/admin/journal`, protégé côté serveur par le rôle
+administrateur et la vérification de l'adresse e-mail. Un visiteur est renvoyé à
+la connexion ; un utilisateur ou gestionnaire vérifié reçoit un refus 403.
+La page est en lecture seule et affiche 20 événements par page, du plus récent
+au plus ancien (identifiant décroissant lorsque les dates sont identiques).
+
+Les filtres GET sont combinables :
+
+- `action` : un des quatre codes du journal ;
+- `user` : identifiant de l'acteur ou du compte ciblé par l'action ;
+- `date` : jour au format `AAAA-MM-JJ`, en UTC.
+
+La date et l'heure affichées sont également en UTC. Exemple :
+`/admin/journal?action=archive&user=3&date=2026-12-12`.
+Les liens de pagination conservent les filtres. Une page trop grande est ramenée
+à la dernière page disponible ; un filtre invalide produit une réponse 422 et
+un message de correction. Un journal vide ou sans résultat affiche une consigne.
+Les cibles restent désignées par leur type et identifiant, même après une purge.
+Le nom affiché de l'acteur est son nom actuel en base ; il est échappé en HTML.
+
+```bash
+php tests/audit-list.php
+```
+
+Les 25 contrôles couvrent les filtres, leurs combinaisons, les limites de dates,
+l'ordre, la pagination et les entrées invalides. Les essais HTTP sur une base
+temporaire totalisent 22 contrôles réussis (accès, rendu, filtres, pagination,
+échappement HTML). La vérification finale de l'étape 3 reste à faire.

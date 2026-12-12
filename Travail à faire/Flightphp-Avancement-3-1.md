@@ -126,8 +126,8 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 | Connexions échouées enregistrées | [x] | 12/12/26 | 4124 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 12/12/26 | 4124 |
 | Changements de rôle enregistrés | [x] | 12/12/26 | 4124 |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 12/12/26 | 4124 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 12/12/26 | 4124 |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
 
 Partie 1 : table `audit_logs`, modèle `AuditLogModel` et migration pour les bases
@@ -156,6 +156,16 @@ l'opérateur ayant déjà accès au serveur ; elle n'est pas une authentificatio
 Vérification : 19 contrôles des rôles, 447 contrôles précédents et 6 parcours
 de la commande locale sur base temporaire réussis. Restent l'écran du journal,
 sa pagination, ses filtres et la validation finale de l'étape 3.
+
+Partie 4 : écran `/admin/journal` réservé à l'administrateur, accessible depuis
+le menu. Liste de 20 événements par page, triés par date puis identifiant
+décroissants, avec filtres combinables par action, utilisateur et jour UTC.
+Le filtre utilisateur retrouve l'acteur ou le compte ciblé. Les liens de pagination
+conservent les filtres ; les valeurs invalides sont refusées avec un message.
+Vérification : 25 contrôles des filtres et de la pagination, 466 contrôles
+précédents et 22 contrôles HTTP sur base temporaire réussis, dont les refus 403
+pour les deux rôles non administrateurs et l'échappement HTML du nom de l'acteur.
+Reste la vérification finale de l'étape 3.
 
 **Liste des actions journalisées et justification de chacune :**
 
@@ -193,7 +203,7 @@ sa pagination, ses filtres et la validation finale de l'étape 3.
 | Jeton de réinitialisation déjà utilisé | Refusé | Réussi : page 400 « Ce lien a déjà servi », le mot de passe reste celui choisi ; les autres liens du compte sont annulés ; 5 envois simultanés du même lien : 1 seul réussit |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Réussi : texte identique, mot pour mot, pour une adresse connue et inconnue ; aucun e-mail ni jeton créé pour l'adresse inconnue |
 | Plusieurs demandes rapprochées | Limite appliquée | Réussi : 3 e-mails au plus en 15 minutes ; la 4ᵉ demande (et la même adresse en majuscules) n'envoie rien et affiche le même message ; 16 minutes plus tard, une demande est de nouveau acceptée |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | Réussi : accès direct à `/admin/journal` refusé avec 403 pour les comptes utilisateur et gestionnaire ; accès administrateur accepté (HTTP sur base temporaire) |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
 **Autres tests réalisés :**
