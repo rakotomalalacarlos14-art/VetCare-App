@@ -175,10 +175,48 @@ class AuthController
         }
 
         $id = $model->create($data['name'], $data['email'], $data['password']);
+        self::sendVerificationLink($id, $data['email']);
         login_user($id);
         forget_form_errors('/inscription');
-        flash('success', 'Votre compte a été créé. Bienvenue !');
+        flash('success', 'Votre compte a été créé. Un lien de vérification a été envoyé à ' . $data['email'] . ' : ouvrez-le pour confirmer votre adresse.');
         Flight::redirect('/clients', 303);
+    }
+
+    /** Crée un lien de vérification pour cette adresse et l'envoie (envoi simulé). */
+    public static function sendVerificationLink(int $userId, string $email): void
+    {
+        $token = (new EmailVerificationModel(Flight::db()))->create($userId, $email);
+        $link = Flight::get('app.url') . '/verifier-email?jeton=' . $token;
+        send_mail($email, 'VetCare : confirmez votre adresse e-mail',
+            "Bonjour,\n\nPour confirmer que cette adresse est bien la vôtre, ouvrez ce lien :\n$link\n\n"
+            . 'Ce lien ne fonctionne qu\'une fois et expire dans ' . EmailVerificationModel::LIFETIME_HOURS . " heures.\n"
+            . "Si vous n'avez pas créé de compte VetCare, ignorez ce message.");
+    }
+
+    /** Messages affichés quand un lien de vérification ne peut pas servir. */
+    private const VERIFY_ERRORS = [
+        'inconnu' => "Ce lien de vérification n'est pas valide. Vérifiez que vous avez copié l'adresse en entier.",
+        'expire'  => 'Ce lien de vérification a expiré : il ne reste valable que ' . EmailVerificationModel::LIFETIME_HOURS . ' heures.',
+        'utilise' => 'Ce lien de vérification a déjà servi.',
+        'prise'   => 'Cette adresse e-mail est déjà utilisée par un autre compte.',
+    ];
+
+    /** GET /verifier-email?jeton=… : confirme l'adresse e-mail. */
+    public function verifyEmail(): void
+    {
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+        $token = Flight::request()->query['jeton'] ?? '';
+        $verifications = new EmailVerificationModel(Flight::db());
+        $check = $verifications->check(is_string($token) ? $token : '');
+        $status = $check['status'] === 'ok' ? $verifications->confirm($check['verification']) : $check['status'];
+
+        if ($status !== 'ok') {
+            Flight::response()->status(400);
+            render('auth/verify', ['title' => 'Vérification de l\'adresse e-mail', 'error' => self::VERIFY_ERRORS[$status]]);
+            return;
+        }
+        flash('success', 'Votre adresse e-mail ' . $check['verification']['email'] . ' est confirmée.');
+        Flight::redirect(current_user() !== null ? '/clients' : '/connexion', 303);
     }
 
     /** POST /deconnexion */

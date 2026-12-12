@@ -22,7 +22,7 @@ class UserModel
     /** Un utilisateur par son id (sans le hash du mot de passe), ou null. */
     public function findById(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT id, name, email, role FROM users WHERE id = :id');
+        $stmt = $this->db->prepare('SELECT id, name, email, role, email_verified_at FROM users WHERE id = :id');
         $stmt->execute([':id' => $id]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 

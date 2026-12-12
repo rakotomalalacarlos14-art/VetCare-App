@@ -7,6 +7,8 @@ CREATE TABLE users (
     password_hash TEXT NOT NULL CHECK (length(password_hash) > 0),
     role TEXT NOT NULL DEFAULT 'utilisateur'
         CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
+    -- Date (UTC) à laquelle l'adresse e-mail a été confirmée ; NULL tant qu'elle ne l'est pas.
+    email_verified_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -21,6 +23,19 @@ CREATE TABLE password_resets (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_password_resets_user ON password_resets (user_id, created_at);
+
+-- Vérification d'une adresse e-mail : à l'inscription, ou pour une nouvelle adresse choisie
+-- dans le profil. « email » est l'adresse à confirmer : l'ancienne reste dans users jusqu'au clic.
+CREATE TABLE email_verifications (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL COLLATE NOCASE CHECK (length(trim(email)) > 0),
+    token_hash TEXT NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_email_verifications_user ON email_verifications (user_id, created_at);
 
 CREATE TABLE clients (
     id INTEGER PRIMARY KEY,

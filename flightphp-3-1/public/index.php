@@ -16,6 +16,7 @@ require __DIR__ . '/../app/models/OrderModel.php';
 require __DIR__ . '/../app/models/DeletionModel.php';
 require __DIR__ . '/../app/models/DashboardModel.php';
 require __DIR__ . '/../app/models/PasswordResetModel.php';
+require __DIR__ . '/../app/models/EmailVerificationModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
@@ -73,6 +74,8 @@ Flight::route('POST /reinitialiser-mot-de-passe', guest_only([$auth, 'reset']));
 Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
 Flight::route('POST /inscription', guest_only([$auth, 'register']));
 Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
+// Lien reçu par e-mail : ouvert connecté ou non.
+Flight::route('GET /verifier-email', [$auth, 'verifyEmail']);
 
 // ---------------------------------------------------------------
 // Tableau de bord : chiffres clés (lecture seule), réservés au gestionnaire et à l'administrateur.

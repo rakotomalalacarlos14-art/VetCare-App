@@ -2,10 +2,11 @@ PRAGMA foreign_keys = ON;
 
 BEGIN TRANSACTION;
 -- Comptes de démonstration (un par rôle). Mot de passe de chacun : « password », haché avec bcrypt.
-INSERT INTO users (id, name, email, password_hash, role) VALUES
-    (1, 'Utilisateur Démo', 'utilisateur@example.com', '$2y$10$XWpJwBB4eVhwrV7HFldRXexOrYN7Yafw1Ff.Hm5HHGm1wOwI/4nTq', 'utilisateur'),
-    (2, 'Gestionnaire Démo', 'gestionnaire@example.com', '$2y$10$9KeAgunAsordWcj6mZocJebNkyEWD2mUyOt3gaaVnDpd9cbrtM7Xy', 'gestionnaire'),
-    (3, 'Administrateur Démo', 'admin@example.com', '$2y$10$VrCLiRv25bbPZbtQ9DShcuMBD1MrBzfN5hxPzT5lRQ9OGN2.b0LrG', 'administrateur');
+-- Les comptes de démonstration ont une adresse déjà vérifiée.
+INSERT INTO users (id, name, email, password_hash, role, email_verified_at) VALUES
+    (1, 'Utilisateur Démo', 'utilisateur@example.com', '$2y$10$XWpJwBB4eVhwrV7HFldRXexOrYN7Yafw1Ff.Hm5HHGm1wOwI/4nTq', 'utilisateur', '2026-12-01 08:00:00'),
+    (2, 'Gestionnaire Démo', 'gestionnaire@example.com', '$2y$10$9KeAgunAsordWcj6mZocJebNkyEWD2mUyOt3gaaVnDpd9cbrtM7Xy', 'gestionnaire', '2026-12-01 08:00:00'),
+    (3, 'Administrateur Démo', 'admin@example.com', '$2y$10$VrCLiRv25bbPZbtQ9DShcuMBD1MrBzfN5hxPzT5lRQ9OGN2.b0LrG', 'administrateur', '2026-12-01 08:00:00');
 INSERT INTO clients (id, first_name, last_name, email, phone, address) VALUES
     (1, 'Marie', 'Rabe', 'marie@example.com', '0340000001', 'Antananarivo'),
     (2, 'Jean', 'Ranaivo', 'jean@example.com', '0340000002', 'Antsirabe');
