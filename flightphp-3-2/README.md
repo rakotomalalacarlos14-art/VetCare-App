@@ -846,7 +846,7 @@ La restauration ne déclenche aucune restauration en cascade ni purge automatiqu
 L’étape suivante du niveau 3-2 concerne les alertes du tableau de bord.
 
 
-## Alertes du tableau de bord (niveau 3-2, étape 2 — en cours)
+## Alertes du tableau de bord (niveau 3-2, étape 2 — terminée)
 
 Première partie : `AlertModel` calcule les alertes par `COUNT(*)` en SQL.
 Le stock bas inclut les produits actifs de 0 à 5 unités, sans les prestations.
@@ -898,4 +898,27 @@ peuvent naturellement changer le nombre de résultats.
 Vérification : 27 contrôles dédiés, 1 871 contrôles de régression et 30 contrôles
 HTTP sur copie temporaire réussis, couvrant les deux pages de résultats, les
 droits, les valeurs affichées, les filtres combinés, les limites invalides et
-l’absence d’alertes. La validation finale de l’étape 2 reste à réaliser.
+l’absence d’alertes. La validation finale est détaillée ci-dessous.
+
+
+### Validation finale des alertes (12/12/26)
+
+Les **24 scripts du niveau 3-2** passent sur une copie temporaire avec une base
+recréée : **2 351 contrôles réussis**, plus **30 contrôles HTTP supplémentaires**
+pour les alertes et les listes liées. Les sorties des tests ne signalent aucun
+avertissement PHP. Les 82 fichiers PHP et les deux scripts JavaScript contrôlés
+ont une syntaxe valide.
+
+Les essais confirment les seuils, les bornes UTC, les exclusions, la correspondance
+entre compteurs et listes, les filtres combinés, la pagination et les droits.
+Les tests existants des comptes, formulaires, commandes, journaux et restaurations
+passent également. Le test de performance avec 50 000 clients et 20 000 produits
+mesure au maximum 35,5 ms pour un objectif de 200 ms par page sur cette machine.
+Aucun correctif supplémentaire nécessaire : l’étape 2 est terminée.
+
+Pour démontrer les alertes : préparer un produit actif de stock inférieur ou égal
+à 5 et une commande validée créée depuis plus de sept jours sur une base de
+démonstration ; ouvrir le tableau de bord avec un gestionnaire ou administrateur,
+puis suivre chacun des deux liens. Vérifier les critères affichés et les résultats
+des listes. Modifier ensuite le stock ou livrer la commande pour constater la
+mise à jour des compteurs après rechargement.

@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 12/12/26 |
-| 2 | Alertes du tableau de bord | En cours | — |
+| 2 | Alertes du tableau de bord | Terminé | 12/12/26 |
 | 3 | Préférences de l'utilisateur | À faire | — |
 | 4 | Gestion de la perte de connexion | À faire | — |
 | 5 | Contrôle qualité final | À faire | — |
@@ -46,7 +46,7 @@
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
 journalisation sont maintenant intégrées et vérifiées dans `flightphp-3-2/`.
-L’étape 1 est terminée ; l’étape 2 est en cours et les étapes 3 à 6 restent à faire.
+Les étapes 1 et 2 sont terminées ; les étapes 3 à 6 restent à faire.
 
 ---
 
@@ -146,7 +146,14 @@ Les autres filtres, le tri et la pagination conservent ce contexte.
 Vérification : 27 contrôles dédiés et 1 871 contrôles de régression réussis, plus
 30 contrôles HTTP sur copie temporaire : droits, valeurs affichées, liens,
 pagination, filtres combinés, limites invalides et absence d’alertes.
-Reste la vérification finale de l’étape 2.
+Partie 3 : vérification finale du 12/12/26 réussie sur copie et bases temporaires.
+Les 24 scripts du niveau 3-2 passent, soit 2 351 contrôles, auxquels s’ajoutent
+30 contrôles HTTP des alertes et de leurs listes. Aucun avertissement PHP relevé
+dans les sorties des tests. La syntaxe des 82 fichiers PHP et des deux scripts
+JavaScript contrôlés est valide. Les régressions des comptes, commandes,
+restaurations, formulaires et journaux passent également. Le cas le plus lent
+du test de performance mesure 35,5 ms, sous l’objectif de 200 ms.
+Aucun correctif supplémentaire nécessaire ; l’étape 2 est terminée.
 
 ---
 
