@@ -220,7 +220,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 12/12/2026 | 2 h 30 | 4172 : copie du niveau 2 dans `flightphp-3-1` ; mot de passe oublié (étape 1) ; vérification de l'adresse e-mail et changement d'adresse confirmé par lien (étape 2) ; scripts de test (31 et 46 contrôles) ; tests de sécurité de l'étape 1 (étape 5) ; README (envoi des e-mails, routes, démonstration rejouée dans Chrome) | Journal des actions et historique des statuts (étapes 3 et 4, 4124) ; jalon de la partie 1 et bilan | aucun |
 
 ---
 
