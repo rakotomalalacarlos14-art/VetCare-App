@@ -648,4 +648,42 @@ php tests/audit-list.php
 Les 25 contrôles couvrent les filtres, leurs combinaisons, les limites de dates,
 l'ordre, la pagination et les entrées invalides. Les essais HTTP sur une base
 temporaire totalisent 22 contrôles réussis (accès, rendu, filtres, pagination,
-échappement HTML). La vérification finale de l'étape 3 reste à faire.
+échappement HTML). La vérification finale est détaillée ci-dessous.
+
+
+### Bilan de validation de l'étape 3 (12/12/26)
+
+L'étape est terminée. Les 13 suites autonomes ci-dessous totalisent **615 contrôles
+PHP réussis**, dont **91 pour le journal**. Les deux suites de compte passent
+également (31 contrôles du mot de passe oublié et 46 de vérification d'e-mail).
+Tous les fichiers PHP de l'application, des scripts et des tests passent le contrôle
+de syntaxe.
+
+Depuis `flightphp-3-1/`, pour relancer les suites autonomes sans serveur :
+
+```bash
+for test in navigation form-history deletions trash purge order-statuses order-write order-read order-transitions audit-log audit-actions audit-roles audit-list; do
+    php "tests/$test.php" || exit 1
+done
+```
+
+Les essais HTTP sur base temporaire totalisent **34 contrôles réussis** : droits,
+filtres, pagination, valeurs invalides, échappement HTML, puis enregistrement réel
+d'une connexion échouée, d'un archivage et d'une purge. La commande locale de rôle
+produit sa trace ; la cible reste affichable après purge. Des sentinelles envoyées
+comme mot de passe, jeton et adresse e-mail de client sont absentes des lignes
+stockées dans le journal et de leur affichage. Aucun correctif supplémentaire
+n'a été nécessaire lors de cette validation.
+
+Pour démontrer le journal sur une base de démonstration :
+
+1. Effectuer une tentative de connexion avec un mauvais mot de passe.
+2. Se connecter comme administrateur, puis créer un client sans animal ni commande.
+3. Archiver ce client, puis le supprimer définitivement depuis la corbeille.
+4. Ouvrir **Journal** et retrouver les événements avec le filtre d'action.
+5. Exécuter la commande locale de changement de rôle, puis rechercher
+   `role_changed` dans le journal.
+6. Vérifier le refus d'accès avec un compte utilisateur ou gestionnaire.
+
+Les changements SQL manuels restent hors de ce parcours de journalisation ;
+utiliser les actions de l'application et la commande dédiée pour les rôles.

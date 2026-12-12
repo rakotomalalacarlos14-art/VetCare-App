@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 12/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 12/12/26 |
-| 3 | Journal des actions sensibles | En cours | … |
+| 3 | Journal des actions sensibles | Terminé | 12/12/26 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -128,7 +128,7 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 | Changements de rôle enregistrés | [x] | 12/12/26 | 4124 |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | 12/12/26 | 4124 |
 | Liste paginée avec filtre par action, utilisateur et date | [x] | 12/12/26 | 4124 |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 12/12/26 | 4124 |
 
 Partie 1 : table `audit_logs`, modèle `AuditLogModel` et migration pour les bases
 existantes ajoutés. Le journal conserve le code d'action, l'acteur éventuel, le type
@@ -165,7 +165,21 @@ conservent les filtres ; les valeurs invalides sont refusées avec un message.
 Vérification : 25 contrôles des filtres et de la pagination, 466 contrôles
 précédents et 22 contrôles HTTP sur base temporaire réussis, dont les refus 403
 pour les deux rôles non administrateurs et l'échappement HTML du nom de l'acteur.
-Reste la vérification finale de l'étape 3.
+La vérification finale est détaillée ci-dessous.
+
+Partie 5 : vérification finale du 12/12/26. Les 13 suites autonomes totalisent
+615 contrôles PHP réussis, dont 91 dédiés au journal. Les tests de compte existants
+passent également : 31 contrôles de réinitialisation et 46 de vérification d'e-mail.
+Les 34 contrôles HTTP sur base temporaire couvrent les accès, filtres, pagination,
+valeurs invalides et l'échappement HTML, puis la création réelle des traces de
+connexion échouée, d'archivage et de purge. La commande locale produit la trace
+du changement de rôle ; la cible purgée reste consultable dans le journal.
+Des valeurs sentinelles soumises comme mot de passe, jeton et e-mail de client
+sont absentes des lignes du journal et de leur affichage. La syntaxe PHP est valide.
+Aucun correctif supplémentaire nécessaire ; l'étape 3 est terminée.
+
+Limite : les modifications SQL directes contournent les modèles et ne sont pas
+journalisées. Pour changer un rôle, utiliser la commande locale prévue.
 
 **Liste des actions journalisées et justification de chacune :**
 
