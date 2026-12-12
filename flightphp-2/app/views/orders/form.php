@@ -9,7 +9,7 @@ $invalid = fn (string $key): string => isset($errors[$key]) ? 'aria-invalid="tru
 $lineFields = function (string $index, array $line) use ($products, $invalid, $error): void {
 ?>
     <fieldset class="card order-line" data-order-line>
-        <legend>Ligne de commande</legend>
+        <legend>Produit <span data-line-number><?= ctype_digit($index) ? (int) $index + 1 : '' ?></span></legend>
         <div class="form-field">
             <label for="product-<?= e($index) ?>">Produit ou prestation *</label>
             <select id="product-<?= e($index) ?>" name="lines[<?= e($index) ?>][product_id]" required <?= $invalid('product_' . $index) ?>>
@@ -29,7 +29,7 @@ $lineFields = function (string $index, array $line) use ($products, $invalid, $e
         <?php if (isset($line['unit_price'])): ?>
             <p>Prix unitaire enregistré : <strong><?= e(money((int) $line['unit_price'])) ?></strong></p>
         <?php endif; ?>
-        <button type="button" class="btn btn-danger" data-remove-order-line>Retirer cette ligne</button>
+        <button type="button" class="btn btn-danger" data-remove-order-line>Retirer ce produit</button>
     </fieldset>
 <?php }; ?>
 <?php
@@ -39,7 +39,7 @@ $trail[] = [$title];
 echo breadcrumbs($trail);
 ?>
 <h1><?= e($title) ?><?= $isEdit ? ' n°' . (int) $order['id'] : '' ?></h1>
-<p>Brouillon : ajoutez des produits, indiquez les quantités, puis enregistrez.</p>
+<p>Une ligne par produit ou prestation : choisissez-le, indiquez la quantité, puis cliquez sur « + Ajouter un produit » pour le suivant. Enregistrez quand la commande est complète.</p>
 <p class="muted">Un produit déjà enregistré conserve son prix unitaire, même si son prix catalogue change. Un nouvel ajout utilise le prix catalogue au moment de l’enregistrement.</p>
 <?php if ($errors !== []): ?><p class="form-error" role="alert">Veuillez corriger les champs indiqués.</p><?php endif; ?>
 <?php if ($clients === [] || $products === []): ?>
@@ -63,7 +63,7 @@ echo breadcrumbs($trail);
         <?php foreach (array_values($rows) as $index => $line) $lineFields((string) $index, $line); ?>
     </div>
     <p data-order-feedback role="status" aria-live="polite"></p>
-    <p><button type="button" class="btn" data-add-order-line>Ajouter une ligne</button></p>
+    <p><button type="button" class="btn" data-add-order-line>+ Ajouter un produit</button></p>
     <noscript><p>Activez JavaScript pour ajouter ou retirer des lignes. L’enregistrement des lignes affichées reste possible.</p></noscript>
     <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer le brouillon</button>
     <a href="<?= e($isEdit ? '/commandes/' . (int) $order['id'] : back_to_list('/commandes')) ?>">Annuler</a>
