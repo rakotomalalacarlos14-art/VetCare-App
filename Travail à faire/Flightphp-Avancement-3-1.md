@@ -125,7 +125,7 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 | Table `AuditLog` ajoutée au schéma | [x] | 12/12/26 | 4124 |
 | Connexions échouées enregistrées | [x] | 12/12/26 | 4124 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 12/12/26 | 4124 |
-| Changements de rôle enregistrés | [ ] | … | … |
+| Changements de rôle enregistrés | [x] | 12/12/26 | 4124 |
 | Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
 | Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
@@ -147,6 +147,16 @@ Vérification : 28 contrôles des actions, 19 du modèle de journal et 400 contr
 de régression réussis ; syntaxe des trois fichiers PHP modifiés vérifiée.
 Restent les changements de rôle, l'écran administrateur et ses filtres.
 
+Partie 3 : ajout d'une commande locale de changement de rôle, car le profil
+ne permet pas cette opération. Le modèle relit en base le rôle de l'administrateur
+indiqué et valide le nouveau rôle. Changement et trace sont enregistrés dans une
+transaction commune. Un rôle identique ne crée pas de trace ; le dernier
+administrateur ne peut pas perdre son rôle. La commande est réservée à
+l'opérateur ayant déjà accès au serveur ; elle n'est pas une authentification Web.
+Vérification : 19 contrôles des rôles, 447 contrôles précédents et 6 parcours
+de la commande locale sur base temporaire réussis. Restent l'écran du journal,
+sa pagination, ses filtres et la validation finale de l'étape 3.
+
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
@@ -154,6 +164,7 @@ Restent les changements de rôle, l'écran administrateur et ses filtres.
 | `login_failed` | Repérer les tentatives de connexion échouées sans stocker les identifiants saisis ni les mots de passe |
 | `archive` | Identifier qui a retiré un élément des listes, quelle cible et à quelle date |
 | `purge` | Conserver la trace d’un effacement définitif même après disparition de la cible |
+| `role_changed` | Identifier l’administrateur à l’origine d’un changement de droits et le compte concerné |
 
 ---
 

@@ -578,4 +578,42 @@ php tests/audit-actions.php
 Ces 28 contrôles vérifient les appels de connexion et de suppression, les refus,
 l'absence de secrets et l'annulation d'une suppression si le journal échoue.
 Ils utilisent une base en mémoire et le contrôleur de connexion sans serveur HTTP.
-Les changements de rôle et l'écran `/admin/journal` restent à réaliser.
+Les changements de rôle sont traités ci-dessous ; l'écran `/admin/journal` reste à réaliser.
+
+
+### Changer un rôle et conserver une trace
+
+Le profil ignore toujours les champs de rôle envoyés par le navigateur. Pour
+l'administration locale, depuis `flightphp-3-1/` :
+
+```text
+php bin/change-role.php ID_ADMIN ID_COMPTE ROLE
+```
+
+Valeurs de `ROLE` : `utilisateur`, `gestionnaire` ou `administrateur`.
+
+Exemple sur une base de démonstration :
+
+```bash
+php bin/change-role.php 3 1 gestionnaire
+```
+
+Cet outil nécessite un accès local au serveur. L'identifiant administrateur fourni
+sert à vérifier les droits en base et à attribuer la trace ; il ne remplace pas une
+authentification. Aucun écran ni route Web de changement de rôle n'est ajouté.
+La commande utilise la base configurée par `VETCARE_DB`, sinon la base du projet.
+Exécuter d'abord `php database/migrate-audit.php` sur une base existante.
+
+Seul un administrateur peut changer un rôle. Le dernier administrateur ne peut
+pas être rétrogradé. Un rôle inchangé ne produit aucune trace. Le rôle et l'événement
+`role_changed` sont validés dans la même transaction : une erreur du journal annule
+le changement. Les mises à jour SQL manuelles contournent cet outil et ne sont pas
+journalisées ; utiliser la commande pour administrer les rôles.
+
+```bash
+php tests/audit-roles.php
+```
+
+Ces 19 contrôles couvrent les droits, les rôles invalides, l'absence de doublons,
+la protection du dernier administrateur et l'annulation en cas d'échec du journal.
+L'écran du journal, la pagination et les filtres restent à réaliser.
