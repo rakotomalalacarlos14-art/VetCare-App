@@ -8,6 +8,10 @@ class PasswordResetModel
     /** Durée de validité d'un lien, en minutes. */
     public const LIFETIME_MINUTES = 30;
 
+    /** Au plus MAX_REQUESTS demandes par compte pendant WINDOW_MINUTES minutes. */
+    public const MAX_REQUESTS = 3;
+    public const WINDOW_MINUTES = 15;
+
     public function __construct(private PDO $db)
     {
     }
@@ -34,6 +38,19 @@ class PasswordResetModel
             ':expires' => gmdate('Y-m-d H:i:s', time() + self::LIFETIME_MINUTES * 60),
         ]);
         return $token;
+    }
+
+    /** Vrai si ce compte a déjà fait le nombre maximal de demandes dans la période. */
+    public function tooManyRequests(int $userId): bool
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM password_resets WHERE user_id = :user AND created_at > :since'
+        );
+        $stmt->execute([
+            ':user'  => $userId,
+            ':since' => gmdate('Y-m-d H:i:s', time() - self::WINDOW_MINUTES * 60),
+        ]);
+        return (int) $stmt->fetchColumn() >= self::MAX_REQUESTS;
     }
 
     /**

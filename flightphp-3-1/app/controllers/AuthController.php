@@ -67,8 +67,10 @@ class AuthController
         }
 
         $user = $this->model()->findByEmailForLogin($email);
-        if ($user !== null) {
-            $token = (new PasswordResetModel(Flight::db()))->create((int) $user['id']);
+        $resets = new PasswordResetModel(Flight::db());
+        // Limite atteinte : ni jeton ni e-mail, mais le même message (sinon la limite révélerait le compte).
+        if ($user !== null && !$resets->tooManyRequests((int) $user['id'])) {
+            $token = $resets->create((int) $user['id']);
             $link = Flight::get('app.url') . '/reinitialiser-mot-de-passe?jeton=' . $token;
             send_mail($email, 'VetCare : réinitialiser votre mot de passe',
                 "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien :\n$link\n\n"
