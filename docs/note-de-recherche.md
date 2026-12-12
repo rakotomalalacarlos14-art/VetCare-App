@@ -199,3 +199,143 @@ Point laissé ouvert : le changement d'e-mail ne redemande pas encore le mot de 
 **Sources :**
 - OWASP, *Authentication Cheat Sheet*, sections « Require Re-authentication for Sensitive Features », « Change Password Feature » et « Changing A User's Registered Email Address » : <https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html>
 - OWASP, *Session Management Cheat Sheet*, section « Renew the Session ID After Any Privilege Level Change » : <https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html>
+
+---
+
+## 10. Retour utilisateur
+
+### Quels états prévoir pour chaque écran ?
+
+L'utilisateur doit toujours savoir ce que fait l'application. Pour chaque écran, on prévoit au moins cinq états :
+- **normal** ;
+- **chargement**, si l'action prend du temps ;
+- **vide** ;
+- **succès** après une action ;
+- **erreur**.
+
+Un état vide ne doit pas être une page blanche : il dit pourquoi c'est vide et propose l'action suivante.
+Dans VetCare, les cinq états sont prévus :
+- les boutons affichent « Enregistrement… » pendant l'envoi, et la liste devient plus pâle pendant la recherche ;
+- une liste vide distingue « Aucun client pour le moment » (avec le bouton « Nouveau client ») et « Aucun client trouvé » quand des filtres sont actifs ;
+- un message vert confirme le succès, et le formulaire en erreur montre un résumé des erreurs.
+
+**Sources :**
+- Nielsen Norman Group, *Visibility of System Status*, sections « Appropriate Feedback » et « Communication Creates Trust » : <https://www.nngroup.com/articles/visibility-system-status/>
+- Nielsen Norman Group, *Designing Empty States in Complex Applications: 3 Guidelines*, sections « Use Empty States to Communicate System Status » et « Use Empty States to Provide Direct Pathways for Key Tasks » : <https://www.nngroup.com/articles/empty-state-interface-design/>
+
+### Comment présenter une erreur sans détail technique ?
+
+Le message dit **ce qui s'est passé** et **comment s'en sortir**, avec des mots simples, près de l'endroit concerné. On évite les codes d'erreur, et une phrase vague comme « Une erreur est survenue » ne suffit pas seule.
+Le détail technique (message PHP, requête SQL) est **écrit dans le journal du serveur**, jamais affiché : il aiderait un attaquant et n'aide pas l'utilisateur.
+Dans VetCare, le mode débogage est coupé (`display_errors` à 0, `flight.debug` à false). Toute panne est enregistrée avec `error_log()` et l'utilisateur voit une page 500 simple : « L'action n'a pas pu être terminée. Réessayez dans quelques instants. » Les erreurs de saisie s'affichent sous le champ concerné.
+
+**Sources :**
+- Nielsen Norman Group, *Error-Message Guidelines*, sections « Visibility Guidelines » et « Communication Guidelines » : <https://www.nngroup.com/articles/error-message-guidelines/>
+- OWASP, *Error Handling Cheat Sheet*, sections « Context » et « Objective » : <https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html>
+
+---
+
+## 11. Design d'interface
+
+### Que désigne un persona ? Que désigne un parcours utilisateur ?
+
+Un **persona** est la description d'un utilisateur type. Il est fictif mais réaliste : nom, métier, objectifs, difficultés. Il sert à se demander « est-ce que ça lui convient ? ». Il doit reposer sur une vraie recherche auprès des utilisateurs.
+Un **parcours utilisateur** (*journey map*) décrit les étapes que suit une personne pour atteindre un but, avec ce qu'elle fait et ressent à chaque étape.
+Pour VetCare, notre utilisateur type est l'**employé d'accueil**, qui enregistre les ventes entre deux clients. Son parcours principal est « prendre une commande » : choisir le client, ajouter les lignes, enregistrer, puis valider.
+Point laissé ouvert : ce persona est une **hypothèse**. Nous ne l'avons pas construit à partir d'entretiens avec une vraie clinique.
+
+**Sources :**
+- Nielsen Norman Group, *Personas Make Users Memorable*, sections « Definition of a Persona » et « Creating Personas » : <https://www.nngroup.com/articles/persona/>
+- Nielsen Norman Group, *Journey Mapping 101*, sections « Definition: Journey Map » et « Key Components of a Journey Map » : <https://www.nngroup.com/articles/journey-mapping-101/>
+
+### Comment organiser un menu ? Que montre un tri par cartes ?
+
+Un bon menu est **toujours visible**, à l'endroit attendu (en haut), avec peu d'entrées et des **mots familiers** pour l'utilisateur. On évite les menus à plusieurs niveaux, et on montre où l'on se trouve.
+Le **tri par cartes** consiste à donner aux utilisateurs des cartes (une par page ou fonction) et à leur demander de les regrouper et de nommer les groupes. Il montre **comment ils classent naturellement** l'information.
+VetCare a un menu à un seul niveau, avec les mots du métier : Clients, Produits, Commandes. Il n'affiche que les entrées permises par le rôle (Tableau de bord pour le gestionnaire, Corbeille pour l'administrateur). Le fil d'Ariane indique où l'on se trouve.
+Points laissés ouverts : nous n'avons pas fait de tri par cartes, et le menu ne met pas en évidence la page en cours.
+
+**Sources :**
+- Nielsen Norman Group, *Menu-Design Checklist: 17 UX Guidelines*, sections « Make Navigation Visible » et « Communicate the Current Location » : <https://www.nngroup.com/articles/menu-design/>
+- Nielsen Norman Group, *Card Sorting: Uncover Users' Mental Models*, section « Definition of Card Sorting » : <https://www.nngroup.com/articles/card-sorting-definition/>
+
+### Que contient une charte graphique ?
+
+Une charte graphique fixe les règles de l'identité visuelle, pour que tous les écrans se ressemblent. Elle contient :
+- le **logo** et ses règles d'usage ;
+- les **couleurs**, avec leurs codes ;
+- les **polices** ;
+- les éléments graphiques (icônes, images).
+
+Pour une application, on y ajoute souvent les composants et le ton des messages.
+La charte de VetCare tient sur une page (`docs/charte.md`). Elle contient :
+- le logo (une patte avec une croix) ;
+- la couleur principale verte `#1b6b5a` et la couleur d'accent rouge `#b42318`, réservée aux actions de suppression ;
+- la police du système ;
+- trois niveaux de boutons ;
+- le ton des messages, avec des exemples « À écrire / À éviter ».
+
+**Source :** Wikipédia, *Charte graphique*, sections « But et intérêts de la charte graphique » et « Exemple de contenu d'une charte graphique papier » : <https://fr.wikipedia.org/wiki/Charte_graphique>
+
+### Grille, échelle d'espacement, hiérarchie typographique : quelles pratiques courantes ?
+
+**Espacement :** on utilise une petite série de valeurs, toutes multiples d'une unité de base (souvent 8 px, avec 4 px pour les petits écarts), au lieu de valeurs choisies au hasard.
+**Hiérarchie :** on la crée par la taille, le contraste et le regroupement, avec **peu de tailles** de texte (environ trois). Le texte courant fait de 14 à 16 px.
+**Grille :** une largeur de contenu limitée, et une seule colonne sur téléphone.
+VetCare utilise :
+- un contenu de 960 px au maximum, sur une seule colonne en dessous de 600 px ;
+- un texte courant de 16 px, avec une hauteur de ligne de 1,5 ;
+- des espacements presque tous multiples de 4 px (0,25 rem).
+
+Point laissé ouvert : nous utilisons plus de trois tailles de texte (de 0,8 à 2,25 rem) et quelques espacements hors échelle (0,4 et 0,6 rem). Les réduire rendrait l'ensemble plus régulier.
+
+**Sources :**
+- U.S. Web Design System, *Spacing units*, section « Spacing unit tokens » : <https://designsystem.digital.gov/design-tokens/spacing-units/>
+- Nielsen Norman Group, *Visual Hierarchy in UX: Definition*, sections « Scale » et « Grouping: Proximity and Common Regions » : <https://www.nngroup.com/articles/visual-hierarchy-ux-definition/>
+
+### Quel contraste minimal recommandé ? Quelle taille pour une zone tactile ?
+
+**Contraste du texte :** au moins **4,5:1**, et 3:1 pour le grand texte (18 points, ou 14 points en gras). Les éléments qui ne sont pas du texte (bordure d'un champ, contour de focus, barres d'un graphique) doivent atteindre **3:1**.
+**Zone tactile :** au moins **24 × 24 px** au niveau AA de la norme WCAG 2.2, et **44 × 44 px** au niveau AAA, le plus confortable pour le doigt.
+VetCare vise le niveau le plus exigeant pour les cibles : boutons et champs de 44 px de haut au minimum. Le contraste a été mesuré avec axe-core sur 28 pages ou états. La valeur la plus basse est 6,03:1 pour le texte, et 4,66:1 pour les éléments sans texte (`docs/maquettes/README.md`).
+
+**Sources :**
+- W3C, *Understanding Success Criterion 1.4.3: Contrast (Minimum)*, section « Intent » : <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>
+- W3C, *Understanding Success Criterion 1.4.11: Non-text Contrast*, section « Intent » : <https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>
+- W3C, *Understanding Success Criterion 2.5.8: Target Size (Minimum)* : <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>
+- W3C, *Understanding Success Criterion 2.5.5: Target Size (Enhanced)* : <https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html>
+
+### Que désigne un design system ?
+
+Un design system est un **ensemble vivant de règles et de pièces réutilisables** pour garder le même design partout. Il contient :
+- les **fondations** : couleurs, typographie, espacements, icônes ;
+- les **composants** prêts à l'emploi : boutons, champs, tableaux ;
+- les **règles d'usage** : quand utiliser quoi.
+
+La charte en est une partie : le design system y ajoute les composants et la façon de les utiliser.
+Pour VetCare, c'est une version très simple :
+- la charte d'une page ;
+- une seule feuille de style (`public/css/style.css`) avec des classes partagées par toutes les pages (`.btn`, `.btn-danger`, `.table`, `.form-field`, `.flash`) ;
+- des fonctions PHP communes pour les éléments répétés (`sort_header()`, `error_summary()`, `breadcrumbs()`).
+
+**Source :** Nielsen Norman Group, *Design Systems 101*, sections « What Is a Design System? » et « Foundations: Styles, Tokens, and Guidelines » : <https://www.nngroup.com/articles/design-systems-101/>
+
+### Quels états faut-il dessiner pour un composant ?
+
+Pour un bouton, les états courants sont :
+- **actif** (on peut cliquer) ;
+- **désactivé** ;
+- **survolé** ;
+- **sélectionné au clavier** (focus) ;
+- **appuyé**.
+
+On y ajoute souvent **chargement** et **sélectionné**. Pour un champ de formulaire, il faut aussi l'état **en erreur**.
+Chaque état doit se voir. On ne compte pas sur la couleur seule.
+Dans VetCare :
+- le survol fonce le bouton ;
+- le focus clavier affiche un contour vert de 3 px ;
+- pendant l'envoi, le bouton est désactivé, avec un texte « … » et une petite animation (coupée si l'utilisateur réduit les animations) ;
+- un champ en erreur a un message sous le champ ;
+- « ← Précédent » et « Suivant → » désactivés ne sont plus des liens, et restent lisibles (contraste 6,11:1).
+
+**Source :** Nielsen Norman Group, *Button States: Communicate Interaction*, sections « Button States Explained » et « Other States: Loading and Selected » : <https://www.nngroup.com/articles/button-states-communicate-interaction/>
