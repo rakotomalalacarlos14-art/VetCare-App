@@ -25,8 +25,10 @@ class ProfileController
     /** Affiche la page profil (avec d'éventuelles erreurs). */
     private function renderPage(array $profile, array $profileErrors = [], array $passwordErrors = []): void
     {
+        $user = current_user();
         render('profile/edit', [
             'title'          => 'Mon profil',
+            'pendingEmail'   => (new EmailVerificationModel(Flight::db()))->pendingChange((int) $user['id'], $user['email']),
             'profile'        => $profile,
             'profileErrors'  => $profileErrors,
             'passwordErrors' => $passwordErrors,
@@ -40,28 +42,58 @@ class ProfileController
         $this->renderPage(($state['data'] ?? []) + current_user(), $state['errors']['profile'] ?? [], $state['errors']['password'] ?? []);
     }
 
-    /** POST /profil : modification du nom et de l'e-mail. */
+    /**
+     * POST /profil : modification du nom et de l'e-mail.
+     * Le nom change tout de suite. Une nouvelle adresse e-mail demande le mot de passe actuel,
+     * puis n'est enregistrée qu'après un clic sur le lien envoyé à cette adresse :
+     * l'ancienne reste active jusque-là, et elle reçoit un avertissement.
+     */
     public function update(): void
     {
         csrf_check();
         $user = current_user();
+        $id = (int) $user['id'];
 
-        // Seuls ces deux champs sont lus : un champ « role » envoyé par le navigateur est ignoré.
+        // Seuls ces champs sont lus : un champ « role » envoyé par le navigateur est ignoré.
         $data = [
             'name'  => $this->input('name'),
             'email' => $this->input('email'),
         ];
+        $currentPassword = $this->input('current_password_email', false);
+        $emailChanged = mb_strtolower($data['email']) !== mb_strtolower($user['email']);
 
         $model = $this->model();
-        $errors = $model->validateProfile((int) $user['id'], $data);
+        $verifications = new EmailVerificationModel(Flight::db());
+        $errors = $model->validateProfile($id, $data);
+        if ($emailChanged && !isset($errors['email'])) {
+            if (!$model->passwordMatches($id, $currentPassword)) {
+                $errors['current_password_email'] = 'Pour changer d\'adresse e-mail, saisissez votre mot de passe actuel.';
+            } elseif ($verifications->tooManyRequests($id)) {
+                $errors['email'] = 'Vous avez déjà demandé ' . EmailVerificationModel::MAX_REQUESTS . ' liens en '
+                    . EmailVerificationModel::WINDOW_MINUTES . ' minutes. Attendez quelques minutes, puis réessayez.';
+            }
+        }
         if ($errors !== []) {
+            // Le mot de passe saisi n'est jamais renvoyé dans la page.
             form_error_redirect('/profil', $data, ['profile' => $errors]);
             return;
         }
 
-        $model->updateProfile((int) $user['id'], $data['name'], $data['email']);
+        $model->updateName($id, $data['name']);
         forget_form_errors('/profil');
-        flash('success', 'Votre profil a été mis à jour.');
+        if (!$emailChanged) {
+            flash('success', 'Votre profil a été mis à jour.');
+            Flight::redirect('/profil', 303);
+            return;
+        }
+
+        AuthController::sendVerificationLink($id, $data['email']);
+        send_mail($user['email'], 'VetCare : demande de changement d\'adresse e-mail',
+            "Bonjour,\n\nUne demande a été faite pour remplacer l'adresse de votre compte VetCare par : {$data['email']}.\n"
+            . "Votre adresse actuelle reste active tant que la nouvelle n'est pas confirmée.\n\n"
+            . "Si ce n'est pas vous, connectez-vous et changez votre mot de passe.");
+        flash('success', 'Un lien de confirmation a été envoyé à ' . $data['email'] . '. Votre adresse reste '
+            . $user['email'] . ' tant que vous n\'avez pas ouvert ce lien.');
         Flight::redirect('/profil', 303);
     }
 

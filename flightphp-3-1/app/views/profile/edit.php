@@ -1,7 +1,8 @@
 <?php
 /**
  * Page « Mon profil ».
- * Variables : $profile (nom, e-mail, rôle), $profileErrors et $passwordErrors (erreurs par champ).
+ * Variables : $profile (nom, e-mail, rôle), $pendingEmail (nouvelle adresse en attente ou null),
+ * $profileErrors et $passwordErrors (erreurs par champ).
  */
 $fields = [
     'name'  => ['Nom complet', 'text', 'name'],
@@ -35,6 +36,19 @@ $passwordFields = [
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
+
+        <?php if ($pendingEmail !== null): ?>
+            <p class="muted hint">Changement en attente : <strong><?= e($pendingEmail) ?></strong>. Ouvrez le lien envoyé à cette adresse pour confirmer.</p>
+        <?php endif; ?>
+
+        <div class="form-field">
+            <label for="current_password_email">Mot de passe actuel (seulement pour changer d'adresse e-mail)</label>
+            <input id="current_password_email" name="current_password_email" type="password" autocomplete="current-password"
+                   <?= isset($profileErrors['current_password_email']) ? 'aria-invalid="true" aria-describedby="error-current_password_email"' : '' ?>>
+            <?php if (isset($profileErrors['current_password_email'])): ?>
+                <p class="form-error" id="error-current_password_email"><?= e($profileErrors['current_password_email']) ?></p>
+            <?php endif; ?>
+        </div>
 
         <div class="form-field">
             <span class="label">Rôle</span>

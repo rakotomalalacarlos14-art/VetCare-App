@@ -130,6 +130,21 @@ class UserModel
         return $errors;
     }
 
+    /** Vrai si $password est le mot de passe actuel du compte. */
+    public function passwordMatches(int $id, string $password): bool
+    {
+        $stmt = $this->db->prepare('SELECT password_hash FROM users WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        return $password !== '' && password_verify($password, (string) $stmt->fetchColumn());
+    }
+
+    /** Modifie seulement le nom (l'adresse e-mail change après confirmation, voir EmailVerificationModel). */
+    public function updateName(int $id, string $name): void
+    {
+        $stmt = $this->db->prepare('UPDATE users SET name = :name WHERE id = :id');
+        $stmt->execute([':name' => $name, ':id' => $id]);
+    }
+
     /**
      * Modifie le nom et l'e-mail d'un compte.
      * La requête ne touche JAMAIS à la colonne role : le profil ne peut pas changer le rôle.

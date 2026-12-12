@@ -46,6 +46,19 @@ class EmailVerificationModel
         return (int) $stmt->fetchColumn() >= self::MAX_REQUESTS;
     }
 
+    /** Nouvelle adresse en attente de confirmation (lien encore valable), ou null. */
+    public function pendingChange(int $userId, string $currentEmail): ?string
+    {
+        $stmt = $this->db->prepare(
+            'SELECT email FROM email_verifications
+             WHERE user_id = :user AND used_at IS NULL AND expires_at > :now AND email <> :current
+             ORDER BY id DESC LIMIT 1'
+        );
+        $stmt->execute([':user' => $userId, ':now' => gmdate('Y-m-d H:i:s'), ':current' => $currentEmail]);
+        $email = $stmt->fetchColumn();
+        return $email === false ? null : $email;
+    }
+
     /** Renvoie ['status' => 'ok' | 'inconnu' | 'expire' | 'utilise', 'verification' => ligne ou null]. */
     public function check(string $token): array
     {
