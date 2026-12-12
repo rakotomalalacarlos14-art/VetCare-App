@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | En cours | — |
+| 1 | Corbeille et restauration | Terminé | 12/12/26 |
 | 2 | Alertes du tableau de bord | À faire | — |
 | 3 | Préférences de l'utilisateur | À faire | — |
 | 4 | Gestion de la perte de connexion | À faire | — |
@@ -44,9 +44,9 @@
 | 6 | Jalon final du niveau 3 et démonstration | À faire | — |
 
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
-dans le niveau 3-1. L’étape 1 reste en cours : la restauration, ses règles sur les
-données liées et sa journalisation sont à ajouter. Les étapes 2 à 6 restent à faire ;
-les dates de fin seront renseignées après validation.
+dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
+journalisation sont maintenant intégrées et vérifiées dans `flightphp-3-2/`.
+L’étape 1 est terminée ; les étapes 2 à 6 restent à faire.
 
 ---
 
@@ -85,7 +85,14 @@ Vérification : 664 contrôles PHP autonomes et 31 contrôles HTTP sur copie et 
 temporaires réussis, dont les accès directs non autorisés, le CSRF, l’absence de
 mutation en GET, les références archivées, la conservation du statut et du total,
 et l’absence de doublon après nouvel envoi.
-Reste la vérification finale de l’étape 1 avant de renseigner sa date de fin.
+Partie 3 : validation finale du 12/12/26 réussie sur une copie temporaire et une
+base recréée depuis `schema.sql` et `seed.sql`. Les 23 scripts passent, soit
+2 324 contrôles, dont 31 contrôles HTTP du parcours de restauration. Les régressions
+des comptes, formulaires, commandes, suppressions, journal et historique passent
+aussi. Le test de performance sur 50 000 clients et 20 000 produits respecte son
+objectif. Les 80 fichiers PHP et les deux scripts JavaScript ont une syntaxe valide.
+Aucun correctif supplémentaire nécessaire. Le niveau 3-1 est resté inchangé.
+L’étape 1 est terminée.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 

@@ -768,7 +768,7 @@ La validation porte sur les parcours testés ; le binôme doit encore relire les
 explications ensemble avant sa présentation.
 
 
-## Niveau 3, partie 2 — restauration (en cours)
+## Niveau 3, partie 2 — restauration (étape 1 terminée)
 
 Cette version reprend le niveau 3-1 validé dans un dossier distinct. La première
 partie ajoute `DeletionModel::restore()` et le code `restore` du journal. Le parcours
@@ -829,5 +829,18 @@ php tests/restoration-http.php
 Le script démarre son serveur avec une base et un journal d’e-mails temporaires,
 puis les supprime. Les **31 contrôles HTTP** et les **664 contrôles PHP autonomes**
 exécutés passent : accès, CSRF, confirmation, échappement HTML, contexte de retour,
-références, conservation des données, trace et absence de doublon. La vérification
-finale de l’étape 1 reste à réaliser.
+références, conservation des données, trace et absence de doublon.
+
+### Validation finale de l’étape 1 (12/12/26)
+
+Les **23 scripts de tests** du niveau 3-2 passent sur une copie temporaire avec
+une base recréée depuis `schema.sql` et `seed.sql`, soit **2 324 contrôles** au total,
+dont les 31 contrôles HTTP de restauration. Les régressions des comptes, des
+formulaires, du profil, des commandes, du tableau de bord, du journal et des
+suppressions passent également. Le test de performance avec 50 000 clients et
+20 000 produits respecte son objectif inférieur à 200 ms par page.
+
+La syntaxe des 80 fichiers PHP et des deux scripts JavaScript contrôlés est valide.
+Aucun correctif supplémentaire nécessaire ; le dossier du niveau 3-1 reste intact.
+La restauration ne déclenche aucune restauration en cascade ni purge automatique.
+L’étape suivante du niveau 3-2 concerne les alertes du tableau de bord.
