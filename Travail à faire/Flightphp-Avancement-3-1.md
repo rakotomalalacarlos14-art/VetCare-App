@@ -159,14 +159,32 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Réussi : page 400 « Ce lien de réinitialisation a expiré », avec un lien « Demander un nouveau lien » ; le formulaire envoyé quand même est refusé et le mot de passe ne change pas |
+| Jeton de réinitialisation déjà utilisé | Refusé | Réussi : page 400 « Ce lien a déjà servi », le mot de passe reste celui choisi ; les autres liens du compte sont annulés ; 5 envois simultanés du même lien : 1 seul réussit |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Réussi : texte identique, mot pour mot, pour une adresse connue et inconnue ; aucun e-mail ni jeton créé pour l'adresse inconnue |
+| Plusieurs demandes rapprochées | Limite appliquée | Réussi : 3 e-mails au plus en 15 minutes ; la 4ᵉ demande (et la même adresse en majuscules) n'envoie rien et affiche le même message ; 16 minutes plus tard, une demande est de nouveau acceptée |
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :**
+
+Les quatre premiers tests du tableau sont automatisés dans `php tests/mot_de_passe_oublie.php` (31 contrôles). Le script crée une base temporaire et lance son propre serveur : la base du projet n'est pas touchée.
+
+En plus :
+- **Mot de passe oublié** :
+  - le jeton est stocké haché (SHA-256), jamais en clair ;
+  - un jeton inventé, trop court ou envoyé sous forme de tableau est refusé ;
+  - un envoi sans jeton CSRF est refusé (403) ;
+  - après le changement, l'ancien mot de passe ne marche plus ;
+  - la page du lien n'envoie pas son adresse aux autres sites (`Referrer-Policy: no-referrer`).
+- **Vérification de l'e-mail** (`php tests/verification_email.php`, 46 contrôles) :
+  - 8 pages protégées bloquées avant vérification, ainsi qu'une création de client envoyée directement ;
+  - renvoi du lien limité à 3 par 15 minutes ;
+  - liens expirés, déjà utilisés ou inventés refusés ;
+  - changement d'adresse refusé sans le mot de passe actuel ;
+  - ancienne adresse gardée jusqu'au clic, avec un avertissement envoyé à l'ancienne adresse ;
+  - adresse prise par un autre compte entre-temps refusée.
+- **Fiabilité des tests** : chaque script a été relancé avec des erreurs ajoutées exprès dans le code (5 pour le mot de passe oublié, 6 pour la vérification de l'e-mail) pour vérifier qu'il les repère.
 
 ---
 
