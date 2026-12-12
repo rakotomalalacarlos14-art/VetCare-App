@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 12/12/26 |
-| 2 | Alertes du tableau de bord | À faire | — |
+| 2 | Alertes du tableau de bord | En cours | — |
 | 3 | Préférences de l'utilisateur | À faire | — |
 | 4 | Gestion de la perte de connexion | À faire | — |
 | 5 | Contrôle qualité final | À faire | — |
@@ -46,7 +46,7 @@
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
 journalisation sont maintenant intégrées et vérifiées dans `flightphp-3-2/`.
-L’étape 1 est terminée ; les étapes 2 à 6 restent à faire.
+L’étape 1 est terminée ; l’étape 2 est en cours et les étapes 3 à 6 restent à faire.
 
 ---
 
@@ -111,18 +111,32 @@ les références avant un effacement irréversible. Une politique de durée pour
 | Alerte de commandes en retard | [ ] | … | … |
 | Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
 | Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Calcul des alertes réalisé côté base de données | [x] | 12/12/26 | 4124 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 5 unités, inclus ; les ruptures (0) sont comprises. Seuls les produits non archivés sont comptés, sans les prestations. Constante `AlertModel::LOW_STOCK_THRESHOLD`.
+- Critère d'une commande en retard : commande non archivée, encore validée, créée strictement plus de 7 jours révolus avant l’instant de référence. Les brouillons, livrées et annulées sont exclus. Les bornes sont calculées en UTC, sans dépendre de la période du chiffre d’affaires. Constante `AlertModel::OVERDUE_DAYS`. Le schéma n’a pas de date de livraison prévue : ce critère est une alerte de suivi depuis la création, pas un engagement de livraison dépassé.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*) FROM products
+WHERE deleted_at IS NULL
+  AND kind = 'produit'
+  AND stock <= :threshold;
 ```
+
+Le paramètre `:threshold` est lié comme entier à la valeur 5.
+
+Partie 1 : modèle `AlertModel` ajouté, avec les comptages SQL des stocks bas et
+des commandes en retard et un instant de référence testable.
+Vérification : 15 contrôles dédiés réussis, notamment les seuils exacts, les dates
+futures, les changements de statut et les effets de l’archivage/restauration ;
+1 514 contrôles de régression du tableau de bord, des filtres de commandes et de
+la restauration réussis. La syntaxe PHP du modèle est valide.
+Restent l’affichage avec texte et icône, les filtres de liste correspondants et
+les liens depuis les alertes, puis la vérification finale de l’étape 2.
 
 ---
 

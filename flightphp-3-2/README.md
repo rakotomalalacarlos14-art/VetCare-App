@@ -844,3 +844,28 @@ La syntaxe des 80 fichiers PHP et des deux scripts JavaScript contrôlés est va
 Aucun correctif supplémentaire nécessaire ; le dossier du niveau 3-1 reste intact.
 La restauration ne déclenche aucune restauration en cascade ni purge automatique.
 L’étape suivante du niveau 3-2 concerne les alertes du tableau de bord.
+
+
+## Alertes du tableau de bord (niveau 3-2, étape 2 — en cours)
+
+Première partie : `AlertModel` calcule les alertes par `COUNT(*)` en SQL.
+Le stock bas inclut les produits actifs de 0 à 5 unités, sans les prestations.
+Le retard concerne les commandes actives encore validées, créées strictement
+plus de sept jours révolus avant l’instant de référence. Les brouillons, livrées
+et annulées sont exclus. Il n’existe pas de date de livraison prévue : il s’agit
+d’un signal de suivi fondé sur la création. Les constantes sont
+`LOW_STOCK_THRESHOLD = 5` et `OVERDUE_DAYS = 7`.
+
+La limite de retard est un instant UTC. Le calcul ne dépend pas de la période
+du chiffre d’affaires : une vieille commande doit continuer de déclencher
+l’alerte. Le comptage est recalculé depuis les données actuelles, notamment
+après archivage, restauration ou livraison.
+
+```bash
+php tests/alerts.php
+```
+
+Les 15 contrôles couvrent les seuils, la conversion de fuseau, les limites exactes de sept
+jours, les dates futures, les statuts et l’archivage/restauration. Les 1 514
+contrôles de régression exécutés passent également. L’affichage des alertes
+et les liens vers les listes filtrées restent à intégrer.
