@@ -34,17 +34,18 @@ Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle u
 | `public/js/orders.js` | Formulaire de commande : ajouter ou retirer une ligne |
 | `app/helpers.php` | Fonctions communes : affichage (`e()`, `render()`, `flash()`, `money()`, `local_date_fr()`), sécurité (`csrf_check()`, `allow()`, `can()`, jeton contre le double envoi), listes (`list_url()`, `sort_header()`, `read_sort()`, `read_choice()`, `read_date()`), navigation (`breadcrumbs()`, `back_to_list()`), erreurs de formulaire (`error_summary()`, `form_error_redirect()`) |
 | `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue |
-| ├ `AuthController.php` | Inscription, connexion, déconnexion |
+| ├ `AuthController.php` | Inscription, connexion, déconnexion, mot de passe oublié, vérification de l'adresse e-mail |
 | ├ `ClientController.php` | Clients et leurs animaux |
 | ├ `ProductController.php` | Produits et prestations |
 | ├ `OrderController.php` | Commandes : liste (tri, filtres), détail, création, statuts |
 | ├ `DashboardController.php` | Tableau de bord |
 | ├ `DeletionController.php` | Suppression logique, corbeille, suppression définitive |
-| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté |
-| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel` |
+| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté, changement d'adresse e-mail |
+| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel`, `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse) |
 | `app/views/` | Pages HTML, un dossier par sujet ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql` (tables), `seed.sql` (données de démonstration), `init.php` (création de la base), `connection.php` (PDO), `modele.md` (modèle de données) |
 | `database/migrations/` | Mise à jour d'une base existante sans la recréer (statuts des commandes, voir plus bas) |
+| `storage/mails.log` | E-mails simulés (créé au premier envoi, non versionné) |
 | `tests/` | Scripts de test (voir « Tests ») |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
 | `composer.lock` | Versions exactes installées, pour que les deux membres aient les mêmes |
@@ -62,7 +63,31 @@ Créés par `php database/init.php`. Mot de passe de chaque compte : `password` 
 | `gestionnaire@example.com` | Gestionnaire | Oui |
 | `admin@example.com` | Administrateur | Oui |
 
-Un compte créé par la page d'inscription a toujours le rôle Utilisateur.
+Un compte créé par la page d'inscription a toujours le rôle Utilisateur. Il doit confirmer son adresse e-mail (lien dans `storage/mails.log`, voir « Envoi des e-mails ») avant d'accéder aux clients, produits et commandes. Les trois comptes ci-dessus sont déjà vérifiés.
+
+## Envoi des e-mails (simulé)
+
+L'application n'envoie aucun e-mail sur Internet. Chaque message est **ajouté à la fin du fichier `storage/mails.log`** (fonction `send_mail()` dans `app/helpers.php`). Ce fichier est ignoré par Git.
+
+Pour lire les derniers e-mails pendant la démonstration, puis copier le lien dans le navigateur :
+
+```bash
+tail -n 20 storage/mails.log
+```
+
+| E-mail | Envoyé quand | Contenu |
+| --- | --- | --- |
+| Réinitialiser votre mot de passe | Demande sur « Mot de passe oublié ? » (seulement si le compte existe, 3 au plus par 15 minutes) | Lien `/reinitialiser-mot-de-passe?jeton=…`, valable 30 minutes, une seule fois |
+| Confirmez votre adresse e-mail | Inscription, bouton « Renvoyer le lien », ou nouvelle adresse choisie dans le profil | Lien `/verifier-email?jeton=…`, valable 24 heures, une seule fois |
+| Demande de changement d'adresse e-mail | Nouvelle adresse choisie dans le profil | Avertissement envoyé à l'**ancienne** adresse |
+
+Les liens commencent par l'adresse de l'application, fixée dans `public/index.php` : `http://localhost:8000` par défaut. Elle n'est jamais lue dans la requête (en-tête `Host`), qu'un attaquant peut falsifier. Pour une autre adresse :
+
+```bash
+APP_URL=http://localhost:8080 php -S localhost:8080 -t public
+```
+
+Seule l'empreinte SHA-256 des jetons est enregistrée dans la base (`password_resets`, `email_verifications`) : le lien complet n'existe que dans l'e-mail.
 
 ## Démonstration (étape 10)
 
@@ -90,7 +115,7 @@ Mot de passe des comptes de démonstration : `password`.
 
 ## Routes disponibles
 
-Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/index.php`). Un visiteur non connecté est renvoyé vers `/connexion` ; un rôle insuffisant reçoit une page 403 « Accès refusé ».
+Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/index.php`). Un visiteur non connecté est renvoyé vers `/connexion` ; un compte dont l'adresse n'est pas confirmée est renvoyé vers `/verification-email` (sauf profil et déconnexion) ; un rôle insuffisant reçoit une page 403 « Accès refusé ».
 
 | Méthode | Adresse | Écran | Accès |
 | --- | --- | --- | --- |
@@ -98,8 +123,13 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET, POST | `/connexion` | Connexion | visiteur |
 | GET, POST | `/inscription` | Inscription (rôle Utilisateur) | visiteur |
 | POST | `/deconnexion` | Déconnexion | connecté |
+| GET, POST | `/mot-de-passe-oublie` | Demande d'un lien de réinitialisation (même message que le compte existe ou non) | visiteur |
+| GET, POST | `/reinitialiser-mot-de-passe?jeton=…` | Choix d'un nouveau mot de passe depuis le lien reçu | visiteur |
+| GET | `/verifier-email?jeton=…` | Confirmation de l'adresse e-mail depuis le lien reçu | tout le monde |
+| GET | `/verification-email` | « Vérifiez votre adresse e-mail », seule page ouverte (avec le profil) tant que l'adresse n'est pas confirmée | connecté |
+| POST | `/verification-email/renvoyer` | Nouveau lien de vérification (3 au plus par 15 minutes) | connecté |
 | GET | `/tableau-de-bord` | Tableau de bord : commandes du jour, chiffre d'affaires (commandes validées et livrées) sur une période (`?periode=mois`, `mois-dernier`, `7-jours`, `aujourdhui`, ou `?du=2026-12-01&au=2026-12-15`) avec un graphique d'évolution par jour, mois ou année, commandes en attente (brouillons) | gestionnaire et plus |
-| GET, POST | `/profil` | Mon profil : modification du nom et de l'e-mail (le rôle n'est jamais modifiable ici) | connecté |
+| GET, POST | `/profil` | Mon profil : modification du nom et de l'e-mail (nouvelle adresse : mot de passe actuel exigé, puis confirmation par lien ; le rôle n'est jamais modifiable ici) | connecté |
 | POST | `/profil/mot-de-passe` | Changement du mot de passe (ancien mot de passe obligatoire) | connecté |
 | GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
 | GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | utilisateur et plus |
@@ -114,7 +144,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 
 ## Tests
 
-14 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-1`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
+16 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-1`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
 
 ```bash
 for f in tests/*.php; do php "$f" > /dev/null && echo "OK     $f" || echo "ÉCHEC  $f"; done
@@ -136,7 +166,9 @@ Pour voir le détail d'un script : `php tests/nom_du_script.php`.
 | `navigation.php` | Fil d'Ariane et liens de retour vers la liste | aucune |
 | `form-history.php` | Saisie et erreurs conservées après une erreur de formulaire | aucune |
 | `formulaires_test.php` | Formulaires réels : saisie conservée, serveur aussi strict que le navigateur, double envoi | serveur de test (port 8098) |
-| `profil_role_test.php` | Le rôle ne peut pas être modifié depuis la page profil, même en ajoutant `role=administrateur` à la main | serveur de test (port 8099), compte temporaire supprimé à la fin |
+| `profil_role_test.php` | Le rôle ne peut pas être modifié depuis la page profil, même en ajoutant `role=administrateur` à la main | serveur de test (port 8099), compte temporaire supprimé à la fin (son e-mail de vérification reste dans `storage/mails.log`) |
+| `mot_de_passe_oublie.php` | Mot de passe oublié : même message pour une adresse inconnue, jeton haché, limite des demandes, jeton expiré ou déjà utilisé refusé, nouveau mot de passe actif | serveur de test (port 8099) sur une base temporaire |
+| `verification_email.php` | Vérification de l'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi limité, changement d'adresse avec mot de passe et confirmation | serveur de test (port 8097) sur une base temporaire |
 | `perf_listes.php` | Temps des listes avec 50 000 clients et 20 000 produits (moins de 200 ms par page) | copie temporaire de la base |
 
 Aucun script ne modifie la vraie base : ils travaillent en mémoire, sur une copie, ou suppriment ce qu'ils ont créé.
