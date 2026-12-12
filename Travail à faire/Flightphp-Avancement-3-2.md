@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Bolton017 |
+| ETU 1 (numéro étudiant du membre 1) | 4172 |
+| Membre 2 (user git) | carlos010 |
+| ETU 2 (numéro étudiant du membre 2) | 4124 |
+| Contexte choisi (gargote, papeterie, autre) | Clinique vétérinaire |
+| Nom du projet | VetCare |
+| Adresse du dépôt Git | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun blocage détecté dans les parcours testés : validation du 12/12/26 sur une copie temporaire et une base recréée, avec 21 scripts réussis (2 272 contrôles) et 50 contrôles HTTP supplémentaires. Les limites connues restent documentées : e-mails simulés, demandes limitées par compte et non par IP, temps de réponse des demandes non uniformisé, sessions déjà ouvertes conservées après réinitialisation, adresses en attente non réservées et modifications SQL directes non journalisées. L’historique est conservé lors de l’archivage et retiré lors de la purge de la commande ; la trace de purge reste dans le journal. Les étapes du niveau 3-2 ci-dessous ne sont pas encore commencées.
 
 ---
 
