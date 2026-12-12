@@ -1,0 +1,94 @@
+<?php
+// Inscription, connexion et déconnexion.
+
+declare(strict_types=1);
+
+class AuthController
+{
+    private function model(): UserModel
+    {
+        return new UserModel(Flight::db());
+    }
+
+    /** Lit un champ texte du formulaire POST. */
+    private function input(string $name, bool $trim = true): string
+    {
+        $value = $_POST[$name] ?? '';
+        if (!is_string($value)) {
+            return '';
+        }
+        return $trim ? trim($value) : $value;
+    }
+
+    /** GET /connexion */
+    public function showLogin(): void
+    {
+        $state = form_error_state('/connexion');
+        render('auth/login', ['title' => 'Connexion', 'email' => $state['data']['email'] ?? '', 'error' => $state['errors']['login'] ?? null]);
+    }
+
+    /** POST /connexion */
+    public function login(): void
+    {
+        csrf_check();
+
+        $email = $this->input('email');
+        $password = $this->input('password', false);
+        $user = $this->model()->findByEmailForLogin($email);
+
+        // Message volontairement neutre : on ne dit pas si c'est l'e-mail ou le mot de passe qui est faux.
+        if ($user === null || !password_verify($password, $user['password_hash'])) {
+            form_error_redirect('/connexion', ['email' => $email], ['login' => 'E-mail ou mot de passe incorrect.'], 401);
+            return;
+        }
+
+        login_user((int) $user['id']);
+        forget_form_errors('/connexion');
+        flash('success', 'Vous êtes connecté.');
+        Flight::redirect('/clients', 303);
+    }
+
+    /** GET /inscription */
+    public function showRegister(): void
+    {
+        $state = form_error_state('/inscription');
+        render('auth/register', ['title' => 'Inscription', 'data' => $state['data'] ?? [], 'errors' => $state['errors'] ?? []]);
+    }
+
+    /** POST /inscription */
+    public function register(): void
+    {
+        csrf_check();
+
+        // Seuls ces champs sont lus : un champ « role » envoyé par le navigateur est ignoré.
+        $data = [
+            'name'             => $this->input('name'),
+            'email'            => $this->input('email'),
+            'password'         => $this->input('password', false),
+            'password_confirm' => $this->input('password_confirm', false),
+        ];
+
+        $model = $this->model();
+        $errors = $model->validateRegistration($data);
+        if ($errors !== []) {
+            // On ne renvoie jamais les mots de passe dans la page.
+            form_error_redirect('/inscription', ['name' => $data['name'], 'email' => $data['email']], $errors);
+            return;
+        }
+
+        $id = $model->create($data['name'], $data['email'], $data['password']);
+        login_user($id);
+        forget_form_errors('/inscription');
+        flash('success', 'Votre compte a été créé. Bienvenue !');
+        Flight::redirect('/clients', 303);
+    }
+
+    /** POST /deconnexion */
+    public function logout(): void
+    {
+        csrf_check();
+        logout_user();
+        flash('success', 'Vous êtes déconnecté.');
+        Flight::redirect('/connexion', 303);
+    }
+}

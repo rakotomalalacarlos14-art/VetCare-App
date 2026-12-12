@@ -8,6 +8,7 @@ Application web de gestion d'une clinique vétérinaire (clients, produits, pres
 | --- | --- |
 | `flightphp-1/` | Niveau 1 : authentification, rôles, gestion des clients |
 | `flightphp-2/` | Niveau 2 : produits, commandes, tri/recherche/filtres, tableau de bord, profil |
+| `flightphp-3-1/` | Niveau 3, partie 1 : mot de passe oublié, vérification de l'e-mail, journal des actions, historique des statuts |
 | `Travail à faire/` | Consignes et fichiers de suivi d'avancement |
 | `docs/` | Note de recherche, charte graphique (`docs/charte.md`) et maquettes (`docs/maquettes/`) |
 
@@ -47,8 +48,9 @@ Format : `type: description courte au présent`
 ## Installation et lancement
 
 Les instructions d'installation, de lancement et les comptes de démonstration
-sont décrits dans le [README du niveau 1](flightphp-1/README.md)
-et le [README du niveau 2](flightphp-2/README.md).
+sont décrits dans le [README du niveau 1](flightphp-1/README.md),
+le [README du niveau 2](flightphp-2/README.md)
+et le [README du niveau 3, partie 1](flightphp-3-1/README.md).
 
 Pour travailler sur les commandes, suivre le README du niveau 2 ; sa section
 « Vérification complète de l'étape 2 » décrit les tests à relancer.

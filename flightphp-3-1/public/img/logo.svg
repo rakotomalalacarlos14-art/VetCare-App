@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VetCare">
+  <!-- Logo VetCare : une patte (animaux) et une croix (soins), dans le vert de la charte -->
+  <rect width="64" height="64" rx="14" fill="#1b6b5a"/>
+  <g fill="#fff">
+    <ellipse cx="12.5" cy="28" rx="5" ry="7" transform="rotate(-24 12.5 28)"/>
+    <ellipse cx="24" cy="16.5" rx="5.4" ry="7.6" transform="rotate(-8 24 16.5)"/>
+    <ellipse cx="40" cy="16.5" rx="5.4" ry="7.6" transform="rotate(8 40 16.5)"/>
+    <ellipse cx="51.5" cy="28" rx="5" ry="7" transform="rotate(24 51.5 28)"/>
+    <path d="M32 27c9 0 17.500 9.500 17.500 18.500 0 6-4.200 9.500-9.500 9.500-3.200 0-5-1-8-1s-4.800 1-8 1c-5.300 0-9.500-3.500-9.500-9.500C14.500 36.500 23 27 32 27z"/>
+  </g>
+  <path d="M29.200 34h5.600v5.200H40v5.600h-5.200V50h-5.600v-5.200H24v-5.600h5.200z" fill="#1b6b5a"/>
+</svg>
