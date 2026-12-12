@@ -38,6 +38,8 @@ class AuthController
 
         // Message volontairement neutre : on ne dit pas si c'est l'e-mail ou le mot de passe qui est faux.
         if ($user === null || !password_verify($password, $user['password_hash'])) {
+            // Le compte visé n'est pas un acteur authentifié ; aucune saisie n'est journalisée.
+            (new AuditLogModel(Flight::db()))->record('login_failed', null, 'users', $user === null ? null : (int) $user['id']);
             form_error_redirect('/connexion', ['email' => $email], ['login' => 'E-mail ou mot de passe incorrect.'], 401);
             return;
         }

@@ -9,6 +9,7 @@ ini_set('log_errors', '1');
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/helpers.php';
+require_once __DIR__ . '/../app/models/AuditLogModel.php';
 require __DIR__ . '/../app/models/ClientModel.php';
 require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/ProductModel.php';

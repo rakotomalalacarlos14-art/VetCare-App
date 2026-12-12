@@ -123,8 +123,8 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 12/12/26 | 4124 |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 12/12/26 | 4124 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 12/12/26 | 4124 |
 | Changements de rôle enregistrés | [ ] | … | … |
 | Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
 | Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
@@ -136,13 +136,24 @@ et l'identifiant de la cible, et la date UTC. Aucun champ de contenu libre.
 Les références des cibles restent après leur suppression définitive.
 Vérification : 19 contrôles du journal et 380 contrôles de régression réussis ;
 migration exécutée deux fois sur une base temporaire sans erreur.
-L'enregistrement dans les actions et l'écran administrateur restent à réaliser.
+L'enregistrement dans les actions et l'écran administrateur sont traités dans les parties suivantes.
+
+Partie 2 : connexions échouées et suppressions reliées au journal. Un échec de
+connexion garde seulement l'identifiant du compte visé s'il existe ; l'acteur reste
+inconnu. Les suppressions réussies conservent l'acteur et la cible. Suppression et
+trace sont validées ensemble ; un échec du journal annule aussi la suppression.
+Les refus d'autorisation et les suppressions bloquées ne créent pas de trace de succès.
+Vérification : 28 contrôles des actions, 19 du modèle de journal et 400 contrôles
+de régression réussis ; syntaxe des trois fichiers PHP modifiés vérifiée.
+Restent les changements de rôle, l'écran administrateur et ses filtres.
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `login_failed` | Repérer les tentatives de connexion échouées sans stocker les identifiants saisis ni les mots de passe |
+| `archive` | Identifier qui a retiré un élément des listes, quelle cible et à quelle date |
+| `purge` | Conserver la trace d’un effacement définitif même après disparition de la cible |
 
 ---
 

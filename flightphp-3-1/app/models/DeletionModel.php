@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/AuditLogModel.php';
+
 /** Suppressions des entités gérées par les écrans : clients, produits et commandes. */
 class DeletionModel
 {
@@ -60,9 +62,17 @@ class DeletionModel
             throw new RuntimeException('La suppression est réservée au gestionnaire ou à l’administrateur.', 403);
         }
         $table = $this->table($type);
-        $stmt = $this->db->prepare("UPDATE $table SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
-        $stmt->execute([$id]);
-        if ($stmt->rowCount() !== 1) throw new RuntimeException('Élément introuvable ou déjà supprimé.', 404);
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare("UPDATE $table SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL");
+            $stmt->execute([$id]);
+            if ($stmt->rowCount() !== 1) throw new RuntimeException('Élément introuvable ou déjà supprimé.', 404);
+            (new AuditLogModel($this->db))->record('archive', (int) $actor['id'], $table, $id);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     public function findDeleted(string $type, int $id): ?array
@@ -114,6 +124,7 @@ class DeletionModel
             $stmt = $this->db->prepare("DELETE FROM $table WHERE id = ? AND deleted_at IS NOT NULL");
             $stmt->execute([$id]);
             if ($stmt->rowCount() !== 1) throw new RuntimeException('Cet élément a changé. Rechargez la corbeille.', 409);
+            (new AuditLogModel($this->db))->record('purge', (int) $actor['id'], $table, $id);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();

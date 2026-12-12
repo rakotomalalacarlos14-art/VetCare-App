@@ -560,5 +560,22 @@ php tests/audit-log.php
 ```
 
 Les 19 contrôles couvrent les actions admises, les valeurs refusées, les références,
-la conservation des traces et la migration répétée. L'enregistrement automatique
-dans les actions et l'écran `/admin/journal` restent à réaliser.
+la conservation des traces et la migration répétée.
+
+Les connexions échouées et les suppressions sont désormais reliées au journal.
+Une connexion refusée ne stocke ni l'adresse saisie ni le mot de passe : seul
+l'identifiant du compte visé est conservé s'il existe, avec un acteur inconnu.
+Une connexion réussie ou un POST refusé par CSRF ne crée pas d'événement
+`login_failed`. Les suppressions enregistrent l'acteur authentifié et la cible.
+La suppression et sa trace partagent une transaction ; si l'écriture du journal
+échoue, l'élément et ses lignes éventuelles restent présents. Les actions refusées
+ne sont pas enregistrées comme des suppressions réussies.
+
+```bash
+php tests/audit-actions.php
+```
+
+Ces 28 contrôles vérifient les appels de connexion et de suppression, les refus,
+l'absence de secrets et l'annulation d'une suppression si le journal échoue.
+Ils utilisent une base en mémoire et le contrôleur de connexion sans serveur HTTP.
+Les changements de rôle et l'écran `/admin/journal` restent à réaliser.
