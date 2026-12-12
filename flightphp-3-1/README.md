@@ -89,7 +89,7 @@ APP_URL=http://localhost:8080 php -S localhost:8080 -t public
 
 Seule l'empreinte SHA-256 des jetons est enregistrée dans la base (`password_resets`, `email_verifications`) : le lien complet n'existe que dans l'e-mail.
 
-## Démonstration (étape 10)
+## Démonstration
 
 Avant de commencer, remettre la base à zéro (les données actuelles sont perdues), puis lancer le serveur :
 
@@ -98,7 +98,7 @@ php database/init.php --reset
 php -S localhost:8000 -t public
 ```
 
-Avec ces données, les montants attendus sont ceux indiqués ci-dessous.
+Avec ces données, les montants attendus sont ceux indiqués ci-dessous. Les e-mails (vérification, mot de passe oublié) se lisent avec `tail -n 20 storage/mails.log` dans un second terminal.
 
 | # | Compte | Faire | Résultat attendu |
 | --- | --- | --- | --- |
@@ -110,6 +110,8 @@ Avec ces données, les montants attendus sont ceux indiqués ci-dessous.
 | 6 | `gestionnaire@example.com` | Fiche du même client › **Supprimer** › **Confirmer la suppression**. Puis ouvrir la commande de l'étape 3. | Une page de confirmation, puis « ✔ L'élément a été supprimé de la liste ». Le client n'est plus dans la liste, mais la commande reste lisible, avec le client marqué « (archivé) ». |
 | 7 | `gestionnaire@example.com` | **Tableau de bord** (« Ce mois »), puis clic sur le chiffre d'affaires. | **54 000 Ar** sur le tableau de bord, et « 1 commande trouvée, montant total : 54 000 Ar » dans la liste ouverte. |
 | 8 | Nouveau compte | **Profil** (clic sur son nom) › Changer mon mot de passe, d'abord avec un ancien mot de passe faux, puis avec le bon. Se reconnecter. | D'abord « L'ancien mot de passe est incorrect », puis « ✔ Votre mot de passe a été modifié ». La connexion marche avec le nouveau mot de passe. |
+| 9 | Nouveau compte | **Profil** : nouvelle adresse e-mail **sans** remplir « Mot de passe actuel », puis avec le mot de passe. Regarder `storage/mails.log`, ouvrir le lien envoyé à la nouvelle adresse. Se déconnecter et se reconnecter avec la nouvelle adresse. | D'abord « saisissez votre mot de passe actuel ». Ensuite « Changement en attente », deux e-mails : le lien vers la nouvelle adresse et un avertissement à l'ancienne. Après le lien, « ✔ Votre adresse e-mail … est confirmée » ; la connexion marche avec la nouvelle adresse, plus avec l'ancienne. |
+| 10 | Visiteur | **Connexion › Mot de passe oublié ?** : d'abord `inconnu@example.com`, puis `gestionnaire@example.com`. Ouvrir le lien de `storage/mails.log`, choisir un nouveau mot de passe, puis rouvrir le même lien. | Le même message les deux fois (« Si un compte existe… »), mais un seul e-mail, pour le gestionnaire. Puis « ✔ Votre mot de passe a été changé » ; la connexion marche avec le nouveau. Le lien rouvert affiche « Ce lien … a déjà servi ». |
 
 Mot de passe des comptes de démonstration : `password`.
 
