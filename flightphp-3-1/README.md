@@ -535,3 +535,155 @@ Tests autonomes du schéma et de la migration (sur des bases temporaires) :
 ```bash
 php tests/order-statuses.php
 ```
+
+
+## Journal des actions sensibles (niveau 3, étape 3 — en cours)
+
+La première partie ajoute la table `audit_logs` et `AuditLogModel`. Seuls les codes
+`login_failed`, `archive`, `purge` et `role_changed`, des identifiants et une date UTC
+sont enregistrables. Le modèle ne reçoit aucun texte de formulaire, e-mail,
+mot de passe ou jeton. Une cible supprimée définitivement garde sa référence dans
+le journal ; l'effacement éventuel d'un acteur laisse une trace avec acteur inconnu.
+
+Pour mettre à jour une base existante depuis `flightphp-3-1/`, sans la recréer :
+
+```bash
+php database/migrate-audit.php
+```
+
+La migration peut être relancée et conserve les données. Une base neuve reçoit
+la table via `schema.sql`. Aucun événement de démonstration n'est ajouté au seed.
+Test autonome sur SQLite en mémoire :
+
+```bash
+php tests/audit-log.php
+```
+
+Les 19 contrôles couvrent les actions admises, les valeurs refusées, les références,
+la conservation des traces et la migration répétée.
+
+Les connexions échouées et les suppressions sont désormais reliées au journal.
+Une connexion refusée ne stocke ni l'adresse saisie ni le mot de passe : seul
+l'identifiant du compte visé est conservé s'il existe, avec un acteur inconnu.
+Une connexion réussie ou un POST refusé par CSRF ne crée pas d'événement
+`login_failed`. Les suppressions enregistrent l'acteur authentifié et la cible.
+La suppression et sa trace partagent une transaction ; si l'écriture du journal
+échoue, l'élément et ses lignes éventuelles restent présents. Les actions refusées
+ne sont pas enregistrées comme des suppressions réussies.
+
+```bash
+php tests/audit-actions.php
+```
+
+Ces 28 contrôles vérifient les appels de connexion et de suppression, les refus,
+l'absence de secrets et l'annulation d'une suppression si le journal échoue.
+Ils utilisent une base en mémoire et le contrôleur de connexion sans serveur HTTP.
+Les changements de rôle et l'écran `/admin/journal` sont décrits ci-dessous.
+
+
+### Changer un rôle et conserver une trace
+
+Le profil ignore toujours les champs de rôle envoyés par le navigateur. Pour
+l'administration locale, depuis `flightphp-3-1/` :
+
+```text
+php bin/change-role.php ID_ADMIN ID_COMPTE ROLE
+```
+
+Valeurs de `ROLE` : `utilisateur`, `gestionnaire` ou `administrateur`.
+
+Exemple sur une base de démonstration :
+
+```bash
+php bin/change-role.php 3 1 gestionnaire
+```
+
+Cet outil nécessite un accès local au serveur. L'identifiant administrateur fourni
+sert à vérifier les droits en base et à attribuer la trace ; il ne remplace pas une
+authentification. Aucun écran ni route Web de changement de rôle n'est ajouté.
+La commande utilise la base configurée par `VETCARE_DB`, sinon la base du projet.
+Exécuter d'abord `php database/migrate-audit.php` sur une base existante.
+
+Seul un administrateur peut changer un rôle. Le dernier administrateur ne peut
+pas être rétrogradé. Un rôle inchangé ne produit aucune trace. Le rôle et l'événement
+`role_changed` sont validés dans la même transaction : une erreur du journal annule
+le changement. Les mises à jour SQL manuelles contournent cet outil et ne sont pas
+journalisées ; utiliser la commande pour administrer les rôles.
+
+```bash
+php tests/audit-roles.php
+```
+
+Ces 19 contrôles couvrent les droits, les rôles invalides, l'absence de doublons,
+la protection du dernier administrateur et l'annulation en cas d'échec du journal.
+L'écran du journal, sa pagination et ses filtres sont décrits ci-dessous.
+
+
+### Consulter le journal (administrateur)
+
+Le menu **Journal** ouvre `/admin/journal`, protégé côté serveur par le rôle
+administrateur et la vérification de l'adresse e-mail. Un visiteur est renvoyé à
+la connexion ; un utilisateur ou gestionnaire vérifié reçoit un refus 403.
+La page est en lecture seule et affiche 20 événements par page, du plus récent
+au plus ancien (identifiant décroissant lorsque les dates sont identiques).
+
+Les filtres GET sont combinables :
+
+- `action` : un des quatre codes du journal ;
+- `user` : identifiant de l'acteur ou du compte ciblé par l'action ;
+- `date` : jour au format `AAAA-MM-JJ`, en UTC.
+
+La date et l'heure affichées sont également en UTC. Exemple :
+`/admin/journal?action=archive&user=3&date=2026-12-12`.
+Les liens de pagination conservent les filtres. Une page trop grande est ramenée
+à la dernière page disponible ; un filtre invalide produit une réponse 422 et
+un message de correction. Un journal vide ou sans résultat affiche une consigne.
+Les cibles restent désignées par leur type et identifiant, même après une purge.
+Le nom affiché de l'acteur est son nom actuel en base ; il est échappé en HTML.
+
+```bash
+php tests/audit-list.php
+```
+
+Les 25 contrôles couvrent les filtres, leurs combinaisons, les limites de dates,
+l'ordre, la pagination et les entrées invalides. Les essais HTTP sur une base
+temporaire totalisent 22 contrôles réussis (accès, rendu, filtres, pagination,
+échappement HTML). La vérification finale est détaillée ci-dessous.
+
+
+### Bilan de validation de l'étape 3 (12/12/26)
+
+L'étape est terminée. Les 13 suites autonomes ci-dessous totalisent **615 contrôles
+PHP réussis**, dont **91 pour le journal**. Les deux suites de compte passent
+également (31 contrôles du mot de passe oublié et 46 de vérification d'e-mail).
+Tous les fichiers PHP de l'application, des scripts et des tests passent le contrôle
+de syntaxe.
+
+Depuis `flightphp-3-1/`, pour relancer les suites autonomes sans serveur :
+
+```bash
+for test in navigation form-history deletions trash purge order-statuses order-write order-read order-transitions audit-log audit-actions audit-roles audit-list; do
+    php "tests/$test.php" || exit 1
+done
+```
+
+Les essais HTTP sur base temporaire totalisent **34 contrôles réussis** : droits,
+filtres, pagination, valeurs invalides, échappement HTML, puis enregistrement réel
+d'une connexion échouée, d'un archivage et d'une purge. La commande locale de rôle
+produit sa trace ; la cible reste affichable après purge. Des sentinelles envoyées
+comme mot de passe, jeton et adresse e-mail de client sont absentes des lignes
+stockées dans le journal et de leur affichage. Aucun correctif supplémentaire
+n'a été nécessaire lors de cette validation.
+
+Pour démontrer le journal sur une base de démonstration :
+
+1. Effectuer une tentative de connexion avec un mauvais mot de passe.
+2. Se connecter comme administrateur, puis créer un client sans animal ni commande.
+3. Archiver ce client, puis le supprimer définitivement depuis la corbeille.
+4. Ouvrir **Journal** et retrouver les événements avec le filtre d'action.
+5. Exécuter la commande locale de changement de rôle, puis rechercher
+   `role_changed` dans le journal.
+6. Vérifier le refus d'accès avec un compte utilisateur ou gestionnaire.
+
+Les changements SQL manuels restent hors de ce parcours de journalisation ;
+utiliser les actions de l'application et la commande dédiée pour les rôles.

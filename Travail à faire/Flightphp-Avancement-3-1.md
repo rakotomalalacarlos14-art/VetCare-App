@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 12/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 12/12/26 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | Terminé | 12/12/26 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -122,19 +122,73 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 12/12/26 | 4124 |
+| Connexions échouées enregistrées | [x] | 12/12/26 | 4124 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 12/12/26 | 4124 |
+| Changements de rôle enregistrés | [x] | 12/12/26 | 4124 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 12/12/26 | 4124 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 12/12/26 | 4124 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 12/12/26 | 4124 |
+
+Partie 1 : table `audit_logs`, modèle `AuditLogModel` et migration pour les bases
+existantes ajoutés. Le journal conserve le code d'action, l'acteur éventuel, le type
+et l'identifiant de la cible, et la date UTC. Aucun champ de contenu libre.
+Les références des cibles restent après leur suppression définitive.
+Vérification : 19 contrôles du journal et 380 contrôles de régression réussis ;
+migration exécutée deux fois sur une base temporaire sans erreur.
+L'enregistrement dans les actions et l'écran administrateur sont traités dans les parties suivantes.
+
+Partie 2 : connexions échouées et suppressions reliées au journal. Un échec de
+connexion garde seulement l'identifiant du compte visé s'il existe ; l'acteur reste
+inconnu. Les suppressions réussies conservent l'acteur et la cible. Suppression et
+trace sont validées ensemble ; un échec du journal annule aussi la suppression.
+Les refus d'autorisation et les suppressions bloquées ne créent pas de trace de succès.
+Vérification : 28 contrôles des actions, 19 du modèle de journal et 400 contrôles
+de régression réussis ; syntaxe des trois fichiers PHP modifiés vérifiée.
+Restent les changements de rôle, l'écran administrateur et ses filtres.
+
+Partie 3 : ajout d'une commande locale de changement de rôle, car le profil
+ne permet pas cette opération. Le modèle relit en base le rôle de l'administrateur
+indiqué et valide le nouveau rôle. Changement et trace sont enregistrés dans une
+transaction commune. Un rôle identique ne crée pas de trace ; le dernier
+administrateur ne peut pas perdre son rôle. La commande est réservée à
+l'opérateur ayant déjà accès au serveur ; elle n'est pas une authentification Web.
+Vérification : 19 contrôles des rôles, 447 contrôles précédents et 6 parcours
+de la commande locale sur base temporaire réussis. Restent l'écran du journal,
+sa pagination, ses filtres et la validation finale de l'étape 3.
+
+Partie 4 : écran `/admin/journal` réservé à l'administrateur, accessible depuis
+le menu. Liste de 20 événements par page, triés par date puis identifiant
+décroissants, avec filtres combinables par action, utilisateur et jour UTC.
+Le filtre utilisateur retrouve l'acteur ou le compte ciblé. Les liens de pagination
+conservent les filtres ; les valeurs invalides sont refusées avec un message.
+Vérification : 25 contrôles des filtres et de la pagination, 466 contrôles
+précédents et 22 contrôles HTTP sur base temporaire réussis, dont les refus 403
+pour les deux rôles non administrateurs et l'échappement HTML du nom de l'acteur.
+La vérification finale est détaillée ci-dessous.
+
+Partie 5 : vérification finale du 12/12/26. Les 13 suites autonomes totalisent
+615 contrôles PHP réussis, dont 91 dédiés au journal. Les tests de compte existants
+passent également : 31 contrôles de réinitialisation et 46 de vérification d'e-mail.
+Les 34 contrôles HTTP sur base temporaire couvrent les accès, filtres, pagination,
+valeurs invalides et l'échappement HTML, puis la création réelle des traces de
+connexion échouée, d'archivage et de purge. La commande locale produit la trace
+du changement de rôle ; la cible purgée reste consultable dans le journal.
+Des valeurs sentinelles soumises comme mot de passe, jeton et e-mail de client
+sont absentes des lignes du journal et de leur affichage. La syntaxe PHP est valide.
+Aucun correctif supplémentaire nécessaire ; l'étape 3 est terminée.
+
+Limite : les modifications SQL directes contournent les modèles et ne sont pas
+journalisées. Pour changer un rôle, utiliser la commande locale prévue.
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `login_failed` | Repérer les tentatives de connexion échouées sans stocker les identifiants saisis ni les mots de passe |
+| `archive` | Identifier qui a retiré un élément des listes, quelle cible et à quelle date |
+| `purge` | Conserver la trace d’un effacement définitif même après disparition de la cible |
+| `role_changed` | Identifier l’administrateur à l’origine d’un changement de droits et le compte concerné |
 
 ---
 
@@ -163,7 +217,7 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 | Jeton de réinitialisation déjà utilisé | Refusé | Réussi : page 400 « Ce lien a déjà servi », le mot de passe reste celui choisi ; les autres liens du compte sont annulés ; 5 envois simultanés du même lien : 1 seul réussit |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Réussi : texte identique, mot pour mot, pour une adresse connue et inconnue ; aucun e-mail ni jeton créé pour l'adresse inconnue |
 | Plusieurs demandes rapprochées | Limite appliquée | Réussi : 3 e-mails au plus en 15 minutes ; la 4ᵉ demande (et la même adresse en majuscules) n'envoie rien et affiche le même message ; 16 minutes plus tard, une demande est de nouveau acceptée |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | Réussi : accès direct à `/admin/journal` refusé avec 403 pour les comptes utilisateur et gestionnaire ; accès administrateur accepté (HTTP sur base temporaire) |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
 **Autres tests réalisés :**

@@ -9,6 +9,7 @@ ini_set('log_errors', '1');
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/helpers.php';
+require_once __DIR__ . '/../app/models/AuditLogModel.php';
 require __DIR__ . '/../app/models/ClientModel.php';
 require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/ProductModel.php';
@@ -24,6 +25,7 @@ require __DIR__ . '/../app/controllers/ProfileController.php';
 require __DIR__ . '/../app/controllers/OrderController.php';
 require __DIR__ . '/../app/controllers/DeletionController.php';
 require __DIR__ . '/../app/controllers/DashboardController.php';
+require __DIR__ . '/../app/controllers/AuditLogController.php';
 
 // Session : garde l'utilisateur connecté et les messages de succès/erreur.
 // Cookie inaccessible au JavaScript (HttpOnly) et non envoyé depuis un autre site (SameSite=Lax).
@@ -146,6 +148,9 @@ foreach (array_keys(DeletionModel::TYPES) as $type) {
         $deletions->archive($type, $id);
     }));
 }
+
+// Journal en lecture seule : administrateur uniquement.
+Flight::route('GET /admin/journal', allow('administrateur', [new AuditLogController(), 'index']));
 
 // Consultation de la corbeille : administrateur uniquement.
 Flight::route('GET /corbeille', allow('administrateur', [$deletions, 'trash']));

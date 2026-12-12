@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/AuditLogModel.php';
+
 class UserModel
 {
     /**
@@ -17,6 +19,38 @@ class UserModel
 
     public function __construct(private PDO $db)
     {
+    }
+
+    /** Change un rôle depuis un outil d'administration ; le profil n'appelle jamais cette méthode. */
+    public function changeRole(int $targetId, string $role, int $actorId): bool
+    {
+        if (!in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)) {
+            throw new RuntimeException('Rôle invalide.', 422);
+        }
+        $this->db->beginTransaction();
+        try {
+            // Le rôle de l'acteur est relu en base, pas reçu comme une valeur de formulaire.
+            $actor = $this->findById($actorId);
+            if ($actor === null || $actor['role'] !== 'administrateur') {
+                throw new RuntimeException('Changement de rôle réservé à l’administrateur.', 403);
+            }
+            $target = $this->findById($targetId);
+            if ($target === null) throw new RuntimeException('Compte introuvable.', 404);
+            if ($target['role'] === $role) {
+                $this->db->commit();
+                return false;
+            }
+            if ($target['role'] === 'administrateur' && (int) $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'administrateur'")->fetchColumn() <= 1) {
+                throw new RuntimeException('Le dernier administrateur doit conserver son rôle.', 409);
+            }
+            $this->db->prepare('UPDATE users SET role = ? WHERE id = ?')->execute([$role, $targetId]);
+            (new AuditLogModel($this->db))->record('role_changed', $actorId, 'users', $targetId);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     /** Un utilisateur par son id (sans le hash du mot de passe), ou null. */
