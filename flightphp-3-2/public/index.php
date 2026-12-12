@@ -154,6 +154,8 @@ Flight::route('GET /admin/journal', allow('administrateur', [new AuditLogControl
 
 // Consultation de la corbeille : administrateur uniquement.
 Flight::route('GET /corbeille', allow('administrateur', [$deletions, 'trash']));
+Flight::route('GET /corbeille/@type/@id:[0-9]+/restaurer', allow('administrateur', [$deletions, 'confirmRestore']));
+Flight::route('POST /corbeille/@type/@id:[0-9]+/restaurer', allow('administrateur', [$deletions, 'restore']));
 Flight::route('GET /corbeille/@type/@id:[0-9]+/supprimer', allow('administrateur', [$deletions, 'confirmPurge']));
 Flight::route('POST /corbeille/@type/@id:[0-9]+/supprimer', allow('administrateur', [$deletions, 'purge']));
 

@@ -55,10 +55,10 @@ les dates de fin seront renseignées après validation.
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 12/12/26 | 4124 |
-| Restauration d'un élément | [ ] | … | … |
+| Restauration d'un élément | [x] | 12/12/26 | 4124 |
 | Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 12/12/26 | 4124 |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Restauration et suppression définitive écrites dans le journal | [x] | 12/12/26 | 4124 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 12/12/26 | 4124 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -74,8 +74,18 @@ dans le modèle, du code `restore` dans le journal et d’une migration qui pré
 les événements existants. Restauration et trace utilisent la même transaction.
 Vérification : 21 contrôles de restauration et 519 contrôles de régression réussis ;
 migration relancée deux fois sur une base temporaire du niveau 3-1.
-Le bouton de restauration et les essais HTTP restent à réaliser ; les cases
-correspondantes seront cochées après cette intégration.
+Le bouton de restauration et les essais HTTP sont réalisés dans la partie suivante.
+
+Partie 2 : lien Restaurer dans la corbeille, page de confirmation et routes GET/POST
+réservées à l’administrateur. Le POST exige un jeton CSRF et redirige en 303 vers
+la page de corbeille mémorisée. Les erreurs de références sont expliquées ;
+les noms sont échappés et une restauration réussie affiche un message de succès.
+Le journal permet de filtrer les restaurations.
+Vérification : 664 contrôles PHP autonomes et 31 contrôles HTTP sur copie et base
+temporaires réussis, dont les accès directs non autorisés, le CSRF, l’absence de
+mutation en GET, les références archivées, la conservation du statut et du total,
+et l’absence de doublon après nouvel envoi.
+Reste la vérification finale de l’étape 1 avant de renseigner sa date de fin.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 

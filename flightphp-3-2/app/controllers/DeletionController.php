@@ -23,7 +23,7 @@ class DeletionController
     {
         if (!in_array($error->getCode(), [403, 404, 409, 422], true)) throw $error;
         Flight::halt($error->getCode(), page('deletions/error', [
-            'title' => 'Suppression impossible', 'message' => $error->getMessage(),
+            'title' => 'Action impossible', 'message' => $error->getMessage(),
         ]));
     }
 
@@ -58,6 +58,36 @@ class DeletionController
         }
         flash('success', 'L’élément a été supprimé de la liste. Ses données sont conservées.');
         Flight::redirect(back_to_list('/' . $type), 303);
+    }
+
+    public function confirmRestore(string $type, string $id): void
+    {
+        try {
+            $item = $this->model()->findDeleted($type, (int) $id);
+            if ($item === null) {
+                Flight::notFound();
+                return;
+            }
+        } catch (RuntimeException $e) {
+            $this->fail($e);
+            return;
+        }
+        render('deletions/restore', [
+            'title' => 'Restaurer : ' . $item['name'], 'type' => $type, 'item' => $item,
+        ]);
+    }
+
+    public function restore(string $type, string $id): void
+    {
+        csrf_check();
+        try {
+            $this->model()->restore($type, (int) $id, current_user());
+        } catch (RuntimeException $e) {
+            $this->fail($e);
+            return;
+        }
+        flash('success', 'L’élément a été restauré. Les autres éléments liés restent dans leur état actuel.');
+        Flight::redirect(back_to_list('/corbeille'), 303);
     }
 
     public function confirmPurge(string $type, string $id): void

@@ -771,8 +771,8 @@ explications ensemble avant sa présentation.
 ## Niveau 3, partie 2 — restauration (en cours)
 
 Cette version reprend le niveau 3-1 validé dans un dossier distinct. La première
-partie ajoute `DeletionModel::restore()` et le code `restore` du journal. Le bouton
-de restauration n'est pas encore ajouté : l'interface viendra dans la partie suivante.
+partie ajoute `DeletionModel::restore()` et le code `restore` du journal. Le parcours
+de restauration dans la corbeille est décrit ci-dessous.
 
 La restauration est réservée à l'administrateur, comme la consultation de la
 corbeille. Elle ne restaure que l'élément demandé. Restaurer un client ne restaure
@@ -803,3 +803,31 @@ php tests/restoration.php
 
 Résultat : 21 contrôles de restauration et 519 contrôles de régression réussis.
 La migration a aussi été exécutée deux fois sur une base temporaire du niveau 3-1.
+
+
+### Restaurer depuis la corbeille
+
+En tant qu’administrateur, ouvrir **Corbeille**, puis **Restaurer** sur un élément.
+La page rappelle les règles et propose **Confirmer la restauration** ou **Annuler**.
+Le GET ne modifie rien ; seul le POST avec un jeton CSRF valide effectue l’action.
+Les routes `/corbeille/TYPE/ID/restaurer` sont protégées côté serveur : visiteur
+redirigé à la connexion, utilisateur et gestionnaire refusés (403).
+
+Après succès, une redirection 303 ramène à la page de corbeille mémorisée avec
+un message. La pagination est recalculée si le nombre de pages a diminué. Une
+référence archivée produit un message expliquant ce qui doit être restauré d’abord
+(409). Un élément absent, déjà restauré ou un type inconnu est refusé (404), sans
+nouvelle trace. Le journal administrateur propose l’action **Restauration** dans
+son filtre. La suppression définitive garde son parcours distinct.
+
+Test HTTP autonome (dépendances Composer installées, port 8096 libre) :
+
+```bash
+php tests/restoration-http.php
+```
+
+Le script démarre son serveur avec une base et un journal d’e-mails temporaires,
+puis les supprime. Les **31 contrôles HTTP** et les **664 contrôles PHP autonomes**
+exécutés passent : accès, CSRF, confirmation, échappement HTML, contexte de retour,
+références, conservation des données, trace et absence de doublon. La vérification
+finale de l’étape 1 reste à réaliser.
