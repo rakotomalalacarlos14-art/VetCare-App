@@ -82,6 +82,68 @@ class AuthController
         Flight::redirect('/mot-de-passe-oublie', 303);
     }
 
+    /** Messages affichés quand un lien de réinitialisation ne peut pas servir. */
+    private const RESET_ERRORS = [
+        'inconnu' => "Ce lien de réinitialisation n'est pas valide. Vérifiez que vous avez copié l'adresse en entier.",
+        'expire'  => 'Ce lien de réinitialisation a expiré : il ne reste valable que ' . PasswordResetModel::LIFETIME_MINUTES . ' minutes.',
+        'utilise' => 'Ce lien de réinitialisation a déjà servi : chaque lien ne fonctionne qu\'une fois.',
+    ];
+
+    /** GET /reinitialiser-mot-de-passe?jeton=… */
+    public function showReset(): void
+    {
+        // L'adresse contient le jeton : le navigateur ne doit pas la transmettre aux autres sites.
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+
+        $state = form_error_state('/reinitialiser-mot-de-passe');
+        $token = $state['data']['jeton'] ?? Flight::request()->query['jeton'] ?? '';
+        $token = is_string($token) ? $token : '';
+        $check = (new PasswordResetModel(Flight::db()))->check($token);
+
+        if ($check['status'] !== 'ok') {
+            Flight::response()->status(400);
+            render('auth/reset', ['title' => 'Nouveau mot de passe', 'linkError' => self::RESET_ERRORS[$check['status']], 'token' => '', 'errors' => []]);
+            return;
+        }
+        render('auth/reset', ['title' => 'Nouveau mot de passe', 'linkError' => null, 'token' => $token, 'errors' => $state['errors'] ?? []]);
+    }
+
+    /** POST /reinitialiser-mot-de-passe : enregistre le nouveau mot de passe. */
+    public function reset(): void
+    {
+        csrf_check();
+        Flight::response()->header('Referrer-Policy', 'no-referrer');
+
+        $token = $this->input('jeton');
+        $password = $this->input('password', false);
+        $confirm = $this->input('password_confirm', false);
+        $resets = new PasswordResetModel(Flight::db());
+        $check = $resets->check($token);
+
+        if ($check['status'] !== 'ok') {
+            Flight::response()->status(400);
+            render('auth/reset', ['title' => 'Nouveau mot de passe', 'linkError' => self::RESET_ERRORS[$check['status']], 'token' => '', 'errors' => []]);
+            return;
+        }
+
+        $errors = $this->model()->validateNewPassword($password, $confirm);
+        if ($errors !== []) {
+            // Le jeton reste dans la session (jamais les mots de passe), pas dans l'adresse de redirection.
+            form_error_redirect('/reinitialiser-mot-de-passe', ['jeton' => $token], $errors);
+            return;
+        }
+
+        if (!$resets->resetPassword($check['reset'], $password)) {
+            Flight::response()->status(400);
+            render('auth/reset', ['title' => 'Nouveau mot de passe', 'linkError' => self::RESET_ERRORS['utilise'], 'token' => '', 'errors' => []]);
+            return;
+        }
+
+        forget_form_errors('/reinitialiser-mot-de-passe');
+        flash('success', 'Votre mot de passe a été changé. Vous pouvez maintenant vous connecter.');
+        Flight::redirect('/connexion', 303);
+    }
+
     /** GET /inscription */
     public function showRegister(): void
     {

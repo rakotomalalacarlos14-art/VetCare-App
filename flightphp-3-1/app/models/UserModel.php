@@ -59,6 +59,16 @@ class UserModel
         return [];
     }
 
+    /** Nouveau mot de passe saisi deux fois (page « mot de passe oublié »). */
+    public function validateNewPassword(string $password, string $confirm): array
+    {
+        $errors = $this->passwordRules('password', $password);
+        if ($confirm !== $password) {
+            $errors['password_confirm'] = 'Les deux mots de passe ne sont pas identiques.';
+        }
+        return $errors;
+    }
+
     /** Vérifie le formulaire d'inscription. Retourne les erreurs par champ (vide = valide). */
     public function validateRegistration(array $data): array
     {

@@ -68,6 +68,8 @@ Flight::route('GET /connexion', guest_only([$auth, 'showLogin']));
 Flight::route('POST /connexion', guest_only([$auth, 'login']));
 Flight::route('GET /mot-de-passe-oublie', guest_only([$auth, 'showForgot']));
 Flight::route('POST /mot-de-passe-oublie', guest_only([$auth, 'sendForgot']));
+Flight::route('GET /reinitialiser-mot-de-passe', guest_only([$auth, 'showReset']));
+Flight::route('POST /reinitialiser-mot-de-passe', guest_only([$auth, 'reset']));
 Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
 Flight::route('POST /inscription', guest_only([$auth, 'register']));
 Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
