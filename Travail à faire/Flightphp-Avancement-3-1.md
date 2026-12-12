@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 12/12/26 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 12/12/26 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -89,16 +89,32 @@ S'il ne sert qu'une fois, quelqu'un qui le retrouve après usage ne peut pas cha
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 12/12/26 | 4172 |
+| Lien de vérification envoyé à l'inscription | [x] | 12/12/26 | 4172 |
+| Renvoi possible du lien | [x] | 12/12/26 | 4172 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 12/12/26 | 4172 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 12/12/26 | 4172 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 12/12/26 | 4172 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Un compte dont l'adresse n'est pas vérifiée peut se connecter, mais il n'a accès qu'à la page « Vérifiez votre adresse e-mail » (avec le bouton « Renvoyer le lien »), à son profil et à la déconnexion. Les clients, produits, commandes, le tableau de bord et la corbeille sont bloqués.
+
+Pourquoi : les fiches clients contiennent des données personnelles (nom, téléphone, adresse). Une personne pourrait créer un compte avec l'adresse de quelqu'un d'autre ; tant qu'elle n'a pas prouvé que l'adresse est la sienne, elle ne doit rien voir. Le profil reste ouvert pour corriger une adresse mal tapée.
+
+Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaque route : taper l'adresse d'une page à la main ou envoyer un formulaire directement ne le contourne pas. Le menu n'affiche plus les pages bloquées.
+
+**Autres choix :**
+- lien valable **24 heures**, à usage unique, jeton haché (SHA-256) comme à l'étape 1. Il dure plus longtemps qu'un lien de réinitialisation, car il ne donne pas accès au compte et on n'ouvre pas toujours ses e-mails tout de suite ;
+- renvoi limité à **3 liens par 15 minutes**, comme à l'étape 1 ;
+- **changement d'adresse** : il faut retaper le mot de passe actuel. Un lien part vers la nouvelle adresse, l'ancienne reste active (connexion comprise) jusqu'au clic, et un avertissement est envoyé à l'ancienne adresse. Si la nouvelle adresse est prise par un autre compte entre-temps, la confirmation est refusée ;
+- les comptes de démonstration sont déjà vérifiés dans `seed.sql`.
+
+**Source :** OWASP, *Authentication Cheat Sheet*, sections « Require Re-authentication for Sensitive Features » et « Changing A User's Registered Email Address » : <https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html>
+
+**Test :** `php tests/verification_email.php`, 46 contrôles sur une base temporaire. Le test a été relancé avec 6 erreurs ajoutées exprès dans le code : 5 sont détectées directement. La 6ᵉ (lien réutilisable) est bloquée par une deuxième protection dans la base ; en cassant les deux protections, le test échoue bien.
+
+**Point laissé ouvert :** une adresse en attente de confirmation n'est pas réservée. Quelqu'un d'autre peut s'inscrire avec elle pendant ce temps ; la confirmation est alors refusée avec un message clair.
 
 ---
 
@@ -172,6 +188,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 1 | Claude (Claude Code) | Écrire le mot de passe oublié : demande de lien, jeton haché qui expire, e-mail simulé, page du nouveau mot de passe, limite des demandes, script de test | Script `tests/mot_de_passe_oublie.php` (31 contrôles sur une base temporaire) ; 5 envois simultanés du même lien = 1 seul succès ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test ; messages comparés pour une adresse connue et inconnue | Durée de 30 minutes gardée comme choix du binôme car OWASP ne fixe pas de durée ; adresse du lien prise dans la configuration et non dans la requête ; points ouverts notés (limite par adresse, temps de réponse, sessions déjà ouvertes) |
+| 2 | Claude (Claude Code) | Écrire la vérification de l'adresse e-mail : lien à l'inscription, accès limité avant vérification, renvoi du lien, changement d'adresse confirmé par lien, script de test | Script `tests/verification_email.php` (46 contrôles sur une base temporaire) ; 6 erreurs ajoutées exprès, toutes repérées (une seule grâce à la deuxième protection) ; essais par HTTP de chaque page bloquée, même par un envoi direct | Mot de passe actuel exigé pour changer d'adresse (point ouvert de la note de recherche du niveau 2) ; le test du rôle du niveau 2 (`profil_role_test.php`) adapté, car un compte neuf doit maintenant confirmer son adresse ; guide de démonstration du README complété |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

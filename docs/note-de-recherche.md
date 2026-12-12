@@ -194,7 +194,7 @@ Pour VetCare, nous montrons le chiffre d'affaires **par jour** (ou par mois sur 
 Les modifications qui permettent de **prendre le contrôle du compte** : le **mot de passe** et l'**adresse e-mail**. Avant de les accepter, on redemande le mot de passe actuel. Ainsi, une personne qui trouve une session restée ouverte ne peut pas voler le compte.
 Un changement de nom, lui, ne demande rien de plus. Le **rôle** ne peut pas être changé par l'utilisateur lui-même : seul un administrateur le peut.
 Dans VetCare, le changement de mot de passe demande l'ancien mot de passe et un nouveau différent, saisi deux fois. Ensuite, l'identifiant de session est renouvelé (`session_regenerate_id`).
-Point laissé ouvert : le changement d'e-mail ne redemande pas encore le mot de passe actuel, alors que la source le recommande.
+Au niveau 2, le changement d'e-mail ne redemandait pas le mot de passe actuel. C'est corrigé au niveau 3-1 (`flightphp-3-1`) : il faut retaper son mot de passe, et la nouvelle adresse n'est enregistrée qu'après un clic sur le lien qui lui est envoyé.
 
 **Sources :**
 - OWASP, *Authentication Cheat Sheet*, sections « Require Re-authentication for Sensitive Features », « Change Password Feature » et « Changing A User's Registered Email Address » : <https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html>
