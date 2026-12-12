@@ -1,4 +1,4 @@
-# Suivi d'avancement du binôme : niveau 2 
+# Suivi d'avancement du binôme : niveau 2
 
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (user git) | Bolton017 |
-| ETU 1 (numéro étudiant du membre 1) | 4172 |
-| Membre 2 (user git) | carlos010 |
-| ETU 2 (numéro étudiant du membre 2) | 4124 |
-| Contexte choisi (gargote, papeterie, autre) | Clinique vétérinaire |
-| Nom du projet | VetCare |
-| Adresse du dépôt Git | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
+| Champ                                       | Valeur                                                                                                            |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Membre 1 (user git)                         | Bolton017                                                                                                         |
+| ETU 1 (numéro étudiant du membre 1)       | 4172                                                                                                              |
+| Membre 2 (user git)                         | carlos010                                                                                                         |
+| ETU 2 (numéro étudiant du membre 2)       | 4124                                                                                                              |
+| Contexte choisi (gargote, papeterie, autre) | Clinique vétérinaire                                                                                            |
+| Nom du projet                               | VetCare                                                                                                           |
+| Adresse du dépôt Git                      | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [x] Les rôles et la protection des routes fonctionnent
-- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [x] Le `README` permet de lancer le projet
+- [X] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [X] Les rôles et la protection des routes fonctionnent
+- [X] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [X] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [X] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** aucun point bloquant, tout a été retesté avant de commencer (droits par rôle, CSRF, 404, base recréée depuis les scripts). Le niveau 2 repart d'une copie du niveau 1 dans `flightphp-2/`, où seuls les statuts de commande ont été corrigés (ajout de « livrée »).
 
@@ -34,30 +34,30 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Produits et catégories | Terminé | 11/12/26 |
-| 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
-| 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
-| 4 | Formulaires complets | Terminé | 11/12/26 |
-| 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
-| 6 | Tableau de bord | Terminé | 11/12/26 |
-| 7 | Profil et paramètres | Terminé | 11/12/26 |
-| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
-| 9 | Design finalisé | Terminé | 12/12/26 |
-| 10 | Jalon final et démonstration | En cours | … |
+| #  | Étape                                         | Statut   | Date de fin |
+| -- | ---------------------------------------------- | -------- | ----------- |
+| 1  | Produits et catégories                        | Terminé | 11/12/26    |
+| 2  | Commandes et lignes de commande                | Terminé | 11/12/26    |
+| 3  | Tri, recherche et filtres                      | Terminé | 11/12/26    |
+| 4  | Formulaires complets                           | Terminé | 11/12/26    |
+| 5  | Suppression logique et suppression définitive | Terminé | 11/12/26    |
+| 6  | Tableau de bord                                | Terminé | 11/12/26    |
+| 7  | Profil et paramètres                          | Terminé | 11/12/26    |
+| 8  | Navigation et retours à l'utilisateur         | Terminé | 11/12/26    |
+| 9  | Design finalisé                               | Terminé | 12/12/26    |
+| 10 | Jalon final et démonstration                  | Terminé | 12/12/26    |
 
 ---
 
 ## Étape 1 : Produits et catégories
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 08/12/26 | 4124 |
-| Liste des produits avec leur catégorie | [x] | 11/12/26 | 4172 |
-| Détail d'un produit | [x] | 11/12/26 | 4172 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 11/12/26 | 4172 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 11/12/26 | 4172 |
+| Fonction                                                            | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Tables `Category` et `Product` ajoutées au schéma             | [x]  | 08/12/26 | 4124                                     |
+| Liste des produits avec leur catégorie                             | [x]  | 11/12/26 | 4172                                     |
+| Détail d'un produit                                                | [x]  | 11/12/26 | 4172                                     |
+| Création et modification d'un produit (prix, stock, catégorie)    | [x]  | 11/12/26 | 4172                                     |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x]  | 11/12/26 | 4172                                     |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -67,16 +67,16 @@ Chaque produit appartient à une catégorie : `category_id` est une clé étrang
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/26 | 4124 |
-| Création d'une commande avec plusieurs lignes | [x] | 11/12/26 | 4124 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/26 | 4124 |
-| Total de la commande recalculé à chaque modification des lignes | [x] | 11/12/26 | 4124 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/26 | 4124 |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 11/12/26 | 4124 |
-| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/26 | 4124 |
-| Annulation d'une commande par le gestionnaire | [x] | 11/12/26 | 4124 |
+| Fonction                                                                  | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Tables `Order` et `OrderLine` ajoutées au schéma                    | [x]  | 11/12/26 | 4124                                     |
+| Création d'une commande avec plusieurs lignes                            | [x]  | 11/12/26 | 4124                                     |
+| Prix unitaire copié dans la ligne (`unit_price`)                       | [x]  | 11/12/26 | 4124                                     |
+| Total de la commande recalculé à chaque modification des lignes         | [x]  | 11/12/26 | 4124                                     |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 11/12/26 | 4124                                     |
+| Liste et détail d'une commande avec le client et les lignes              | [x]  | 11/12/26 | 4124                                     |
+| Un utilisateur ne modifie que ses propres commandes                       | [x]  | 11/12/26 | 4124                                     |
+| Annulation d'une commande par le gestionnaire                             | [x]  | 11/12/26 | 4124                                     |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -109,13 +109,13 @@ dans le navigateur reste à réaliser par le binôme avant la démonstration.
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | 4172 |
-| Recherche textuelle avec délai de déclenchement | [x] | 11/12/26 | 4172 |
-| Filtres (statut, date, catégorie) | [x] | 11/12/26 | 4172 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | 4172 |
-| Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | 4172 |
+| Fonction                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ----------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Tri par colonne sur l'ensemble des données (côté serveur)            | [x]  | 11/12/26 | 4172                                     |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | 11/12/26 | 4172                                     |
+| Filtres (statut, date, catégorie)                                      | [x]  | 11/12/26 | 4172                                     |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 11/12/26 | 4172                                     |
+| Message clair quand aucun résultat ne correspond                       | [x]  | 11/12/26 | 4172                                     |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -129,21 +129,21 @@ Le modèle ajoute alors `AND p.category_id = :categorie` à la requête prépar�
 
 ## Étape 4 : Formulaires complets
 
-- [x] Message d'erreur affiché près du champ concerné
-- [x] Saisie conservée après une erreur
-- [x] Protection contre le double envoi (bouton désactivé ou jeton)
-- [x] Validation côté serveur au moins aussi stricte que côté client
-- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [X] Message d'erreur affiché près du champ concerné
+- [X] Saisie conservée après une erreur
+- [X] Protection contre le double envoi (bouton désactivé ou jeton)
+- [X] Validation côté serveur au moins aussi stricte que côté client
+- [X] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire | Règles de validation | Message d'erreur affiché |
-|---|---|---|
-| Client (nouveau, modifier) | Prénom et nom obligatoires, 100 caractères max ; e-mail facultatif, format valide, 254 max ; téléphone facultatif, chiffres, espaces, `+ ( ) -` avec au moins un chiffre, 30 max ; adresse facultative, 255 max | « Le prénom est obligatoire. » ; « Le nom est obligatoire. » ; « Veuillez saisir une adresse e-mail valide. » ; « Veuillez saisir un numéro de téléphone valide. » ; « Ce champ ne doit pas dépasser N caractères. » |
+| Formulaire                  | Règles de validation                                                                                                                                                                                                                                                             | Message d'erreur affiché                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client (nouveau, modifier)  | Prénom et nom obligatoires, 100 caractères max ; e-mail facultatif, format valide, 254 max ; téléphone facultatif, chiffres, espaces, `+ ( ) -` avec au moins un chiffre, 30 max ; adresse facultative, 255 max                                                             | « Le prénom est obligatoire. » ; « Le nom est obligatoire. » ; « Veuillez saisir une adresse e-mail valide. » ; « Veuillez saisir un numéro de téléphone valide. » ; « Ce champ ne doit pas dépasser N caractères. »                                                                                                                              |
 | Produit (nouveau, modifier) | Nom obligatoire, 100 max ; catégorie obligatoire et existante ; type « Produit » ou « Prestation » ; prix obligatoire, entier ≥ 0 en ariary (espaces acceptés : « 8 500 ») ; stock obligatoire pour un produit, entier ≥ 0 ; une prestation est enregistrée sans stock | « Le nom est obligatoire. » ; « Veuillez choisir une catégorie. » ; « Veuillez choisir « Produit » ou « Prestation ». » ; « Le prix est obligatoire. » ; « Le prix doit être un nombre entier positif (en ariary, sans virgule). » ; « Le stock est obligatoire pour un produit. » ; « Le stock doit être un nombre entier positif ou nul. » |
-| Inscription | Nom obligatoire, 100 max ; e-mail obligatoire, valide, 254 max, pas déjà utilisé ; mot de passe de 8 à 72 caractères ; confirmation identique ; le rôle n'est jamais lu (toujours « Utilisateur ») | « Le nom est obligatoire. » ; « L'adresse e-mail est obligatoire. » ; « Cette adresse e-mail est déjà utilisée. » ; « Le mot de passe doit contenir au moins 8 caractères. » ; « Le mot de passe ne doit pas dépasser 72 caractères. » ; « Les deux mots de passe ne sont pas identiques. » |
-| Connexion | E-mail et mot de passe obligatoires ; vérification avec `password_verify` | Un seul message neutre : « E-mail ou mot de passe incorrect. » (on ne dit pas lequel est faux, pour ne pas révéler qu'un compte existe) |
-| Profil (nom, e-mail) | Nom obligatoire, 100 max ; e-mail obligatoire, valide, 254 max, pas utilisé par un autre compte ; seuls `name` et `email` sont lus (rôle et id ignorés) | « Le nom est obligatoire. » ; « Veuillez saisir une adresse e-mail valide. » ; « Cette adresse e-mail est déjà utilisée. » |
-| Changement de mot de passe | Ancien mot de passe correct ; nouveau de 8 à 72 caractères et différent de l'ancien ; confirmation identique | « L'ancien mot de passe est incorrect. » ; « Le nouveau mot de passe doit être différent de l'ancien. » ; « Les deux mots de passe ne sont pas identiques. » |
-| Tous les formulaires | Jeton CSRF valide ; formulaires de création : jeton à usage unique (double envoi) | Page 403 « Le formulaire a expiré ou est invalide… » ; « Ce formulaire avait déjà été envoyé : le client n'a pas été créé une deuxième fois. » ; « Ce formulaire a expiré. Vérifiez les informations, puis cliquez à nouveau sur « Enregistrer ». » |
+| Inscription                 | Nom obligatoire, 100 max ; e-mail obligatoire, valide, 254 max, pas déjà utilisé ; mot de passe de 8 à 72 caractères ; confirmation identique ; le rôle n'est jamais lu (toujours « Utilisateur »)                                                                        | « Le nom est obligatoire. » ; « L'adresse e-mail est obligatoire. » ; « Cette adresse e-mail est déjà utilisée. » ; « Le mot de passe doit contenir au moins 8 caractères. » ; « Le mot de passe ne doit pas dépasser 72 caractères. » ; « Les deux mots de passe ne sont pas identiques. »                                                     |
+| Connexion                   | E-mail et mot de passe obligatoires ; vérification avec `password_verify`                                                                                                                                                                                                      | Un seul message neutre : « E-mail ou mot de passe incorrect. » (on ne dit pas lequel est faux, pour ne pas révéler qu'un compte existe)                                                                                                                                                                                                                       |
+| Profil (nom, e-mail)        | Nom obligatoire, 100 max ; e-mail obligatoire, valide, 254 max, pas utilisé par un autre compte ; seuls `name` et `email` sont lus (rôle et id ignorés)                                                                                                                    | « Le nom est obligatoire. » ; « Veuillez saisir une adresse e-mail valide. » ; « Cette adresse e-mail est déjà utilisée. »                                                                                                                                                                                                                               |
+| Changement de mot de passe  | Ancien mot de passe correct ; nouveau de 8 à 72 caractères et différent de l'ancien ; confirmation identique                                                                                                                                                                   | « L'ancien mot de passe est incorrect. » ; « Le nouveau mot de passe doit être différent de l'ancien. » ; « Les deux mots de passe ne sont pas identiques. »                                                                                                                                                                                              |
+| Tous les formulaires        | Jeton CSRF valide ; formulaires de création : jeton à usage unique (double envoi)                                                                                                                                                                                               | Page 403 « Le formulaire a expiré ou est invalide… » ; « Ce formulaire avait déjà été envoyé : le client n'a pas été créé une deuxième fois. » ; « Ce formulaire a expiré. Vérifiez les informations, puis cliquez à nouveau sur « Enregistrer ». »                                                                                        |
 
 Chaque erreur s'affiche sous le champ concerné, et un résumé en haut du formulaire (« ✖ N champs à corriger ») donne un lien vers chaque champ. Les mêmes limites sont appliquées par le navigateur (`required`, `maxlength`, `minlength`) et par le serveur, car elles viennent des mêmes constantes. Le script `php tests/formulaires_test.php` vérifie tout cela, en envoyant aussi des données qui contournent le navigateur.
 
@@ -151,11 +151,11 @@ Chaque erreur s'affiche sous le champ concerné, et un résumé en haut du formu
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [x] Champ `deleted_at` présent sur les entités concernées
-- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [x] Les listes et les recherches ignorent les lignes supprimées
-- [x] Suppression définitive réservée à l'administrateur
-- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [X] Champ `deleted_at` présent sur les entités concernées
+- [X] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [X] Les listes et les recherches ignorent les lignes supprimées
+- [X] Suppression définitive réservée à l'administrateur
+- [X] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -189,19 +189,18 @@ relevée pendant le parcours HTTP. Les README contiennent les commandes des test
 et le scénario de démonstration manuelle. La base du projet est restée intacte ;
 aucune migration ni réinitialisation n'est nécessaire.
 
-
 ---
 
 ## Étape 6 : Tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Commandes du jour | [x] | 11/12/26 | 4172 |
-| Chiffre d'affaires | [x] | 11/12/26 | 4172 |
-| Commandes en attente | [x] | 11/12/26 | 4172 |
-| Choix de la période | [x] | 11/12/26 | 4172 |
-| Graphique d'évolution adapté à la donnée | [x] | 11/12/26 | 4172 |
-| Totaux identiques à ceux des listes | [x] | 11/12/26 | 4172 |
+| Fonction                                     | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Commandes du jour                            | [x]  | 11/12/26 | 4172                                     |
+| Chiffre d'affaires                           | [x]  | 11/12/26 | 4172                                     |
+| Commandes en attente                         | [x]  | 11/12/26 | 4172                                     |
+| Choix de la période                         | [x]  | 11/12/26 | 4172                                     |
+| Graphique d'évolution adapté à la donnée | [x]  | 11/12/26 | 4172                                     |
+| Totaux identiques à ceux des listes         | [x]  | 11/12/26 | 4172                                     |
 
 **Type de graphique choisi et justification :** un graphique en barres. Le chiffre d'affaires est un total par jour : chaque barre est une quantité séparée, et on compare facilement les hauteurs car l'axe commence à 0. Une courbe ferait croire qu'il existe des valeurs entre deux jours, et un camembert ne montre pas l'évolution dans le temps. Il y a une barre par jour jusqu'à 62 jours, puis par mois (jusqu'à environ 3 ans), puis par année, pour rester lisible. Un jour sans vente reste visible avec la valeur 0. Les mêmes chiffres sont disponibles en tableau sous le graphique.
 
@@ -226,10 +225,10 @@ On compte les commandes validées et livrées : un brouillon n'est pas encore un
 
 ## Étape 7 : Profil et paramètres
 
-- [x] Modification du nom et de l'e-mail
-- [x] Changement de mot de passe avec saisie de l'ancien
-- [x] Aucun champ « rôle » accepté dans une requête de profil
-- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [X] Modification du nom et de l'e-mail
+- [X] Changement de mot de passe avec saisie de l'ancien
+- [X] Aucun champ « rôle » accepté dans une requête de profil
+- [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** réussi. Le script `php tests/profil_role_test.php` crée un compte « utilisateur », puis envoie la requête de profil en ajoutant à la main `role=administrateur` et `id=3`. Le nom est bien modifié, mais le rôle reste « utilisateur » dans la base, le compte administrateur n'est pas touché, et la page réservée au gestionnaire répond toujours 403. Le contrôleur ne lit que `name` et `email`, l'id vient de la session, et la requête SQL ne touche jamais à la colonne `role`. Pour vérifier que le test est fiable, nous avons ajouté exprès une faille (rôle lu dans le formulaire) : le test a bien échoué, puis la faille a été retirée.
 
@@ -237,13 +236,13 @@ On compte les commandes validées et livrées : un brouillon n'est pas encore un
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [x] Fil d'Ariane sur les écrans de détail et de formulaire
-- [x] Retour arrière et rafraîchissement sans perte de contexte
-- [x] Message de succès et d'erreur après chaque action
-- [x] Indicateur de chargement ou retour visuel après une action
-- [x] État « liste vide » avec consigne
-- [x] Aucune trace technique affichée à l'utilisateur
-- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [X] Fil d'Ariane sur les écrans de détail et de formulaire
+- [X] Retour arrière et rafraîchissement sans perte de contexte
+- [X] Message de succès et d'erreur après chaque action
+- [X] Indicateur de chargement ou retour visuel après une action
+- [X] État « liste vide » avec consigne
+- [X] Aucune trace technique affichée à l'utilisateur
+- [X] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** listes clients et produits (recherche, tri et pagination), fiches client et produit, formulaire client après erreur puis enregistrement. Essais réalisés dans Chrome sur une copie temporaire ; Retour, Avancer et Rafraîchir conservent le contexte, et le rafraîchissement après création n'ajoute aucun doublon.
 
@@ -297,11 +296,11 @@ fonctionnel supplémentaire n'a été nécessaire. L'étape 8 est terminée.
 
 ## Étape 9 : Design finalisé
 
-- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [x] Contraste du texte vérifié avec un outil (valeur mesurée : 6,03:1 au minimum, avec axe-core 4.10.2 sur 28 pages ou états ; norme : 4,5:1)
-- [x] Affichage correct sur téléphone
-- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [X] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [X] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [X] Contraste du texte vérifié avec un outil (valeur mesurée : 6,03:1 au minimum, avec axe-core 4.10.2 sur 28 pages ou états ; norme : 4,5:1)
+- [X] Affichage correct sur téléphone
+- [X] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -313,6 +312,7 @@ Test réalisé le 12/12/26 avec une personne extérieure au binôme. Elle était
 - **Suggestion de la personne** : aucune.
 
 **Correction apportée :**
+
 - une phrase d'aide : « Une ligne par produit ou prestation : choisissez-le, indiquez la quantité, puis cliquez sur « + Ajouter un produit » pour le suivant » ;
 - le bouton s'appelle maintenant « + Ajouter un produit » ;
 - les blocs sont numérotés « Produit 1 », « Produit 2 »…, et la numérotation se refait quand on retire un produit.
@@ -330,26 +330,26 @@ Correction vérifiée dans Chrome : ajout, retrait, commande à 54 000 Ar, page 
 
 ## Étape 10 : Jalon final et démonstration
 
-- [x] Dépôt Git propre, avec un historique de commits lisible
-- [x] `README` à jour (installation, lancement, comptes de démonstration)
-- [x] `schema.sql` et `seed.sql` à jour
-- [x] Maquettes et charte ajoutées au dépôt
-- [x] Note de recherche complète, sources incluses
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` à jour (installation, lancement, comptes de démonstration)
+- [X] `schema.sql` et `seed.sql` à jour
+- [X] Maquettes et charte ajoutées au dépôt
+- [X] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [x] S'inscrire, puis se connecter
-- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [x] Créer une commande de deux lignes pour ce client
-- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [x] Changer son mot de passe en saisissant l'ancien
+- [X] S'inscrire, puis se connecter
+- [X] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [X] Créer une commande de deux lignes pour ce client
+- [X] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [X] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [X] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [X] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [X] Changer son mot de passe en saisissant l'ancien
 
 Le scénario suit le guide « Démonstration » du `README` de `flightphp-2`, sur une base recréée avec `php database/init.php --reset`. Nous l'avons joué en entier, puis rejoué automatiquement dans Chrome : 14 contrôles sur 14 réussis. Par exemple, la commande de 54 000 Ar apparaît avec le même montant dans le tableau de bord et dans la liste filtrée.
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** [https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/a34bcde](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/a34bcde)
 
 ---
 
@@ -357,34 +357,34 @@ Le scénario suit le guide « Démonstration » du `README` de `flightphp-2`, su
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| 8 — partie 2 | ChatGPT Codex | Aide à la gestion de l'historique et du rafraîchissement après recherche ou erreur de formulaire | Contexte des listes conservé, absence de double création et mots de passe exclus des états d'erreur | Redirection des erreurs vers GET et annulation des recherches périmées |
-| 8 — partie 1 | ChatGPT Codex | Aide à l'ajout d'un fil d'Ariane commun et de liens de retour conservant le contexte des listes | Repères sur les détails et formulaires, filtres et pagination conservés dans les liens, noms échappés | Partie limitée aux repères et liens ; bouton Retour et autres retours à l'utilisateur à poursuivre |
-| 5 — partie 2 | ChatGPT Codex | Aide à la création de la corbeille administrateur avec liste paginée | Accès administrateur autorisé ; accès utilisateur et gestionnaire refusés (403) ; liste vide, pagination et conservation des données vérifiées | Consultation des éléments archivés uniquement ; suppression définitive à poursuivre |
-| 5 — partie 1 | ChatGPT Codex | Aide au développement de la suppression logique avec confirmation | 43 contrôles PHP de suppression logique réussis ; utilisateur simple refusé ; animaux, commandes, lignes et prix historiques conservés | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre |
-| 2 — statuts et annulation | ChatGPT Codex | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests | Tests automatisés réussis : transitions autorisées, refus selon le rôle et protection CSRF | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées |
-| 8 — parties 3 et 4 | ChatGPT Codex | Aide aux messages de succès et d'erreur, à l'indicateur de chargement, aux listes vides et à la page d'erreur sans détail technique, puis vérification finale de l'étape | 25 contrôles Chrome et 23 contrôles HTTP (double envoi, erreur réseau, session expirée, listes vides, erreurs serveur simulées) ; vérification finale : 524 contrôles PHP, 23 HTTP et 33 dans Chrome | Messages précisés : « ✔ Succès : » ou « ✖ Erreur : » écrit en plus de la couleur, erreurs annoncées tout de suite aux lecteurs d'écran (`role="alert"`), listes vides annoncées aussi. Aucune correction de fonctionnement n'a été nécessaire à la vérification finale |
-| 5 — partie 3 | ChatGPT Codex | Aide à la suppression définitive réservée à l'administrateur, avec protection des données liées | 47 contrôles PHP de suppression définitive ; client ayant des animaux ou des commandes bloqué (409 sur un POST direct) ; lignes et commande effacées dans une transaction, restaurées en cas d'échec | Blocage choisi plutôt qu'un effacement en cascade : les contraintes `ON DELETE RESTRICT` restent actives. Texte de la corbeille corrigé (il disait que les éléments restaient seulement consultables), colonne « Action » ajoutée, règle documentée dans `database/modele.md` |
-| 2 — création et affichage | ChatGPT Codex | Aide à la création et à la modification des commandes avec plusieurs lignes, puis à la liste et au détail avec le calcul des totaux | Un second utilisateur reçoit 403 sur la commande d'un autre, même par un POST direct ; 380 contrôles PHP et 98 contrôles HTTP sur une copie temporaire | Liens corrigés dans un second temps : le menu menait à « Nouvelle commande » et la page d'erreur renvoyait vers les clients ; ils mènent maintenant à la liste des commandes. Fil d'Ariane et lien « Annuler » ajoutés au formulaire. La vérification dans le navigateur, laissée à faire, a été réalisée ensuite (démonstration et test avec une personne extérieure) |
-| 2 — schéma | ChatGPT Codex | Aide à l'adaptation du schéma des commandes, avec génération de la migration et de ses tests | Tests automatisés réussis sur des bases temporaires : conversion des statuts, conservation des données et seconde exécution | Migration des anciens statuts français vers les codes demandés sans réinitialiser la base |
-| 1 | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock |
-| 7 | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe |
-| 3 | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut et tri de la liste des commandes ajoutés ensuite (voir les lignes 6 et « 3 — tri des commandes ») |
-| 4 | Claude (Claude Code) | Vérifier et compléter les formulaires : résumé des erreurs avec liens, saisie conservée, jeton à usage unique contre le double envoi, limites identiques navigateur/serveur, script de test | Tests dans Chrome (focus sur le résumé, liens vers les champs) ; 5 envois simultanés = 1 seul enregistrement ; envois qui contournent le navigateur (nom de 10 000 caractères, mot de passe de 90 caractères) ; chaque test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Faille trouvée et corrigée : bcrypt ignore la fin d'un mot de passe au-delà de 72 octets, donc refus au-delà de 72 caractères ; une erreur dans le test lui-même (`location()` lisait une variable vide) repérée et corrigée |
-| 6 | Claude (Claude Code) | Écrire le tableau de bord (commandes du jour, chiffre d'affaires, commandes en attente, choix de la période, graphique), les filtres de la liste des commandes et un script de test des totaux | Commandes placées juste avant et après minuit, heure de Madagascar ; dates inversées ou impossibles refusées ; chaque chiffre comparé à la liste dans Chrome avec 3 000 commandes ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test | Droits corrigés : l'IA avait ouvert la page à tous les utilisateurs connectés, alors que notre tableau des droits la réserve au gestionnaire et à l'administrateur ; montant total de la liste caché à l'utilisateur pour la même raison |
-| 3 — tri des commandes | Claude (Claude Code) | Ajouter le tri par colonne à la liste des commandes (numéro, client, auteur, statut, date, total), en gardant les filtres | 581 contrôles dans `tests/tri_commandes.php`, sur 47 commandes avec des égalités volontaires : chaque colonne dans les deux sens, ordre respecté d'une page à l'autre, aucune commande en double ou oubliée, tri et filtre de statut ensemble | Statut trié dans l'ordre du métier (brouillon, validée, livrée, annulée) et non par ordre alphabétique ; tri par défaut : date, la plus récente d'abord |
-| Réparations après fusion | Claude (Claude Code) | Trouver pourquoi des fonctions ne marchaient plus après la fusion de la branche de l'étape 8, puis les réparer | Tous les scripts de tests relancés après la fusion : deux pannes trouvées (filtres de la liste des commandes effacés, création de clients et de produits impossible car le jeton du formulaire manquait) ; contrôle ajouté pour que la perte des filtres soit détectée à l'avenir | Réparations limitées aux lignes perdues, sans toucher au travail de l'étape 8 ; tests relancés en entier avant la fusion dans `dev` |
-| 9 | Claude (Claude Code) | Adapter l'affichage au téléphone, homogénéiser les boutons, liens et champs, mesurer le contraste, dessiner le logo et écrire la charte | 20 pages vérifiées dans Chrome à 320, 375 et 768 px (aucun débordement, cibles de 44 px) ; contraste mesuré avec axe-core sur 28 pages ou états | Défaut trouvé et corrigé : « Précédent / Suivant » désactivés à 2,36:1 ; une règle CSS existante cachait le prix des produits sur téléphone, elle a été remplacée par des tableaux qui glissent |
-| 10 | Claude (Claude Code) | Mettre à jour le README (tests, organisation des fichiers, guide de démonstration) et compléter la note de recherche (tableau de bord, profil, retour utilisateur, design) | Guide de démonstration rejoué dans Chrome sur une base neuve (14/14) ; chaque source de la note ouverte pour vérifier qu'elle existe et dit bien ce qui est écrit ; chaque phrase sur VetCare comparée au code | Deux phrases de la note corrigées car elles ne correspondaient pas au code ; points faibles signalés comme « laissés ouverts » (changement d'e-mail sans mot de passe, persona non vérifié, pas de tri par cartes) |
+| Étape                      | Outil utilisé       | Demande faite (résumée)                                                                                                                                                                         | Vérification effectuée                                                                                                                                                                                                                                                                           | Modifications apportées au résultat                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8 — partie 2               | ChatGPT Codex        | Aide à la gestion de l'historique et du rafraîchissement après recherche ou erreur de formulaire                                                                                               | Contexte des listes conservé, absence de double création et mots de passe exclus des états d'erreur                                                                                                                                                                                             | Redirection des erreurs vers GET et annulation des recherches périmées                                                                                                                                                                                                                                                                                                                 |
+| 8 — partie 1               | ChatGPT Codex        | Aide à l'ajout d'un fil d'Ariane commun et de liens de retour conservant le contexte des listes                                                                                                  | Repères sur les détails et formulaires, filtres et pagination conservés dans les liens, noms échappés                                                                                                                                                                                         | Partie limitée aux repères et liens ; bouton Retour et autres retours à l'utilisateur à poursuivre                                                                                                                                                                                                                                                                                   |
+| 5 — partie 2               | ChatGPT Codex        | Aide à la création de la corbeille administrateur avec liste paginée                                                                                                                           | Accès administrateur autorisé ; accès utilisateur et gestionnaire refusés (403) ; liste vide, pagination et conservation des données vérifiées                                                                                                                                              | Consultation des éléments archivés uniquement ; suppression définitive à poursuivre                                                                                                                                                                                                                                                                                                 |
+| 5 — partie 1               | ChatGPT Codex        | Aide au développement de la suppression logique avec confirmation                                                                                                                                | 43 contrôles PHP de suppression logique réussis ; utilisateur simple refusé ; animaux, commandes, lignes et prix historiques conservés                                                                                                                                                         | Périmètre limité à la suppression logique ; corbeille et suppression définitive à poursuivre                                                                                                                                                                                                                                                                                       |
+| 2 — statuts et annulation  | ChatGPT Codex        | Aide au développement de la validation, de la livraison et de l'annulation des commandes, avec génération du code et des tests                                                                 | Tests automatisés réussis : transitions autorisées, refus selon le rôle et protection CSRF                                                                                                                                                                                                     | Ajout d'une confirmation d'annulation et du verrouillage des commandes livrées ou annulées                                                                                                                                                                                                                                                                                             |
+| 8 — parties 3 et 4         | ChatGPT Codex        | Aide aux messages de succès et d'erreur, à l'indicateur de chargement, aux listes vides et à la page d'erreur sans détail technique, puis vérification finale de l'étape                    | 25 contrôles Chrome et 23 contrôles HTTP (double envoi, erreur réseau, session expirée, listes vides, erreurs serveur simulées) ; vérification finale : 524 contrôles PHP, 23 HTTP et 33 dans Chrome                                                                                        | Messages précisés : « ✔ Succès : » ou « ✖ Erreur : » écrit en plus de la couleur, erreurs annoncées tout de suite aux lecteurs d'écran (`role="alert"`), listes vides annoncées aussi. Aucune correction de fonctionnement n'a été nécessaire à la vérification finale                                                                                               |
+| 5 — partie 3               | ChatGPT Codex        | Aide à la suppression définitive réservée à l'administrateur, avec protection des données liées                                                                                            | 47 contrôles PHP de suppression définitive ; client ayant des animaux ou des commandes bloqué (409 sur un POST direct) ; lignes et commande effacées dans une transaction, restaurées en cas d'échec                                                                                         | Blocage choisi plutôt qu'un effacement en cascade : les contraintes `ON DELETE RESTRICT` restent actives. Texte de la corbeille corrigé (il disait que les éléments restaient seulement consultables), colonne « Action » ajoutée, règle documentée dans `database/modele.md`                                                                                               |
+| 2 — création et affichage | ChatGPT Codex        | Aide à la création et à la modification des commandes avec plusieurs lignes, puis à la liste et au détail avec le calcul des totaux                                                          | Un second utilisateur reçoit 403 sur la commande d'un autre, même par un POST direct ; 380 contrôles PHP et 98 contrôles HTTP sur une copie temporaire                                                                                                                                         | Liens corrigés dans un second temps : le menu menait à « Nouvelle commande » et la page d'erreur renvoyait vers les clients ; ils mènent maintenant à la liste des commandes. Fil d'Ariane et lien « Annuler » ajoutés au formulaire. La vérification dans le navigateur, laissée à faire, a été réalisée ensuite (démonstration et test avec une personne extérieure) |
+| 2 — schéma                | ChatGPT Codex        | Aide à l'adaptation du schéma des commandes, avec génération de la migration et de ses tests                                                                                                  | Tests automatisés réussis sur des bases temporaires : conversion des statuts, conservation des données et seconde exécution                                                                                                                                                                    | Migration des anciens statuts français vers les codes demandés sans réinitialiser la base                                                                                                                                                                                                                                                                                             |
+| 1                           | Claude (Claude Code) | Écrire la liste, le détail, la création et la modification des produits, avec les droits par rôle                                                                                             | Tests HTTP : utilisateur refusé (403) sur création et modification, même par curl ; prix « 12,5 » et « -5 » refusés ; envoi sans jeton CSRF refusé ; `<script>` affiché comme du texte ; valeurs vérifiées dans la base                                                              | Une règle CSS cassée par l'IA a été repérée et corrigée ; une prestation est toujours enregistrée sans stock                                                                                                                                                                                                                                                                     |
+| 7                           | Claude (Claude Code) | Écrire la page profil (nom, e-mail, mot de passe avec l'ancien) et un script de test du rôle                                                                                                    | Tests HTTP : ancien mot de passe faux refusé, nouveau trop court refusé, e-mail d'un autre compte refusé, sans jeton CSRF refusé, connexion possible avec le nouveau mot de passe ; script de test relancé avec une faille ajoutée exprès pour voir qu'il échoue                           | Ajout de la règle « nouveau mot de passe différent de l'ancien » et du changement d'identifiant de session après le changement de mot de passe                                                                                                                                                                                                                                      |
+| 3                           | Claude (Claude Code) | Écrire le tri, la recherche avec délai, les filtres, la conservation dans l'adresse, le message « aucun résultat » et un script de test avec beaucoup de lignes                              | Tests HTTP (tri sur toutes les pages, valeurs piégées ignorées, `%` et `_` cherchés tels quels, injection SQL et XSS sans effet) ; test dans Chrome : 4 lettres tapées vite = 1 seule requête envoyée ; mesures avec et sans index                                                      | Ajout de deux index après la mesure ; message « aucun résultat » simplifié ; filtre de statut et tri de la liste des commandes ajoutés ensuite (voir les lignes 6 et « 3 — tri des commandes »)                                                                                                                                                                                 |
+| 4                           | Claude (Claude Code) | Vérifier et compléter les formulaires : résumé des erreurs avec liens, saisie conservée, jeton à usage unique contre le double envoi, limites identiques navigateur/serveur, script de test | Tests dans Chrome (focus sur le résumé, liens vers les champs) ; 5 envois simultanés = 1 seul enregistrement ; envois qui contournent le navigateur (nom de 10 000 caractères, mot de passe de 90 caractères) ; chaque test relancé avec une faille ajoutée exprès pour voir qu'il échoue | Faille trouvée et corrigée : bcrypt ignore la fin d'un mot de passe au-delà de 72 octets, donc refus au-delà de 72 caractères ; une erreur dans le test lui-même (`location()` lisait une variable vide) repérée et corrigée                                                                                                                                                  |
+| 6                           | Claude (Claude Code) | Écrire le tableau de bord (commandes du jour, chiffre d'affaires, commandes en attente, choix de la période, graphique), les filtres de la liste des commandes et un script de test des totaux  | Commandes placées juste avant et après minuit, heure de Madagascar ; dates inversées ou impossibles refusées ; chaque chiffre comparé à la liste dans Chrome avec 3 000 commandes ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test                                 | Droits corrigés : l'IA avait ouvert la page à tous les utilisateurs connectés, alors que notre tableau des droits la réserve au gestionnaire et à l'administrateur ; montant total de la liste caché à l'utilisateur pour la même raison                                                                                                                                         |
+| 3 — tri des commandes      | Claude (Claude Code) | Ajouter le tri par colonne à la liste des commandes (numéro, client, auteur, statut, date, total), en gardant les filtres                                                                       | 581 contrôles dans `tests/tri_commandes.php`, sur 47 commandes avec des égalités volontaires : chaque colonne dans les deux sens, ordre respecté d'une page à l'autre, aucune commande en double ou oubliée, tri et filtre de statut ensemble                                              | Statut trié dans l'ordre du métier (brouillon, validée, livrée, annulée) et non par ordre alphabétique ; tri par défaut : date, la plus récente d'abord                                                                                                                                                                                                                          |
+| Réparations après fusion  | Claude (Claude Code) | Trouver pourquoi des fonctions ne marchaient plus après la fusion de la branche de l'étape 8, puis les réparer                                                                                 | Tous les scripts de tests relancés après la fusion : deux pannes trouvées (filtres de la liste des commandes effacés, création de clients et de produits impossible car le jeton du formulaire manquait) ; contrôle ajouté pour que la perte des filtres soit détectée à l'avenir        | Réparations limitées aux lignes perdues, sans toucher au travail de l'étape 8 ; tests relancés en entier avant la fusion dans `dev`                                                                                                                                                                                                                                                |
+| 9                           | Claude (Claude Code) | Adapter l'affichage au téléphone, homogénéiser les boutons, liens et champs, mesurer le contraste, dessiner le logo et écrire la charte                                                      | 20 pages vérifiées dans Chrome à 320, 375 et 768 px (aucun débordement, cibles de 44 px) ; contraste mesuré avec axe-core sur 28 pages ou états                                                                                                                                              | Défaut trouvé et corrigé : « Précédent / Suivant » désactivés à 2,36:1 ; une règle CSS existante cachait le prix des produits sur téléphone, elle a été remplacée par des tableaux qui glissent                                                                                                                                                                          |
+| 10                          | Claude (Claude Code) | Mettre à jour le README (tests, organisation des fichiers, guide de démonstration) et compléter la note de recherche (tableau de bord, profil, retour utilisateur, design)                     | Guide de démonstration rejoué dans Chrome sur une base neuve (14/14) ; chaque source de la note ouverte pour vérifier qu'elle existe et dit bien ce qui est écrit ; chaque phrase sur VetCare comparée au code                                                                                | Deux phrases de la note corrigées car elles ne correspondaient pas au code ; points faibles signalés comme « laissés ouverts » (changement d'e-mail sans mot de passe, persona non vérifié, pas de tri par cartes)                                                                                                                                                                |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+À l'étape 6, l'IA a ouvert le tableau de bord à **tous les utilisateurs connectés**. Or notre tableau des droits du niveau 1 le réserve au gestionnaire et à l'administrateur : un simple employé n'a pas à voir le chiffre d'affaires. Nous l'avons repéré en relisant la route et en la comparant à ce tableau des droits. Correction : la route est protégée côté serveur (403 pour l'utilisateur), le lien du menu est caché, et le montant total de la liste des commandes est caché à l'utilisateur pour la même raison. Leçon : l'IA écrit du code qui marche, mais elle ne connaît pas nos règles de droits si on ne les vérifie pas nous-mêmes.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+**L'heure enregistrée et l'heure affichée.** La base SQLite enregistre les dates en heure universelle (UTC), alors qu'à Madagascar il est 3 heures de plus. Une commande passée à 1 h du matin chez nous est donc enregistrée la veille à 22 h. Si on compte « les commandes du jour » directement avec les dates de la base, cette commande tombe le mauvais jour. Il faut donc calculer le début et la fin de la journée à l'heure de Madagascar, les convertir en UTC, puis chercher entre ces deux bornes. À l'affichage, on fait l'inverse : on ajoute 3 heures. Nous l'avons vérifié avec des commandes placées juste avant et juste après minuit.
 
 ---
 
@@ -392,27 +392,28 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| Date       | Durée                                                  | Réalisé                                                                                                                                                                                                                                                                                     | Reste à faire                                                        | Blocages                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11/12/2026 | Toute la journée, de 7 h 50 à 22 h 40 avec des pauses | 4172 : produits, profil, tri, recherche et filtres, formulaires complets, tableau de bord, design (téléphone, composants, contraste, logo et charte), README. 4124 : commandes et lignes, statuts, suppression logique, corbeille et suppression définitive, fil d'Ariane, retours visuels | Note de recherche, test avec une personne extérieure, démonstration | Après la fusion de l'étape 8, les filtres de la liste des commandes avaient disparu et la création de clients et de produits était bloquée ; repéré en relançant les tests, puis corrigé |
+| 12/12/2026 | Environ 3 h                                             | Note de recherche complétée ; test « prendre une commande » avec une personne extérieure, puis formulaire de commande corrigé ; démonstration répétée ; avancement rempli                                                                                                           | Fini                                                                  | Trouver une personne extérieure pour le test                                                                                                                                                     |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre          | Principales contributions                                                                                                                                                                                                                                                                                                               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Membre 1 (4172) | Produits et catégories ; tri, recherche et filtres ; formulaires complets (résumé des erreurs, jeton contre le double envoi) ; tableau de bord et graphique ; profil ; design (téléphone, composants, contraste, logo, charte) ; README ; note de recherche ; réparations après la fusion ; correction après le test extérieur |
+| Membre 2 (4124) | Commandes et lignes de commande (schéma, migration, création, statuts, annulation) ; suppression logique, corbeille et suppression définitive ; navigation (fil d'Ariane, retour arrière, rafraîchissement) et retours à l'utilisateur (messages, chargement, listes vides, page d'erreur)                                        |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** toutes les étapes du niveau 2 fonctionnent, et 14 scripts de tests automatiques passent. Les chiffres du tableau de bord sont identiques à ceux de la liste des commandes. La personne extérieure a réussi à prendre une commande sans aide.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** travailler à deux en même temps sur les mêmes fichiers : une fusion a effacé du travail sans conflit visible, et seuls les tests l'ont montré. Le décalage entre l'heure UTC de la base et l'heure de Madagascar. Trouver une personne extérieure pour le test.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une route peut être protégée selon le rôle, et cacher un lien ne suffit pas. Après un POST, on redirige vers un GET pour éviter le double envoi au rafraîchissement. Les filtres et le tri se gardent dans l'adresse (`?statut=…&tri=…`). Le tri et la pagination se font en SQL, avec une liste blanche de colonnes. La suppression logique utilise `deleted_at`, et les clés étrangères protègent les données liées.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** faut-il redemander le mot de passe pour changer l'adresse e-mail (point laissé ouvert dans la note de recherche) ? Notre persona est une hypothèse, sans entretien avec une vraie clinique : est-ce suffisant ? Les dates des fiches clients et produits sont encore affichées en heure UTC.
