@@ -8,6 +8,10 @@ class EmailVerificationModel
     /** Durée de validité d'un lien, en heures. */
     public const LIFETIME_HOURS = 24;
 
+    /** Au plus MAX_REQUESTS liens par compte pendant WINDOW_MINUTES minutes (même règle qu'à l'étape 1). */
+    public const MAX_REQUESTS = 3;
+    public const WINDOW_MINUTES = 15;
+
     public function __construct(private PDO $db)
     {
     }
@@ -32,6 +36,14 @@ class EmailVerificationModel
             ':expires' => gmdate('Y-m-d H:i:s', time() + self::LIFETIME_HOURS * 3600),
         ]);
         return $token;
+    }
+
+    /** Vrai si ce compte a déjà reçu le nombre maximal de liens dans la période. */
+    public function tooManyRequests(int $userId): bool
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM email_verifications WHERE user_id = :user AND created_at > :since');
+        $stmt->execute([':user' => $userId, ':since' => gmdate('Y-m-d H:i:s', time() - self::WINDOW_MINUTES * 60)]);
+        return (int) $stmt->fetchColumn() >= self::MAX_REQUESTS;
     }
 
     /** Renvoie ['status' => 'ok' | 'inconnu' | 'expire' | 'utilise', 'verification' => ligne ou null]. */

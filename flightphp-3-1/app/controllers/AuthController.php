@@ -179,7 +179,7 @@ class AuthController
         login_user($id);
         forget_form_errors('/inscription');
         flash('success', 'Votre compte a été créé. Un lien de vérification a été envoyé à ' . $data['email'] . ' : ouvrez-le pour confirmer votre adresse.');
-        Flight::redirect('/clients', 303);
+        Flight::redirect('/verification-email', 303);
     }
 
     /** Crée un lien de vérification pour cette adresse et l'envoie (envoi simulé). */
@@ -191,6 +191,35 @@ class AuthController
             "Bonjour,\n\nPour confirmer que cette adresse est bien la vôtre, ouvrez ce lien :\n$link\n\n"
             . 'Ce lien ne fonctionne qu\'une fois et expire dans ' . EmailVerificationModel::LIFETIME_HOURS . " heures.\n"
             . "Si vous n'avez pas créé de compte VetCare, ignorez ce message.");
+    }
+
+    /** GET /verification-email : page affichée tant que l'adresse n'est pas confirmée. */
+    public function showVerificationNeeded(): void
+    {
+        if (email_verified()) {
+            Flight::redirect('/clients', 303);
+            return;
+        }
+        render('auth/verification-needed', ['title' => 'Vérifiez votre adresse e-mail', 'email' => current_user()['email']]);
+    }
+
+    /** POST /verification-email/renvoyer : envoie un nouveau lien (3 au plus par 15 minutes). */
+    public function resendVerification(): void
+    {
+        csrf_check();
+        $user = current_user();
+        if (email_verified()) {
+            Flight::redirect('/clients', 303);
+            return;
+        }
+        if ((new EmailVerificationModel(Flight::db()))->tooManyRequests((int) $user['id'])) {
+            flash('error', 'Vous avez déjà demandé ' . EmailVerificationModel::MAX_REQUESTS . ' liens en '
+                . EmailVerificationModel::WINDOW_MINUTES . ' minutes. Attendez quelques minutes, puis réessayez.');
+        } else {
+            self::sendVerificationLink((int) $user['id'], $user['email']);
+            flash('success', 'Un nouveau lien de vérification a été envoyé à ' . $user['email'] . '.');
+        }
+        Flight::redirect('/verification-email', 303);
     }
 
     /** Messages affichés quand un lien de vérification ne peut pas servir. */

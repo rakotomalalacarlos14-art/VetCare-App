@@ -73,7 +73,10 @@ Flight::route('GET /reinitialiser-mot-de-passe', guest_only([$auth, 'showReset']
 Flight::route('POST /reinitialiser-mot-de-passe', guest_only([$auth, 'reset']));
 Flight::route('GET /inscription', guest_only([$auth, 'showRegister']));
 Flight::route('POST /inscription', guest_only([$auth, 'register']));
-Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout']));
+Flight::route('POST /deconnexion', allow('utilisateur', [$auth, 'logout'], false));
+// Compte dont l'adresse n'est pas encore confirmée : page d'attente et renvoi du lien.
+Flight::route('GET /verification-email', allow('utilisateur', [$auth, 'showVerificationNeeded'], false));
+Flight::route('POST /verification-email/renvoyer', allow('utilisateur', [$auth, 'resendVerification'], false));
 // Lien reçu par e-mail : ouvert connecté ou non.
 Flight::route('GET /verifier-email', [$auth, 'verifyEmail']);
 
@@ -87,9 +90,9 @@ Flight::route('GET /tableau-de-bord', allow('gestionnaire', [new DashboardContro
 // ---------------------------------------------------------------
 $profile = new ProfileController();
 
-Flight::route('GET /profil', allow('utilisateur', [$profile, 'show']));
-Flight::route('POST /profil', allow('utilisateur', [$profile, 'update']));
-Flight::route('POST /profil/mot-de-passe', allow('utilisateur', [$profile, 'updatePassword']));
+Flight::route('GET /profil', allow('utilisateur', [$profile, 'show'], false));
+Flight::route('POST /profil', allow('utilisateur', [$profile, 'update'], false));
+Flight::route('POST /profil/mot-de-passe', allow('utilisateur', [$profile, 'updatePassword'], false));
 
 // ---------------------------------------------------------------
 // Clients

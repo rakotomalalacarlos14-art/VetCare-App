@@ -326,6 +326,12 @@ function current_user(): ?array
     return $user;
 }
 
+/** Vrai si l'adresse e-mail de l'utilisateur connecté est confirmée. */
+function email_verified(): bool
+{
+    return (current_user()['email_verified_at'] ?? null) !== null;
+}
+
 /** Vrai si l'utilisateur connecté a au moins le rôle demandé. */
 function can(string $role): bool
 {
@@ -355,12 +361,19 @@ function logout_user(): void
  * - rôle insuffisant : page 403 « Accès refusé ».
  * Exemple : Flight::route('GET /clients', allow('utilisateur', [$clients, 'index']));
  */
-function allow(string $role, callable $action): Closure
+function allow(string $role, callable $action, bool $verifiedOnly = true): Closure
 {
-    return function (...$params) use ($role, $action) {
+    return function (...$params) use ($role, $action, $verifiedOnly) {
         if (current_user() === null) {
             flash('error', 'Veuillez vous connecter pour accéder à cette page.');
             Flight::redirect('/connexion', 303);
+            return;
+        }
+
+        // Adresse e-mail pas encore confirmée : seules les pages ouvertes avec $verifiedOnly = false
+        // (vérification, profil, déconnexion) restent accessibles. Contrôle fait côté serveur.
+        if ($verifiedOnly && !email_verified()) {
+            Flight::redirect('/verification-email', 303);
             return;
         }
 

@@ -20,7 +20,9 @@
         <?php $user = current_user(); ?>
         <nav>
             <a href="/">Accueil</a>
-            <?php if ($user !== null): ?>
+            <?php if ($user !== null && !email_verified()): ?>
+                <a href="/verification-email">Vérifier mon adresse</a>
+            <?php elseif ($user !== null): ?>
                 <?php if (can('gestionnaire')): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
                 <a href="/clients">Clients</a>
                 <a href="/produits">Produits</a>

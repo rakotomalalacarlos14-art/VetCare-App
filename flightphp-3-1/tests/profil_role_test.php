@@ -72,6 +72,9 @@ try {
         'password' => 'motdepasse1', 'password_confirm' => 'motdepasse1',
     ]);
     check('Inscription du compte de test', $code === 303);
+    // Depuis le niveau 3-1, un compte doit confirmer son adresse avant d'accéder aux pages protégées.
+    // Ce test porte sur le rôle : l'adresse est marquée confirmée directement dans la base.
+    $pdo->prepare('UPDATE users SET email_verified_at = CURRENT_TIMESTAMP WHERE email = :email')->execute([':email' => $email]);
 
     // 2. Requête de profil avec des champs « role » ajoutés à la main (comme avec curl ou les outils du navigateur).
     [$code] = http('POST', '/profil', [
@@ -96,6 +99,7 @@ try {
     check('Page réservée au gestionnaire toujours refusée (403)', $code === 403);
 } finally {
     // Nettoyage : suppression du compte temporaire et arrêt du serveur.
+    $pdo->prepare('DELETE FROM email_verifications WHERE user_id IN (SELECT id FROM users WHERE email = :email)')->execute([':email' => $email]);
     $pdo->prepare('DELETE FROM users WHERE email = :email')->execute([':email' => $email]);
     proc_terminate($server);
 }

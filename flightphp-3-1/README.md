@@ -77,7 +77,7 @@ Avec ces données, les montants attendus sont ceux indiqués ci-dessous.
 
 | # | Compte | Faire | Résultat attendu |
 | --- | --- | --- | --- |
-| 1 | Nouveau compte | **Inscription** : nom, e-mail, mot de passe de 8 caractères ou plus. Puis **Déconnexion** et **Connexion** avec ce compte. | « ✔ Votre compte a été créé », puis « ✔ Vous êtes connecté » ; le nom et le rôle Utilisateur s'affichent en haut. |
+| 1 | Nouveau compte | **Inscription** : nom, e-mail, mot de passe de 8 caractères ou plus. Ouvrir `storage/mails.log` et copier le lien `/verifier-email?jeton=…` dans le navigateur. Puis **Déconnexion** et **Connexion** avec ce compte. | « ✔ Votre compte a été créé » et la page « Vérifiez votre adresse e-mail » (clients, produits et commandes bloqués). Après le lien : « ✔ Votre adresse e-mail … est confirmée ». Puis « ✔ Vous êtes connecté » ; le nom et le rôle Utilisateur s'affichent en haut. |
 | 2 | Nouveau compte | **Clients › + Nouveau client** : prénom, nom, et un e-mail **sans @** (erreur volontaire). Corriger l'e-mail, puis Enregistrer. | D'abord « ✖ 1 champ à corriger », le reste de la saisie est conservé. Ensuite « ✔ Le client a été créé ». |
 | 3 | Nouveau compte | **Commandes › + Nouvelle commande** : ce client, « Vermifuge (boîte de 4) » × 2, **+ Ajouter un produit**, « Consultation » × 1. Enregistrer, puis **Valider la commande**. | Total **54 000 Ar** (2 × 12 000 + 30 000), puis statut « Validée ». |
 | 4 | Nouveau compte | **Commandes** : Statut « Validées ou livrées », puis clic sur l'en-tête **Total**. Ouvrir la commande. | Seules les commandes validées ou livrées, triées par total (▲). Le détail s'ouvre ; « Retour à la liste » garde le filtre et le tri. |
