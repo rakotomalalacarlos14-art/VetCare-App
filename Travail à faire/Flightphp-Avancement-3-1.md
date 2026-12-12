@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 12/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 12/12/26 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | En cours | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -122,13 +122,21 @@ Le blocage est fait côté serveur, dans la fonction `allow()` qui protège chaq
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 12/12/26 | 4124 |
 | Connexions échouées enregistrées | [ ] | … | … |
 | Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
 | Changements de rôle enregistrés | [ ] | … | … |
 | Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
 | Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+
+Partie 1 : table `audit_logs`, modèle `AuditLogModel` et migration pour les bases
+existantes ajoutés. Le journal conserve le code d'action, l'acteur éventuel, le type
+et l'identifiant de la cible, et la date UTC. Aucun champ de contenu libre.
+Les références des cibles restent après leur suppression définitive.
+Vérification : 19 contrôles du journal et 380 contrôles de régression réussis ;
+migration exécutée deux fois sur une base temporaire sans erreur.
+L'enregistrement dans les actions et l'écran administrateur restent à réaliser.
 
 **Liste des actions journalisées et justification de chacune :**
 

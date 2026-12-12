@@ -535,3 +535,30 @@ Tests autonomes du schéma et de la migration (sur des bases temporaires) :
 ```bash
 php tests/order-statuses.php
 ```
+
+
+## Journal des actions sensibles (niveau 3, étape 3 — en cours)
+
+La première partie ajoute la table `audit_logs` et `AuditLogModel`. Seuls les codes
+`login_failed`, `archive`, `purge` et `role_changed`, des identifiants et une date UTC
+sont enregistrables. Le modèle ne reçoit aucun texte de formulaire, e-mail,
+mot de passe ou jeton. Une cible supprimée définitivement garde sa référence dans
+le journal ; l'effacement éventuel d'un acteur laisse une trace avec acteur inconnu.
+
+Pour mettre à jour une base existante depuis `flightphp-3-1/`, sans la recréer :
+
+```bash
+php database/migrate-audit.php
+```
+
+La migration peut être relancée et conserve les données. Une base neuve reçoit
+la table via `schema.sql`. Aucun événement de démonstration n'est ajouté au seed.
+Test autonome sur SQLite en mémoire :
+
+```bash
+php tests/audit-log.php
+```
+
+Les 19 contrôles couvrent les actions admises, les valeurs refusées, les références,
+la conservation des traces et la migration répétée. L'enregistrement automatique
+dans les actions et l'écran `/admin/journal` restent à réaliser.
