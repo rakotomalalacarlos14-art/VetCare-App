@@ -6,12 +6,14 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/AlertModel.php';
+
 class ProductModel
 {
     public const KINDS = ['produit' => 'Produit', 'prestation' => 'Prestation'];
     /** Limites communes au serveur et au formulaire (maxlength). */
     public const NAME_MAX = 100;
-    public const STOCK_FILTERS = ['disponible' => 'En stock', 'rupture' => 'En rupture'];
+    public const STOCK_FILTERS = ['disponible' => 'En stock', 'rupture' => 'En rupture', 'bas' => 'Stock bas (0 à 5)'];
 
     public function __construct(private PDO $db)
     {
@@ -48,6 +50,9 @@ class ProductModel
         // État du stock (les prestations n'ont pas de stock : elles ne sortent dans aucun des deux).
         if (($params['stock'] ?? '') === 'rupture') {
             $sql .= ' AND p.stock = 0';
+        } elseif (($params['stock'] ?? '') === 'bas') {
+            $sql .= " AND p.kind = 'produit' AND p.stock <= :low_stock";
+            $binds[':low_stock'] = AlertModel::LOW_STOCK_THRESHOLD;
         } elseif (($params['stock'] ?? '') === 'disponible') {
             $sql .= ' AND p.stock > 0';
         }

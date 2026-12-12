@@ -107,10 +107,10 @@ les références avant un effacement irréversible. Une politique de durée pour
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 12/12/26 | 4124 |
+| Alerte de commandes en retard | [x] | 12/12/26 | 4124 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 12/12/26 | 4124 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 12/12/26 | 4124 |
 | Calcul des alertes réalisé côté base de données | [x] | 12/12/26 | 4124 |
 
 **Définitions retenues :**
@@ -135,8 +135,18 @@ Vérification : 15 contrôles dédiés réussis, notamment les seuils exacts, le
 futures, les changements de statut et les effets de l’archivage/restauration ;
 1 514 contrôles de régression du tableau de bord, des filtres de commandes et de
 la restauration réussis. La syntaxe PHP du modèle est valide.
-Restent l’affichage avec texte et icône, les filtres de liste correspondants et
-les liens depuis les alertes, puis la vérification finale de l’étape 2.
+L’affichage et les liens sont réalisés dans la partie suivante.
+
+Partie 2 : alertes affichées sur le tableau de bord avec texte, icône et seuils,
+indépendamment de la période du chiffre d’affaires. Le lien stock bas ouvre
+`/produits?stock=bas`. Le lien des retards conserve la limite UTC calculée sur
+le tableau de bord dans le paramètre `retard` de `/commandes`. La liste des
+commandes affiche cette limite et permet de retirer le filtre en décochant la case.
+Les autres filtres, le tri et la pagination conservent ce contexte.
+Vérification : 27 contrôles dédiés et 1 871 contrôles de régression réussis, plus
+30 contrôles HTTP sur copie temporaire : droits, valeurs affichées, liens,
+pagination, filtres combinés, limites invalides et absence d’alertes.
+Reste la vérification finale de l’étape 2.
 
 ---
 

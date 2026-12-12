@@ -868,4 +868,34 @@ php tests/alerts.php
 Les 15 contrôles couvrent les seuils, la conversion de fuseau, les limites exactes de sept
 jours, les dates futures, les statuts et l’archivage/restauration. Les 1 514
 contrôles de régression exécutés passent également. L’affichage des alertes
-et les liens vers les listes filtrées restent à intégrer.
+et les liens sont décrits ci-dessous.
+
+
+### Affichage et listes liées aux alertes
+
+Le tableau de bord réservé aux gestionnaires et administrateurs affiche les deux
+compteurs avec texte, icône et critère. Lorsque les deux sont nuls, un message
+indique l’absence d’alertes. Les valeurs ne dépendent pas de la période choisie
+pour le chiffre d’affaires.
+
+Le stock bas renvoie à `/produits?stock=bas`. L’option **Stock bas (0 à 5)** du
+filtre Stock est combinable avec la recherche, la catégorie et le type. Les
+prestations restent exclues, même lorsqu’elles sont demandées par un autre filtre.
+
+Le retard renvoie à `/commandes?retard=LIMITE_UTC`. Cette limite exacte, au format
+`AAAA-MM-JJ HH:MM:SS`, est celle du calcul du compteur : le passage du temps entre
+les deux pages ne décale pas les résultats à la borne de sept jours. La liste
+affiche la limite et la case **Commandes en retard** ; décocher puis appliquer
+retire ce filtre. Une case activée depuis une liste non filtrée utilise la limite
+calculée au chargement de cette liste. Pour actualiser l’instant de référence,
+revenir au tableau de bord ou réinitialiser les filtres avant de réactiver la case.
+
+Les filtres existants restent combinables ; pagination et tri conservent le
+paramètre. Une limite mal formée est ignorée. Les compteurs et les résultats
+utilisent les mêmes seuils. Des modifications de données entre les deux requêtes
+peuvent naturellement changer le nombre de résultats.
+
+Vérification : 27 contrôles dédiés, 1 871 contrôles de régression et 30 contrôles
+HTTP sur copie temporaire réussis, couvrant les deux pages de résultats, les
+droits, les valeurs affichées, les filtres combinés, les limites invalides et
+l’absence d’alertes. La validation finale de l’étape 2 reste à réaliser.

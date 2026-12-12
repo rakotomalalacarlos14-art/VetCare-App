@@ -3,6 +3,9 @@
 /** php tests/alerts.php — alertes SQL, seuils et bornes UTC sur base en mémoire. */
 declare(strict_types=1);
 require __DIR__ . '/../app/models/AlertModel.php';
+require __DIR__ . '/../app/helpers.php';
+require __DIR__ . '/../app/models/ProductModel.php';
+require __DIR__ . '/../app/models/OrderModel.php';
 $checks = 0;
 function check(bool $ok, string $label): void {
     global $checks;
@@ -46,4 +49,16 @@ check($model->overdueCount($before)===2,'Commande restaurée à nouveau comptée
 $db->exec("UPDATE orders SET status='delivered' WHERE id=$id");
 check($model->overdueCount($before)===1,'Livraison retire l’alerte');
 check($db->query('PRAGMA foreign_key_check')->fetchAll()===[],'Références intactes');
+$products = new ProductModel($db);
+$orders = new OrderModel($db);
+$sort = ['tri'=>'nom','ordre'=>'asc'];
+check($products->count(['stock'=>'bas']) === $model->lowStockCount(), 'Compteur et filtre stock identiques');
+check(count($products->findPage(['stock'=>'bas']+$sort,1,100)) === $model->lowStockCount(), 'Liste stock identique au compteur');
+check($products->count(['stock'=>'bas','type'=>'prestation'])===0, 'Intersection prestation et stock bas vide');
+check($orders->count(['retard'=>$before])===$model->overdueCount($before), 'Compteur et filtre retard identiques');
+$rows=$orders->findPage(1,100,['retard'=>$before,'tri'=>'date','ordre'=>'asc']);
+check(count($rows)===$model->overdueCount($before), 'Liste retard identique au compteur');
+check($orders->count(['retard'=>$before,'statut'=>'delivered'])===0, 'Filtres statut et retard combinés');
+check(AlertModel::readCutoff($before)===$before, 'Limite GET UTC valide');
+foreach (['2026-02-30 12:00:00','12/12/2026','injection',[],null] as $bad) check(AlertModel::readCutoff($bad)==='', 'Limite GET invalide ignorée');
 echo "$checks contrôles réussis.\n";

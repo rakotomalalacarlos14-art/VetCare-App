@@ -8,6 +8,24 @@
  */
 ?>
 <h1>Tableau de bord</h1>
+<section class="card" aria-labelledby="alerts-title">
+    <h2 id="alerts-title">Alertes à traiter</h2>
+    <p class="muted">Situation actuelle, indépendante de la période du chiffre d’affaires.</p>
+    <?php if ($lowStock === 0 && $overdue === 0): ?>
+        <p role="status">✓ Aucune alerte de stock ou de commande en retard.</p>
+    <?php endif; ?>
+    <p>⚠ <strong>Stock bas : <?= (int) $lowStock ?> produit<?= $lowStock > 1 ? 's' : '' ?></strong>.
+        Stock de 0 à <?= AlertModel::LOW_STOCK_THRESHOLD ?> unités, ruptures comprises.
+        <a href="/produits?stock=bas">Voir les produits à stock bas</a>
+    </p>
+    <p>⏱ <strong>Commandes en retard : <?= (int) $overdue ?></strong>.
+        Encore validées plus de <?= AlertModel::OVERDUE_DAYS ?> jours après leur création.
+        <a href="<?= e(list_url('/commandes', ['retard' => $overdueBefore])) ?>">Voir les commandes en retard</a>
+    </p>
+    <p class="muted">Sans date de livraison prévue, le retard est un indicateur de suivi depuis la création.
+        La liste liée utilise la limite <?= e($overdueBefore) ?> UTC pour conserver le même instant de référence.</p>
+</section>
+
 
 <div class="stats">
     <section class="card stat">

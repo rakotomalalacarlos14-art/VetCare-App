@@ -11,6 +11,7 @@ class OrderController
         $model = $this->model();
         // Filtres de l'adresse, vérifiés un par un (valeur inconnue = ignorée).
         $params = [
+            'retard' => AlertModel::readCutoff(Flight::request()->query['retard'] ?? ''),
             'statut' => read_choice('statut', array_keys(OrderModel::statusFilters())),
             'du' => read_date('du'),
             'au' => read_date('au'),

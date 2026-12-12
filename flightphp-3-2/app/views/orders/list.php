@@ -1,3 +1,4 @@
+<?php $params += ['retard' => '']; ?>
 <div class="page-header">
     <h1>Commandes</h1>
     <a class="btn" href="/commandes/nouveau">+ Nouvelle commande</a>
@@ -20,6 +21,12 @@
     <div class="form-field form-field-small">
         <label for="au">Jusqu'au</label>
         <input id="au" name="au" type="date" value="<?= e($params['au']) ?>">
+    </div>
+    <div class="form-field">
+        <label><input type="checkbox" name="retard" value="<?= e($params['retard'] ?: AlertModel::overdueBefore()) ?>"<?= $params['retard'] !== '' ? ' checked' : '' ?>> Commandes en retard</label>
+        <?php if ($params['retard'] !== ''): ?>
+            <span class="muted">Validées et créées avant le <?= e($params['retard']) ?> UTC.</span>
+        <?php else: ?><span class="muted">Validées et créées depuis plus de <?= AlertModel::OVERDUE_DAYS ?> jours.</span><?php endif; ?>
     </div>
     <?php // Le tri choisi est conservé quand on change un filtre. ?>
     <input type="hidden" name="tri" value="<?= e($params['tri']) ?>">

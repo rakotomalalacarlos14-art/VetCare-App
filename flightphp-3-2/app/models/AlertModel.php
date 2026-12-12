@@ -30,6 +30,14 @@ class AlertModel
         return $now->modify('-' . self::OVERDUE_DAYS . ' days')->format('Y-m-d H:i:s');
     }
 
+    /** Filtre GET : une limite UTC exacte, sinon valeur ignorée. */
+    public static function readCutoff(mixed $value): string
+    {
+        if (!is_string($value)) return '';
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $value, new DateTimeZone('UTC'));
+        return $date && $date->format('Y-m-d H:i:s') === $value ? $value : '';
+    }
+
     /** Commandes actives validées, créées avant la limite UTC donnée. */
     public function overdueCount(string $beforeUtc): int
     {

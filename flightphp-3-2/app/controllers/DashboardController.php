@@ -12,6 +12,8 @@ class DashboardController
     public function index(): void
     {
         $model = new DashboardModel(Flight::db());
+        $alerts = new AlertModel(Flight::db());
+        $overdueBefore = AlertModel::overdueBefore();
 
         // Commandes du jour : créées aujourd'hui (heure de Madagascar), hors annulées.
         $today = DashboardModel::today();
@@ -24,6 +26,9 @@ class DashboardController
         render('dashboard/index', [
             'title'         => 'Tableau de bord',
             'today'         => $today,
+            'lowStock'      => $alerts->lowStockCount(),
+            'overdue'       => $alerts->overdueCount($overdueBefore),
+            'overdueBefore' => $overdueBefore,
             'todayByStatus' => $todayByStatus,
             'todayCount'    => array_sum($todayByStatus) - $todayByStatus['cancelled'],
             'period'        => $period,

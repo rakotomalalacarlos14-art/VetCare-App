@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/AlertModel.php';
+
 class OrderValidationException extends RuntimeException
 {
     public function __construct(public array $errors)
@@ -56,6 +58,10 @@ class OrderModel
     {
         $sql = 'o.deleted_at IS NULL';
         $binds = [];
+        if (($params['retard'] ?? '') !== '') {
+            $sql .= " AND o.status = 'validated' AND o.created_at < :overdue_before";
+            $binds[':overdue_before'] = $params['retard'];
+        }
         if (($params['statut'] ?? '') !== '') {
             $statuses = self::STATUS_GROUPS[$params['statut']][1] ?? [$params['statut']];
             $names = [];
