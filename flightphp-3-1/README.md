@@ -687,3 +687,40 @@ Pour démontrer le journal sur une base de démonstration :
 
 Les changements SQL manuels restent hors de ce parcours de journalisation ;
 utiliser les actions de l'application et la commande dédiée pour les rôles.
+
+
+## Historique des statuts des commandes (niveau 3, étape 4 — en cours)
+
+`order_status_history` enregistre chaque changement de statut réussi : commande,
+ancien et nouveau statuts, utilisateur et date UTC. L'écriture se fait dans la même
+transaction que le changement ; une erreur de l'historique annule aussi le statut.
+Les refus et les doubles envois ne produisent aucun événement.
+
+Les transitions restent contrôlées côté serveur : l'auteur, le gestionnaire ou
+l'administrateur peuvent valider un brouillon puis livrer une commande validée.
+Seuls le gestionnaire et l'administrateur peuvent annuler un brouillon ou une
+commande validée. Une commande livrée ou annulée n'a plus de transition possible.
+Une commande sans ligne ne peut pas être validée.
+
+Pour une base existante, depuis `flightphp-3-1/` :
+
+```bash
+php database/migrate-order-history.php
+```
+
+La migration est répétable, conserve les données et n'invente aucun événement
+antérieur. Les bases neuves reçoivent la table via `schema.sql` ; le seed n'ajoute
+pas d'historique artificiel. L'archivage garde les événements. La purge définitive
+retire l'historique avec la commande ; sa trace `purge` reste dans `audit_logs`.
+Si un utilisateur est effacé, ses événements restent avec un auteur non identifié.
+Les mises à jour SQL manuelles contournent cet enregistrement : utiliser les actions
+de changement de statut de l'application.
+
+```bash
+php tests/order-history.php
+```
+
+Les 22 contrôles vérifient les événements, les refus, les doublons, l'annulation
+en cas d'erreur, la migration et le cycle archivage/purge. Les 615 contrôles
+existants passent également. L'affichage dans la fiche commande et la validation
+finale restent à réaliser.

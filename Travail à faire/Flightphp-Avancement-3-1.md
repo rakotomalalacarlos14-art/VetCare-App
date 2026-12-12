@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié | Terminé | 12/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 12/12/26 |
 | 3 | Journal des actions sensibles | Terminé | 12/12/26 |
-| 4 | Historique des changements de statut des commandes | À faire | … |
+| 4 | Historique des changements de statut des commandes | En cours | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
 
@@ -196,16 +196,30 @@ journalisées. Pour changer un rôle, utiliser la commande locale prévue.
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 12/12/26 | 4124 |
+| Enregistrement automatique à chaque changement de statut | [x] | 12/12/26 | 4124 |
 | Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 12/12/26 | 4124 |
+
+Partie 1 : table `order_status_history` et migration ajoutées. Chaque transition
+réussie de `OrderModel::changeStatus()` inscrit la commande, les deux statuts,
+l'auteur et la date UTC dans la même transaction. Un refus ou un double envoi
+ne crée aucun événement ; un échec de l'historique annule le changement de statut.
+Aucun événement passé n'est inventé à la migration. L'archivage conserve l'historique ;
+la purge le retire avec la commande, tout en gardant l'événement `purge` dans
+le journal des actions. Les règles de transition existantes sont conservées.
+Vérification : 22 nouveaux contrôles et 615 contrôles existants réussis ; syntaxe
+PHP vérifiée et migration exécutée deux fois sur une base temporaire.
+Restent l'affichage chronologique dans la fiche et la vérification finale.
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| Brouillon (`draft`) | Validée (`validated`) | Utilisateur auteur, gestionnaire ou administrateur |
+| Validée (`validated`) | Livrée (`delivered`) | Utilisateur auteur, gestionnaire ou administrateur |
+| Brouillon ou validée | Annulée (`cancelled`) | Gestionnaire ou administrateur |
+| Livrée ou annulée | Aucun | Aucun |
 
 ---
 

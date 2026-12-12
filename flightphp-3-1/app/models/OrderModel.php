@@ -188,6 +188,9 @@ class OrderModel
             $stmt = $this->db->prepare('UPDATE orders SET status = ? WHERE id = ? AND status = ? AND deleted_at IS NULL');
             $stmt->execute([$status, $id, $order['status']]);
             if ($stmt->rowCount() !== 1) throw new RuntimeException('La commande a changé. Rechargez la page.', 409);
+            // L'événement est validé dans la même transaction que le nouveau statut.
+            $this->db->prepare('INSERT INTO order_status_history (order_id, old_status, new_status, user_id) VALUES (?, ?, ?, ?)')
+                ->execute([$id, $order['status'], $status, (int) $actor['id']]);
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
