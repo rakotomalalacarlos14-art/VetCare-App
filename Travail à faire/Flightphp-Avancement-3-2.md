@@ -28,7 +28,7 @@
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun blocage détecté dans les parcours testés : validation du 12/12/26 sur une copie temporaire et une base recréée, avec 21 scripts réussis (2 272 contrôles) et 50 contrôles HTTP supplémentaires. Les limites connues restent documentées : e-mails simulés, demandes limitées par compte et non par IP, temps de réponse des demandes non uniformisé, sessions déjà ouvertes conservées après réinitialisation, adresses en attente non réservées et modifications SQL directes non journalisées. L’historique est conservé lors de l’archivage et retiré lors de la purge de la commande ; la trace de purge reste dans le journal. Les étapes du niveau 3-2 ci-dessous ne sont pas encore commencées.
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun blocage détecté dans les parcours testés : validation du 12/12/26 sur une copie temporaire et une base recréée, avec 21 scripts réussis (2 272 contrôles) et 50 contrôles HTTP supplémentaires. Les limites connues restent documentées : e-mails simulés, demandes limitées par compte et non par IP, temps de réponse des demandes non uniformisé, sessions déjà ouvertes conservées après réinitialisation, adresses en attente non réservées et modifications SQL directes non journalisées. L’historique est conservé lors de l’archivage et retiré lors de la purge de la commande ; la trace de purge reste dans le journal. Le niveau 3-2 reprend les fonctions existantes du niveau 3-1 ; ses compléments restent à réaliser.
 
 ---
 
@@ -36,12 +36,17 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 1 | Corbeille et restauration | En cours | — |
+| 2 | Alertes du tableau de bord | À faire | — |
+| 3 | Préférences de l'utilisateur | À faire | — |
+| 4 | Gestion de la perte de connexion | À faire | — |
+| 5 | Contrôle qualité final | À faire | — |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | — |
+
+La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
+dans le niveau 3-1. L’étape 1 reste en cours : la restauration, ses règles sur les
+données liées et sa journalisation sont à ajouter. Les étapes 2 à 6 restent à faire ;
+les dates de fin seront renseignées après validation.
 
 ---
 
