@@ -720,7 +720,28 @@ de changement de statut de l'application.
 php tests/order-history.php
 ```
 
-Les 22 contrôles vérifient les événements, les refus, les doublons, l'annulation
+Les contrôles vérifient les événements, les refus, les doublons, l'annulation
 en cas d'erreur, la migration et le cycle archivage/purge. Les 615 contrôles
-existants passent également. L'affichage dans la fiche commande et la validation
-finale restent à réaliser.
+existants passent également. L'affichage dans la fiche est décrit ci-dessous.
+
+
+### Lire l'historique dans une fiche commande
+
+La section **Historique des statuts** de `/commandes/ID` affiche les événements
+du plus ancien au plus récent, avec l'ancien statut, le nouveau statut, l'auteur
+et la date et l'heure UTC. À date identique, l'identifiant d'événement fixe l'ordre.
+Les codes sont affichés en français : Brouillon, Validée, Livrée et Annulée.
+Les noms sont échappés en HTML ; ce sont les noms actuels des comptes.
+Un auteur effacé apparaît comme **Compte supprimé**.
+
+Une commande sans événement affiche une consigne et précise que les changements
+antérieurs à l'installation de l'historique ne sont pas disponibles. Chaque fiche
+charge uniquement ses propres événements. Les droits sont ceux de la fiche
+commande ; une commande absente ou archivée reste inaccessible (404).
+
+La suite `php tests/order-history.php` comporte désormais **28 contrôles**,
+avec lecture, ordre stable, séparation des commandes et auteur effacé.
+Les **643 contrôles PHP** exécutés et **16 contrôles HTTP** sur base temporaire
+passent. Les essais HTTP vérifient deux changements réels, leur rendu, les noms
+échappés, l'absence de doublon après nouvel envoi, l'historique vide et les pages
+absentes ou archivées. La vérification finale de l'étape 4 reste à réaliser.

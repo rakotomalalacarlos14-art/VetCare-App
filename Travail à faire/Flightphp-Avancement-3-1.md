@@ -198,7 +198,7 @@ journalisées. Pour changer un rôle, utiliser la commande locale prévue.
 |---|---|---|---|
 | Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 12/12/26 | 4124 |
 | Enregistrement automatique à chaque changement de statut | [x] | 12/12/26 | 4124 |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
+| Affichage chronologique dans le détail d'une commande | [x] | 12/12/26 | 4124 |
 | Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 12/12/26 | 4124 |
 
 Partie 1 : table `order_status_history` et migration ajoutées. Chaque transition
@@ -211,6 +211,18 @@ le journal des actions. Les règles de transition existantes sont conservées.
 Vérification : 22 nouveaux contrôles et 615 contrôles existants réussis ; syntaxe
 PHP vérifiée et migration exécutée deux fois sur une base temporaire.
 Restent l'affichage chronologique dans la fiche et la vérification finale.
+
+Partie 2 : la fiche commande affiche les changements du plus ancien au plus
+récent, avec les deux statuts en français, le nom de l'auteur, son identifiant
+et la date et l'heure UTC. L'identifiant d'événement départage les dates identiques.
+Un auteur supprimé est signalé sans perdre l'événement ; une commande sans
+événement affiche un message qui précise l'absence de données antérieures.
+Vérification : 643 contrôles PHP (dont 28 de l'historique) et 16 contrôles HTTP
+sur une base temporaire réussis. Les essais HTTP couvrent la création réelle
+des événements, l'ordre d'affichage, l'échappement HTML, les doubles envois,
+les commandes absentes ou archivées et la séparation des historiques.
+La syntaxe des trois fichiers PHP modifiés est valide.
+Reste la vérification finale de l'étape 4.
 
 **Transitions autorisées (à compléter) :**
 

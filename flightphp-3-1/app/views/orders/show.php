@@ -39,6 +39,29 @@
     <p class="order-total"><strong>Total : <?= e(money((int) $order['total'])) ?></strong></p>
     <p class="muted">Total calculé avec les prix unitaires enregistrés dans les lignes.</p>
 </section>
+<section class="card" aria-labelledby="status-history-title">
+    <h2 id="status-history-title">Historique des statuts</h2>
+    <?php if ($history === []): ?>
+        <p class="muted" role="status">Aucun changement de statut enregistré. Les changements antérieurs à la mise en place de l’historique ne sont pas disponibles.</p>
+    <?php else: ?>
+        <p class="muted">Du premier changement au plus récent. Dates et heures en UTC.</p>
+        <div class="order-table-scroll" role="region" aria-label="Historique des statuts de la commande" tabindex="0">
+            <table class="table order-table">
+                <thead><tr><th scope="col">Date et heure (UTC)</th><th scope="col">Ancien statut</th><th scope="col">Nouveau statut</th><th scope="col">Utilisateur</th></tr></thead>
+                <tbody>
+                    <?php foreach ($history as $event): ?>
+                        <tr>
+                            <td><time datetime="<?= e(str_replace(' ', 'T', $event['created_at']) . 'Z') ?>"><?= e($event['created_at']) ?></time></td>
+                            <td><?= e(OrderModel::STATUSES[$event['old_status']]) ?></td>
+                            <td><?= e(OrderModel::STATUSES[$event['new_status']]) ?></td>
+                            <td><?php if ($event['user_id'] === null): ?>Compte supprimé<?php else: ?><?= e($event['user_name'] ?? 'Compte inconnu') ?> (n° <?= (int) $event['user_id'] ?>)<?php endif; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>
 <?php $transitions = OrderModel::transitions($order, current_user()); ?>
 <?php if ($transitions !== []): ?>
     <section class="card">

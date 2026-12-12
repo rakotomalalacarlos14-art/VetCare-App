@@ -67,4 +67,21 @@ try {
     throw new LogicException('Transition SQL acceptée');
 } catch (PDOException $e) { check(true, 'Schéma refuse saut de statut'); }
 check($db->query('PRAGMA foreign_key_check')->fetchAll() === [], 'Références intactes');
+// Lecture : événements d'une seule commande, ordre stable, auteur éventuellement effacé.
+check($model->statusHistory(99999) === [], 'Commande absente sans historique');
+$db->exec('INSERT INTO orders (id, client_id, user_id) VALUES (4, 1, 1)');
+check($model->statusHistory(4) === [], 'Commande neuve sans historique');
+$db->exec('INSERT INTO order_lines (order_id, product_id, quantity, unit_price) VALUES (4, 1, 1, 30000)');
+$model->changeStatus(4, 'validated', $user);
+$model->changeStatus(4, 'delivered', $manager);
+$db->exec("UPDATE order_status_history SET created_at='2026-12-12 12:00:00' WHERE order_id=4");
+$history = $model->statusHistory(4);
+check(count($history) === 2 && array_column($history, 'new_status') === ['validated', 'delivered'], 'Ordre chronologique stable à date identique');
+check(array_column($history, 'user_name') === ['Utilisateur Démo', 'Gestionnaire Démo'], 'Noms des auteurs joints');
+check(count($model->statusHistory(3)) === 1 && (int) $model->statusHistory(3)[0]['order_id'] === 3, 'Lecture limitée à la commande demandée');
+$db->exec("INSERT INTO users (id,name,email,password_hash) VALUES (9999,'Temp','history@example.test','hash')");
+$db->exec('INSERT INTO orders (id,client_id,user_id) VALUES (5,1,1)');
+$model->changeStatus(5, 'cancelled', ['id'=>9999,'role'=>'gestionnaire']);
+$db->exec('DELETE FROM users WHERE id=9999');
+check($model->statusHistory(5)[0]['user_id'] === null && $model->statusHistory(5)[0]['user_name'] === null, 'Événement lisible après effacement auteur');
 echo "$checks contrôles réussis.\n";
