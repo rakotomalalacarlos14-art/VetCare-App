@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Bolton017 |
+| ETU 1 (numéro étudiant du membre 1) | 4172 |
+| Membre 2 (user git) | carlos010 |
+| ETU 2 (numéro étudiant du membre 2) | 4124 |
+| Contexte choisi (gargote, papeterie, autre) | Clinique vétérinaire |
+| Nom du projet | VetCare |
+| Adresse du dépôt Git | [github.com/rakotomalalacarlos14-art/VetCare-App.git](https://github.com/rakotomalalacarlos14-art/VetCare-App.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** aucun point bloquant : les 14 scripts de tests et la démonstration complète passent sur une base neuve. Deux points connus sont repris dans cette partie : le changement d'adresse e-mail ne demande pas de vérification (traité à l'étape 2), et les dates des fiches clients et produits restent affichées en heure UTC. Le niveau 3-1 repart d'une copie du niveau 2 dans `flightphp-3-1/`.
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 12/12/26 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,23 +49,39 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 12/12/26 | 4172 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 12/12/26 | 4172 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 12/12/26 | 4172 |
+| Page de saisie du nouveau mot de passe | [x] | 12/12/26 | 4172 |
+| Jeton à usage unique, invalidé après emploi | [x] | 12/12/26 | 4172 |
+| Message identique que le compte existe ou non | [x] | 12/12/26 | 4172 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 12/12/26 | 4172 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : **30 minutes**. OWASP demande seulement que le jeton expire « after an appropriate period », sans donner de durée : c'est donc notre choix, et nous le signalons comme point ouvert. 30 minutes suffisent pour ouvrir l'e-mail et choisir un mot de passe. Un lien oublié dans une boîte de réception ou retrouvé plus tard ne sert plus à rien. La durée est une constante (`PasswordResetModel::LIFETIME_MINUTES`), facile à changer.
+- Jeton stocké en clair ou haché, avec la raison : **haché** (empreinte SHA-256). OWASP demande de stocker les jetons « in a secure manner », comme les mots de passe. Si la base est volée, les empreintes ne permettent pas de reconstruire les liens. Le jeton lui-même est tiré au hasard avec `random_bytes` (32 octets), il est donc impossible à deviner. C'est pour ça qu'un hachage rapide (SHA-256) suffit ici, alors qu'un mot de passe choisi par une personne demande un hachage lent (bcrypt).
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : **simulé**. Chaque e-mail est ajouté au fichier `storage/mails.log`, que l'on ouvre pendant la démonstration. L'application marche sans connexion Internet et sans mot de passe de messagerie dans le code. L'adresse du lien vient de la configuration (`APP_URL`) et non de l'en-tête `Host` de la requête, comme le recommande OWASP contre l'injection d'en-tête Host.
+
+**Sources :** OWASP, *Forgot Password Cheat Sheet*, sections « Introduction », « Forgot Password Request », « General Security Practices » et « URL Tokens » : <https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html>
+
+**Autres règles appliquées :**
+- même message, que le compte existe ou non ;
+- au plus 3 demandes par compte toutes les 15 minutes, avec toujours le même message ;
+- après le changement, les autres liens du compte sont annulés ;
+- l'utilisateur n'est pas connecté automatiquement ;
+- la page du lien demande au navigateur de ne pas transmettre son adresse (`Referrer-Policy: no-referrer`).
+
+**Points laissés ouverts :**
+- la limite compte les demandes par adresse, pas par adresse IP ;
+- une demande pour un compte existant prend un peu plus de temps (écriture du jeton et de l'e-mail), alors qu'OWASP recommande un temps de réponse identique ;
+- les sessions déjà ouvertes sur un autre appareil restent connectées après la réinitialisation, alors qu'OWASP propose de les fermer.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le lien de réinitialisation remplace le mot de passe : celui qui l'a peut prendre le compte.
+S'il expire, un lien resté dans une boîte mail, un historique ou une capture d'écran devient inutile après 30 minutes.
+S'il ne sert qu'une fois, quelqu'un qui le retrouve après usage ne peut pas changer le mot de passe une seconde fois.
 
 ---
 
@@ -155,7 +171,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude (Claude Code) | Écrire le mot de passe oublié : demande de lien, jeton haché qui expire, e-mail simulé, page du nouveau mot de passe, limite des demandes, script de test | Script `tests/mot_de_passe_oublie.php` (31 contrôles sur une base temporaire) ; 5 envois simultanés du même lien = 1 seul succès ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test ; messages comparés pour une adresse connue et inconnue | Durée de 30 minutes gardée comme choix du binôme car OWASP ne fixe pas de durée ; adresse du lien prise dans la configuration et non dans la requête ; points ouverts notés (limite par adresse, temps de réponse, sessions déjà ouvertes) |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
