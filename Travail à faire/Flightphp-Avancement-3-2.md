@@ -39,14 +39,14 @@
 | 1 | Corbeille et restauration | Terminé | 12/12/26 |
 | 2 | Alertes du tableau de bord | Terminé | 12/12/26 |
 | 3 | Préférences de l'utilisateur | Terminé | 14/12/26 |
-| 4 | Gestion de la perte de connexion | À faire | — |
+| 4 | Gestion de la perte de connexion | Terminé | 14/12/26 |
 | 5 | Contrôle qualité final | À faire | — |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | — |
 
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
 journalisation sont maintenant intégrées et vérifiées dans `flightphp-3-2/`.
-Les étapes 1, 2 et 3 sont terminées ; les étapes 4 à 6 restent à faire.
+Les étapes 1 à 4 sont terminées ; les étapes 5 et 6 restent à faire.
 
 ---
 
@@ -191,19 +191,34 @@ Pourquoi :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 14/12/26 | 4172 |
+| Saisie du formulaire conservée après l'échec | [x] | 14/12/26 | 4172 |
+| Bouton pour réessayer | [x] | 14/12/26 | 4172 |
+| Détection de l'état en ligne ou hors ligne | [x] | 14/12/26 | 4172 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 14/12/26 | 4172 |
+
+**Ce qui a été fait :**
+- **détection** : bandeau « ⚠ Vous êtes hors ligne » dès que le navigateur perd le réseau (événement `offline`), puis « ✔ Connexion rétablie » quelques secondes au retour (`online`). Texte et icône, annoncé par les lecteurs d'écran (`role="status"`), en français et en anglais ;
+- **message clair** : les formulaires `POST` sont envoyés en arrière-plan (`fetch`). Sans réponse, on reste sur la page au lieu de la page d'erreur du navigateur, et le message « ✖ L'envoi n'a pas abouti : le serveur ne répond pas… Votre saisie est toujours là » s'affiche au-dessus du formulaire (`role="alert"`, focus placé dessus). Si le serveur répond, tout se passe comme avant. Pour ne pas perdre le message « ✔ … » de la page suivante, le serveur renvoie l'adresse de cette page au lieu de faire la redirection lui-même (en-tête `X-Redirect-To`) ;
+- **saisie conservée** : la page n'est pas quittée ; la saisie est aussi copiée dans l'onglet (`sessionStorage`) et remise si la page est rechargée, lignes de commande comprises. La copie est effacée dès que le serveur a reçu le formulaire et à la fermeture de l'onglet. Les mots de passe et le jeton CSRF ne sont jamais copiés ;
+- **réessayer** : bouton « Réessayer l'envoi » dans le message. Il affiche « Nouvel essai… » et ne peut pas être recliqué pendant l'essai. Quand le réseau revient, le message ajoute « La connexion est revenue : vous pouvez réessayer » ; rien n'est renvoyé tout seul, l'utilisateur décide ;
+- **aucun doublon** : la création de commande a reçu le jeton à usage unique `form_token` déjà utilisé pour les clients et les produits (niveau 2). Ce jeton est gardé dans la copie de la saisie, pour que le serveur reconnaisse encore le premier envoi après un rechargement. Les autres formulaires (modification, statut, suppression, profil, inscription) ne peuvent pas créer de doublon : les refaire donne le même résultat ou un refus clair.
+
+Sans JavaScript, les formulaires sont envoyés normalement, comme avant.
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test automatique dans un vrai navigateur : `node tests/perte-connexion.mjs`. Le script crée une base temporaire, lance son propre serveur et un Chrome sans fenêtre, qu'il pilote par le protocole des outils de développement (DevTools) :
+- **coupure du réseau** (`Network.emulateNetworkConditions`, l'équivalent de « Hors connexion » dans l'onglet Réseau) : bandeau affiché puis « Connexion rétablie » ; clic sur « Enregistrer » sans réseau → on reste sur le formulaire, message clair, bouton de nouveau cliquable, aucun client créé dans la base ; page rechargée → saisie remise (client, profil sans les mots de passe, commande à deux lignes) ; « Réessayer » sans réseau → message de nouveau, rien créé ; réseau revenu → rien n'est renvoyé tout seul ; clic sur « Réessayer » → un seul client créé ;
+- **réponse perdue** (`Fetch.failRequest`) : la requête arrive au serveur, qui enregistre, puis la réponse est coupée avant d'arriver au navigateur. Pour un client (« Réessayer ») et pour une commande (page rechargée puis « Enregistrer »), la base contient **un seul** exemplaire, et l'on arrive sur l'élément déjà créé avec le message « Ce formulaire avait déjà été envoyé… ».
+
+Résultat : **60 contrôles réussis**. Des erreurs ont été ajoutées exprès dans le code puis le test relancé (envoi normal au lieu de l'arrière-plan, bouton laissé bloqué, messages empilés, renvoi automatique au retour du réseau, mot de passe copié, pas de jeton pour les commandes, jeton non gardé après rechargement…) : toutes ont été détectées. Les 27 scripts PHP passent toujours. Le même essai peut être fait à la main dans Chrome (F12 › Réseau › Hors connexion) : c'est l'étape 12 de la démonstration du README.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Quand la connexion coupe, le navigateur ne sait pas si le serveur a reçu le formulaire : il a pu l'enregistrer, et seule la réponse s'est perdue.
+Réessayer renvoie alors le même formulaire, et le serveur crée un deuxième exemplaire.
+Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : le serveur note ce qu'il a créé avec ce jeton, et un deuxième envoi renvoie vers l'élément existant au lieu d'en créer un autre.
 
 ---
 
@@ -251,6 +266,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | ChatGPT Codex | Écrire la restauration depuis la corbeille : copie du niveau 3-1 dans `flightphp-3-2`, restauration dans le modèle, code `restore` dans le journal avec sa migration, lien « Restaurer » et page de confirmation, scripts de test | Scripts `tests/restoration.php` (21 contrôles) et `tests/restoration-http.php` (31 contrôles HTTP : accès directs non autorisés, CSRF, aucune modification en GET, références archivées, statut et total conservés, pas de doublon après un nouvel envoi) ; migration relancée deux fois sur une base temporaire du niveau 3-1 ; 23 scripts réussis sur une copie neuve | Restauration élément par élément, réservée à l'administrateur : restaurer un client ne restaure pas ses commandes ; les éléments liés (client, catégorie, produits) doivent être actifs avant ; restauration et trace dans la même transaction ; pas de vidage automatique de la corbeille |
 | 2 | ChatGPT Codex | Écrire les alertes du tableau de bord : comptage SQL du stock bas et des commandes en retard, affichage avec texte et icône, liens vers les listes filtrées, scripts de test | Script `tests/alerts.php` (27 contrôles : seuils exacts, dates futures, changements de statut, archivage et restauration) ; 30 contrôles HTTP sur une copie temporaire (droits, liens, pagination, filtres combinés, limites invalides, absence d'alertes) ; 24 scripts réussis sur une copie neuve | Seuil fixe de 5 unités, ruptures comprises, prestations exclues ; retard = commande encore validée plus de 7 jours après sa création, car le schéma n'a pas de date de livraison prévue ; le lien des retards garde la limite UTC calculée sur le tableau de bord, pour que la liste montre les mêmes commandes |
 | 3 | Claude (Claude Code) | Écrire les préférences de l'utilisateur : table et migration, page « Mes préférences », fichiers de langue et fonction `t()`, notifications du tableau de bord, scripts de test | Scripts `tests/preferences.php`, `tests/langues.php` et `tests/preferences-http.php` (scénario des deux navigateurs) ; erreurs ajoutées exprès dans le code, toutes détectées sauf une protection en double ; page regardée dans Chrome en français et en anglais | Notifications réservées au gestionnaire et à l'administrateur, car le rôle Utilisateur n'a pas de tableau de bord ; boutons de la page corrigés après capture d'écran (classe `inline` existante) ; message de connexion traduit après avoir vu qu'il restait en français ; test `audit-actions.php` de 4124 adapté ; restes du niveau 3-1 corrigés dans le README |
+| 4 | Claude (Claude Code) | Écrire la gestion de la perte de connexion : bandeau en ligne / hors ligne, envoi des formulaires en arrière-plan avec message d'échec, saisie gardée, bouton « Réessayer l'envoi », protection contre les doublons, test dans Chrome | Script `tests/perte-connexion.mjs` (60 contrôles dans Chrome : réseau coupé, puis réponse perdue après l'enregistrement) ; erreurs ajoutées exprès, toutes détectées ; captures d'écran du bandeau et des messages | Messages « ✔ … » perdus avec `fetch` repérés : le serveur renvoie l'adresse au lieu de rediriger ; ancien message retiré trop tôt pendant le nouvel essai, corrigé ; pas de renvoi automatique au retour du réseau (l'utilisateur décide) ; création de commande sans protection contre le doublon trouvée et corrigée ; un contrôle du test visait le mauvais jeton CSRF (celui du bouton Déconnexion), vérifié avec `curl` puis corrigé ; un essai d'erreur volontaire qui ne s'était pas appliqué, refait |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -269,7 +285,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 12/12/2026 | Environ 3 h | 4124 : prérequis du niveau 3-2 ; copie du niveau 3-1 dans `flightphp-3-2` ; restauration depuis la corbeille (étape 1) ; alertes du tableau de bord (étape 2) ; migrations, tests et README | Préférences (étape 3), perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
-| 14/12/2026 | 2 h | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; README du niveau 3-2 | Perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
+| 14/12/2026 | 3 h 30 | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; perte de connexion (étape 4) : bandeau, message, saisie gardée, Réessayer, aucun doublon, test dans Chrome ; README du niveau 3-2 | Contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 
 ---
 
