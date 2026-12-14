@@ -41,7 +41,7 @@
 | 3 | Préférences de l'utilisateur | Terminé | 14/12/26 |
 | 4 | Gestion de la perte de connexion | Terminé | 14/12/26 |
 | 5 | Contrôle qualité final | Terminé | 14/12/26 |
-| 6 | Jalon final du niveau 3 et démonstration | En cours : reste la démonstration du scénario par le binôme | — |
+| 6 | Jalon final du niveau 3 et démonstration | Terminé | 14/12/26 |
 
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
@@ -267,14 +267,16 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
+
+Démonstration faite le 14/12/26 par 4172 et 4124, avec le guide du `README` (section « Démonstration », étapes 1 à 14, base remise à zéro), sans erreur. Le guide a ensuite été rejoué en entier dans Chrome, dans l'ordre (291 contrôles réussis) : seul le texte attendu de l'étape 14 a été précisé (le journal montre 4 actions, car l'essai avec l'ancienne adresse à l'étape 9 ajoute une connexion échouée).
 
 **Adresse du dernier commit :** [6efd0dd — test: contrôle qualité, une commande pour lancer tous les tests](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/6efd0dd9d8b36bc8fc07e4f26eb4af0faf5fa47a)
 
@@ -318,6 +320,7 @@ Une ligne par séance de travail.
 | 14/12/2026 | 3 h 30 | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; perte de connexion (étape 4) : bandeau, message, saisie gardée, Réessayer, aucun doublon, test dans Chrome ; README du niveau 3-2 | Contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 | 14/12/2026 | 2 h | 4172 : contrôle qualité (étape 5) : tests des secrets, des droits de chaque route, de la base recréée de zéro et de l'affichage sur téléphone et ordinateur ; commande `tests/tout.sh` ; liste des fonctions non terminées et section contrôle qualité du README | Jalon final (étape 6) | aucun |
 | 14/12/2026 | Environ 45 min | 4172 : jalon final (étape 6) : README vérifié sur une copie neuve et complété, modèle de données complété, note de recherche partie 3 avec sources vérifiées, guide de démonstration des 8 points du scénario | Démonstration du scénario par le binôme ; sections de fin (exemple d'IA fausse, notion comprise, répartition, bilan) | aucun |
+| 14/12/2026 | 1 h | 4172 et 4124 : démonstration du scénario du niveau 3 avec le guide du README (étapes 1 à 14, les 8 points du scénario), sans erreur | Sections de fin (exemple d'IA fausse, notion comprise, répartition, bilan) | aucun |
 
 ---
 
