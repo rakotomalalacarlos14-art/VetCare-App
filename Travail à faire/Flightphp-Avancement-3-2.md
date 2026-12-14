@@ -248,7 +248,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 1 et 2 | … | … | … | … |
+| 1 | ChatGPT Codex | Écrire la restauration depuis la corbeille : copie du niveau 3-1 dans `flightphp-3-2`, restauration dans le modèle, code `restore` dans le journal avec sa migration, lien « Restaurer » et page de confirmation, scripts de test | Scripts `tests/restoration.php` (21 contrôles) et `tests/restoration-http.php` (31 contrôles HTTP : accès directs non autorisés, CSRF, aucune modification en GET, références archivées, statut et total conservés, pas de doublon après un nouvel envoi) ; migration relancée deux fois sur une base temporaire du niveau 3-1 ; 23 scripts réussis sur une copie neuve | Restauration élément par élément, réservée à l'administrateur : restaurer un client ne restaure pas ses commandes ; les éléments liés (client, catégorie, produits) doivent être actifs avant ; restauration et trace dans la même transaction ; pas de vidage automatique de la corbeille |
+| 2 | ChatGPT Codex | Écrire les alertes du tableau de bord : comptage SQL du stock bas et des commandes en retard, affichage avec texte et icône, liens vers les listes filtrées, scripts de test | Script `tests/alerts.php` (27 contrôles : seuils exacts, dates futures, changements de statut, archivage et restauration) ; 30 contrôles HTTP sur une copie temporaire (droits, liens, pagination, filtres combinés, limites invalides, absence d'alertes) ; 24 scripts réussis sur une copie neuve | Seuil fixe de 5 unités, ruptures comprises, prestations exclues ; retard = commande encore validée plus de 7 jours après sa création, car le schéma n'a pas de date de livraison prévue ; le lien des retards garde la limite UTC calculée sur le tableau de bord, pour que la liste montre les mêmes commandes |
 | 3 | Claude (Claude Code) | Écrire les préférences de l'utilisateur : table et migration, page « Mes préférences », fichiers de langue et fonction `t()`, notifications du tableau de bord, scripts de test | Scripts `tests/preferences.php`, `tests/langues.php` et `tests/preferences-http.php` (scénario des deux navigateurs) ; erreurs ajoutées exprès dans le code, toutes détectées sauf une protection en double ; page regardée dans Chrome en français et en anglais | Notifications réservées au gestionnaire et à l'administrateur, car le rôle Utilisateur n'a pas de tableau de bord ; boutons de la page corrigés après capture d'écran (classe `inline` existante) ; message de connexion traduit après avoir vu qu'il restait en français ; test `audit-actions.php` de 4124 adapté ; restes du niveau 3-1 corrigés dans le README |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
@@ -267,7 +268,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 12/12/2026 | … | … | … | … |
+| 12/12/2026 | Environ 3 h | 4124 : prérequis du niveau 3-2 ; copie du niveau 3-1 dans `flightphp-3-2` ; restauration depuis la corbeille (étape 1) ; alertes du tableau de bord (étape 2) ; migrations, tests et README | Préférences (étape 3), perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 | 14/12/2026 | 2 h | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; README du niveau 3-2 | Perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 
 ---
