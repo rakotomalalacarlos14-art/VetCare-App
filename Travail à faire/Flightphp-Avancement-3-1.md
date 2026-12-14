@@ -290,9 +290,9 @@ En plus :
 
 **Adresse du dernier commit :** [1d5d089 — affiche l’historique des statuts des commandes](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/1d5d0895b39a9332e4959d8778ba31888db43b41)
 
-Commit vérifié avant cette finalisation documentaire. Le dépôt était propre et la
-branche `carlos` alignée avec `origin/carlos` au contrôle. Les modifications de
-ce document et du README restent à commiter et pousser manuellement. Les fonctions
+C'est le dernier commit du code de la partie 1. Le suivi et le README ont ensuite été
+finalisés dans le commit [ec6014c](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/ec6014ccfbda5c2ecf61ca0fd3c452b77cf10089),
+puis fusionnés dans `dev` avec la pull request n° 12. Les fonctions
 sont démontrables avec les comptes et l’envoi simulé décrits dans le README ; les
 parcours ont été validés par les tests, sans prétendre à une nouvelle démonstration
 collective du binôme.
@@ -307,6 +307,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Claude (Claude Code) | Écrire le mot de passe oublié : demande de lien, jeton haché qui expire, e-mail simulé, page du nouveau mot de passe, limite des demandes, script de test | Script `tests/mot_de_passe_oublie.php` (31 contrôles sur une base temporaire) ; 5 envois simultanés du même lien = 1 seul succès ; 5 erreurs ajoutées exprès dans le code, toutes détectées par le test ; messages comparés pour une adresse connue et inconnue | Durée de 30 minutes gardée comme choix du binôme car OWASP ne fixe pas de durée ; adresse du lien prise dans la configuration et non dans la requête ; points ouverts notés (limite par adresse, temps de réponse, sessions déjà ouvertes) |
 | 2 | Claude (Claude Code) | Écrire la vérification de l'adresse e-mail : lien à l'inscription, accès limité avant vérification, renvoi du lien, changement d'adresse confirmé par lien, script de test | Script `tests/verification_email.php` (46 contrôles sur une base temporaire) ; 6 erreurs ajoutées exprès, toutes repérées (une seule grâce à la deuxième protection) ; essais par HTTP de chaque page bloquée, même par un envoi direct | Mot de passe actuel exigé pour changer d'adresse (point ouvert de la note de recherche du niveau 2) ; le test du rôle du niveau 2 (`profil_role_test.php`) adapté, car un compte neuf doit maintenant confirmer son adresse ; guide de démonstration du README complété |
+| 3 | ChatGPT Codex | Écrire le journal des actions sensibles : table et migration, traces des connexions échouées, des suppressions et des changements de rôle, page `/admin/journal` paginée avec filtres, scripts de test | Scripts `tests/audit-log.php` (19 contrôles), `audit-actions.php` (28), `audit-roles.php` (19) et `audit-list.php` (25) ; 34 contrôles HTTP sur une base temporaire (refus 403 pour l'utilisateur et le gestionnaire, filtres, pagination, échappement HTML) ; valeurs « pièges » envoyées comme mot de passe, jeton et e-mail, puis recherchées dans le journal : absentes | Fil d'Ariane de la page du journal corrigé après une erreur 500 (voir l'exemple ci-dessous) ; changement de rôle fait par une commande locale (`bin/change-role.php`) car le profil ne permet pas de changer de rôle ; le dernier administrateur ne peut pas perdre son rôle ; aucun texte libre gardé dans le journal |
+| 4 | ChatGPT Codex | Écrire l'historique des changements de statut : table et migration, enregistrement à chaque changement, affichage dans le détail d'une commande, tests | Script `tests/order-history.php` (28 contrôles) ; matrice `tests/order-transitions.php` (290 contrôles) toujours réussie ; 16 contrôles HTTP (ordre d'affichage, doubles envois, commandes archivées) ; migration lancée deux fois sur une base temporaire | Règles de transition du niveau 2 gardées telles quelles ; changement de statut et historique dans la même transaction ; aucun historique inventé pour les commandes déjà existantes lors de la migration |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -324,7 +326,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 12/12/2026 | 2 h 30 | 4172 : copie du niveau 2 dans `flightphp-3-1` ; mot de passe oublié (étape 1) ; vérification de l'adresse e-mail et changement d'adresse confirmé par lien (étape 2) ; scripts de test (31 et 46 contrôles) ; tests de sécurité de l'étape 1 (étape 5) ; README (envoi des e-mails, routes, démonstration rejouée dans Chrome) | Journal des actions et historique des statuts (étapes 3 et 4, 4124) ; jalon de la partie 1 et bilan | aucun |
-| 12/12/2026 | Non chronométrée | 4124 : journal des actions, commande locale de rôle, historique des statuts, affichage, migrations, tests et documentation ; validation globale des 21 scripts et 50 contrôles HTTP supplémentaires | Commit et push manuels de la finalisation documentaire ; préparation du niveau 3-2 | Aucun blocage fonctionnel détecté dans les parcours testés |
+| 12/12/2026 | Environ 4 h 30 | 4124 : journal des actions, commande locale de rôle, historique des statuts, affichage, migrations, tests et documentation ; validation globale des 21 scripts et 50 contrôles HTTP supplémentaires | Préparation du niveau 3-2 | Aucun blocage fonctionnel détecté dans les parcours testés |
 
 ---
 
