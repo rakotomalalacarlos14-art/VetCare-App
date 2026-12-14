@@ -46,7 +46,7 @@
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
 journalisation sont maintenant intégrées et vérifiées dans `flightphp-3-2/`.
-Les étapes 1 à 4 sont terminées ; les étapes 5 et 6 restent à faire.
+Les six étapes sont terminées et la démonstration a été réalisée le 14/12/26.
 
 ---
 
@@ -302,11 +302,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors du contrôle qualité, la liste proposée indiquait que la protection contre les doublons manquait. La relecture du code a montré qu'elle existait déjà : nous avons retiré ce point de la liste et vérifié le comportement avec les tests de perte de connexion.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Une transaction regroupe plusieurs opérations en base : pour une restauration, la modification de l'élément et son inscription dans le journal doivent réussir ensemble. Si une opération échoue, on annule l'ensemble pour éviter une restauration sans trace correspondante.
 
 ---
 
@@ -328,19 +328,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1 — 4172) | Préférences et langues, gestion de la perte de connexion, contrôle qualité, documentation et préparation de la démonstration |
+| Membre 2 (ETU 2 — 4124) | Prérequis, restauration et corbeille, alertes du tableau de bord, migrations, tests et documentation associés |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** restauration et alertes, préférences, gestion des interruptions de connexion et contrôle des accès ; démonstration du scénario réalisée par le binôme et suite de 32 tests réussie.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** gérer les références entre éléments restaurés, éviter les doublons après une réponse perdue, vérifier les droits et maintenir une base et des tests cohérents avec les migrations.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** les routes relient une requête à un traitement ; les données des formulaires doivent être validées et protégées par un jeton CSRF ; les accès à la base doivent respecter les droits, les références et les transactions.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** au niveau 3, les demandes sont accompagnées de règles précises et les propositions sont relues, testées et corrigées ; les usages et les vérifications sont documentés dans le tableau ci-dessus.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** discuter d'une éventuelle durée de conservation dans la corbeille et des limites connues de la gestion des comptes, notamment les e-mails simulés et la limitation des demandes par compte plutôt que par adresse IP.
