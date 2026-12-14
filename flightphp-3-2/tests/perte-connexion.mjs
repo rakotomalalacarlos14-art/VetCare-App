@@ -136,6 +136,18 @@ async function network(online) {
     await sleep(300); // laisse le temps aux événements online / offline d'arriver dans la page
 }
 
+/**
+ * Cas le plus dangereux : la requête arrive au serveur (qui enregistre), mais la réponse est
+ * coupée avant d'atteindre le navigateur. Seule la prochaine requête vers cette adresse est touchée.
+ */
+async function loseNextResponse(urlPattern) {
+    await send('Fetch.enable', { patterns: [{ urlPattern, requestStage: 'Response' }] });
+    const paused = await waitFor('Fetch.requestPaused', 15000);
+    await send('Fetch.failRequest', { requestId: paused.requestId, errorReason: 'ConnectionReset' });
+    await send('Fetch.disable');
+    return paused;
+}
+
 /** Valeur lue directement dans la base temporaire (requête SQL d'une seule valeur). */
 function sql(query) {
     const out = spawnSync('php', ['-r', '$db = new PDO("sqlite:" . $argv[1]); echo $db->query($argv[2])->fetchColumn();', dbPath, query]);
@@ -271,21 +283,23 @@ try {
     const storage = () => evaluate('JSON.stringify(Object.assign({}, sessionStorage))');
     await open('/clients/nouveau');
     const oldFormToken = await evaluate(`document.querySelector('main form input[name="form_token"]').value`);
+    const csrfToken = await evaluate(`document.querySelector('main form input[name="csrf_token"]').value`);
     await evaluate(`document.getElementById('first_name').value = 'Hanta';
                     document.getElementById('last_name').value = 'Rabe';
                     document.getElementById('phone').value = '034 00 000 00';`);
     await network(false);
     await click('main form button[type="submit"]');
     check((await storage()).includes('Hanta'), 'échec : saisie copiée dans l’onglet (sessionStorage)');
-    check(!(await storage()).includes(oldFormToken), 'échec : les champs cachés (jetons) ne sont pas copiés');
+    check(!(await storage()).includes(csrfToken), 'échec : le jeton CSRF n’est pas copié');
+    check((await storage()).includes(oldFormToken), 'échec : le jeton du formulaire (form_token, anti-doublon) est copié');
     await network(true);
     await open('/clients/nouveau');                       // page rechargée
     check(await field('first_name') === 'Hanta' && await field('last_name') === 'Rabe' && await field('phone') === '034 00 000 00',
         'page rechargée : la saisie est remise dans le formulaire');
     check((await evaluate(`document.querySelector('.draft-notice')?.textContent ?? ''`)).startsWith('↺ Votre saisie précédente'),
         'page rechargée : un message explique que la saisie a été remise');
-    check(await evaluate(`document.querySelector('main form input[name="form_token"]').value`) !== oldFormToken,
-        'page rechargée : les jetons sont ceux de la nouvelle page');
+    check(await evaluate(`document.querySelector('main form input[name="form_token"]').value`) === oldFormToken,
+        'page rechargée : le jeton du formulaire d’origine est remis (le serveur reconnaîtra un premier envoi)');
     await clickAndWait('main form button[type="submit"]');
     check(/^\/clients\/\d+$/.test((await page()).path) && sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Hanta'") === '1',
         'saisie remise puis envoyée : le client est créé');
@@ -330,6 +344,65 @@ try {
     check(await field('client_id') === client && await field('product-0') === options[0] && await field('quantity-0') === '2'
         && await field('product-1') === options[1] && await field('quantity-1') === '3', 'commande rechargée : client, produits et quantités remis');
     await evaluate('sessionStorage.clear()');
+
+    // 5. Aucun doublon quand on réessaie après une réponse perdue
+    await evaluate('sessionStorage.clear()');
+    await open('/clients/nouveau');
+    await evaluate(`document.getElementById('first_name').value = 'Perte';
+                    document.getElementById('last_name').value = 'Reponse';`);
+    let lost = loseNextResponse('*/clients');
+    await click('main form button[type="submit"]');
+    check((await lost).request.method === 'POST', 'réponse perdue : c’est bien l’envoi du formulaire qui est coupé');
+    await sleep(500);
+    p = await page();
+    check(p.error !== null && p.path === '/clients/nouveau', 'réponse perdue : le navigateur affiche l’échec');
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Perte'") === '1', 'réponse perdue : le serveur a pourtant créé le client');
+    let navigated = waitFor('Page.loadEventFired');
+    await evaluate(`document.querySelector('.send-error button').click()`);
+    await navigated;
+    p = await page();
+    const firstClient = sql("SELECT id FROM clients WHERE first_name = 'Perte'");
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Perte'") === '1', 'clic sur « Réessayer » : toujours un seul client, pas de doublon');
+    check(p.path === '/clients/' + firstClient && p.flash === '✔ Succès : Ce formulaire avait déjà été envoyé : le client n\'a pas été créé une deuxième fois.',
+        'clic sur « Réessayer » : on arrive sur le client créé la première fois, avec un message clair');
+
+    // Commande : réponse perdue, page rechargée, puis nouvel envoi
+    const orders = () => Number(sql('SELECT COUNT(*) FROM orders'));
+    await open('/commandes/nouveau');
+    check(await evaluate(`!!document.querySelector('main form input[name="form_token"]')`), 'nouvelle commande : jeton anti-doublon dans le formulaire');
+    await evaluate(`document.getElementById('client_id').selectedIndex = 1;
+                    document.getElementById('product-0').selectedIndex = 1;
+                    document.getElementById('quantity-0').value = '4';`);
+    const ordersBefore = orders();
+    lost = loseNextResponse('*/commandes');
+    await click('main form button[type="submit"]');
+    await lost;
+    await sleep(500);
+    check(orders() === ordersBefore + 1 && (await page()).error !== null, 'commande, réponse perdue : créée côté serveur, échec côté navigateur');
+    await open('/commandes/nouveau');                    // l'utilisateur recharge la page
+    check(await field('quantity-0') === '4', 'commande rechargée : saisie remise');
+    navigated = waitFor('Page.loadEventFired');
+    await evaluate(`document.querySelector('main form button[type="submit"]').click()`);
+    await navigated;
+    p = await page();
+    check(orders() === ordersBefore + 1, 'commande renvoyée après rechargement : pas de deuxième commande');
+    check(/^\/commandes\/\d+$/.test(p.path) && p.flash.includes('la commande n\'a pas été créée une deuxième fois'),
+        'commande renvoyée : message « déjà envoyé » et fiche de la commande');
+
+    // Sans incident, une nouvelle commande est toujours créée normalement
+    await open('/commandes/nouveau');
+    await evaluate(`document.getElementById('client_id').selectedIndex = 1;
+                    document.getElementById('product-0').selectedIndex = 1;`);
+    await clickAndWait('main form button[type="submit"]');
+    check(orders() === ordersBefore + 2 && (await page()).flash === '✔ Succès : La commande a été enregistrée.', 'nouvelle commande sans incident : créée normalement');
+    // Double clic très rapide : une seule commande
+    await open('/commandes/nouveau');
+    await evaluate(`document.getElementById('client_id').selectedIndex = 1;
+                    document.getElementById('product-0').selectedIndex = 1;`);
+    navigated = waitFor('Page.loadEventFired');
+    await evaluate(`const b = document.querySelector('main form button[type="submit"]'); b.click(); b.click(); document.querySelector('main form').requestSubmit();`);
+    await navigated;
+    check(orders() === ordersBefore + 3, 'double clic : une seule commande de plus');
 
     // Réponses du serveur inchangées : erreurs de formulaire, page 403, déconnexion
     await open('/clients/nouveau');

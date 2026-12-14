@@ -84,7 +84,9 @@ function sendInBackground(form) {
 // --- Copie de la saisie après un envoi raté --------------------------------------------
 // Gardée dans sessionStorage : propre à cet onglet, effacée à sa fermeture, jamais envoyée
 // au serveur. Si la page est rechargée, la saisie est remise dans le formulaire.
-// Jamais copiés : les mots de passe et les champs cachés (jetons de sécurité).
+// Jamais copiés : les mots de passe et les champs cachés (jeton CSRF…), sauf form_token :
+// ce jeton n'est pas un secret, il permet au serveur de reconnaître un formulaire déjà reçu
+// (réponse perdue sur le réseau) et d'éviter un doublon après rechargement de la page.
 
 function draftKey(form) {
     return 'vetcare-brouillon:' + location.pathname + '|' + form.getAttribute('action');
@@ -93,7 +95,8 @@ function draftKey(form) {
 function draftFields(form) {
     return Array.prototype.filter.call(form.elements, function (field) {
         return field.name && !field.disabled
-            && ['password', 'hidden', 'file', 'submit', 'button', 'reset'].indexOf(field.type) === -1;
+            && (field.name === 'form_token'
+                || ['password', 'hidden', 'file', 'submit', 'button', 'reset'].indexOf(field.type) === -1);
     });
 }
 

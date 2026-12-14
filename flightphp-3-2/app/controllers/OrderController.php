@@ -86,7 +86,9 @@ class OrderController
                 }
             }
         }
-        render('orders/form', ['title' => isset($order['id']) ? 'Modifier la commande' : 'Nouvelle commande', 'order' => $order, 'errors' => $errors, 'clients' => $clients, 'products' => $products]);
+        render('orders/form', ['title' => isset($order['id']) ? 'Modifier la commande' : 'Nouvelle commande', 'order' => $order, 'errors' => $errors, 'clients' => $clients, 'products' => $products,
+            // Création : jeton à usage unique contre le double envoi (même mécanisme que clients et produits).
+            'formToken' => isset($order['id']) ? '' : new_form_token()]);
     }
 
     public function create(): void
@@ -129,6 +131,23 @@ class OrderController
     {
         csrf_check();
         $input = $this->input();
+
+        // Création déjà reçue (double clic, ou nouvel essai après une réponse perdue sur le réseau) :
+        // on renvoie vers la commande créée la première fois, sans en créer une deuxième.
+        $token = posted_form_token();
+        if ($id === null) {
+            $done = form_token_result($token);
+            if ($done !== null && $done !== '') {
+                flash('success', "Ce formulaire avait déjà été envoyé : la commande n'a pas été créée une deuxième fois.");
+                Flight::redirect($done, 303);
+                return;
+            }
+            if ($done === null) {
+                form_error_redirect('/commandes/nouveau', $input, ['_form' => FORM_EXPIRED]);
+                return;
+            }
+        }
+
         try {
             $savedId = $this->model()->save($id, $input, current_user());
         } catch (OrderValidationException $e) {
@@ -138,6 +157,9 @@ class OrderController
             if (!in_array($e->getCode(), [403, 404, 409], true)) throw $e;
             $this->fail($e->getCode(), $e->getMessage());
             return;
+        }
+        if ($id === null) {
+            use_form_token($token, '/commandes/' . $savedId);
         }
         flash('success', 'La commande a été enregistrée.');
         forget_form_errors($id === null ? '/commandes/nouveau' : '/commandes/' . $id . '/modifier');
