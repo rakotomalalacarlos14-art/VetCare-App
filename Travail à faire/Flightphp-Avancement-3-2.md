@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 12/12/26 |
 | 2 | Alertes du tableau de bord | Terminé | 12/12/26 |
-| 3 | Préférences de l'utilisateur | À faire | — |
+| 3 | Préférences de l'utilisateur | Terminé | 14/12/26 |
 | 4 | Gestion de la perte de connexion | À faire | — |
 | 5 | Contrôle qualité final | À faire | — |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | — |
@@ -46,7 +46,7 @@
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
 journalisation sont maintenant intégrées et vérifiées dans `flightphp-3-2/`.
-Les étapes 1 et 2 sont terminées ; les étapes 3 à 6 restent à faire.
+Les étapes 1, 2 et 3 sont terminées ; les étapes 4 à 6 restent à faire.
 
 ---
 
@@ -161,15 +161,29 @@ Aucun correctif supplémentaire nécessaire ; l’étape 2 est terminée.
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 14/12/26 | 4172 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 14/12/26 | 4172 |
+| Activation et désactivation des notifications | [x] | 14/12/26 | 4172 |
+| Préférences enregistrées côté serveur | [x] | 14/12/26 | 4172 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 14/12/26 | 4172 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+**Un fichier de langue par langue**, dans `app/lang/` : `fr.php` et `en.php`. Chaque fichier renvoie un tableau PHP `clé => texte`, par exemple `'nav.orders' => 'Commandes'` et `'nav.orders' => 'Orders'`. Les vues n'écrivent plus le texte mais la clé, avec la fonction `t()` : `<?= e(t('nav.orders')) ?>`. Une valeur variable s'écrit `:nom` dans le texte (`'✖ :count champs à corriger'`).
+
+Pourquoi :
+- les textes sont séparés du code : traduire ne demande pas de toucher aux vues, et ajouter une langue revient à copier un fichier et le traduire ;
+- un tableau PHP ne demande aucune bibliothèque ni extension en plus (gettext demande des fichiers compilés et une extension du serveur) ;
+- les deux fichiers peuvent être comparés automatiquement : `tests/langues.php` vérifie que chaque clé existe dans les deux langues, qu'aucun texte n'est vide et que les valeurs `:nom` sont les mêmes ;
+- une clé oubliée n'affiche pas une page cassée : on retombe sur le texte français.
+
+**Autres choix :**
+- **table `user_preferences`** : une ligne par compte (langue, notifications, date de mise à jour), supprimée avec le compte. La base refuse une langue autre que `fr` ou `en`, et une valeur de notification autre que 0 ou 1. Sans ligne, le compte a les valeurs par défaut : français et notifications activées. Une migration (`php database/migrate-preferences.php`) ajoute la table aux bases déjà créées ;
+- **enregistrées côté serveur, pas dans un cookie** : la page « Mes préférences » (`/profil/preferences`, lien depuis le profil) enregistre les choix dans la base, et chaque page les relit. C'est ce qui permet de les retrouver depuis un autre navigateur. Le compte modifié est toujours celui de la session ;
+- **libellés traduits** : menu, en-tête, titres d'onglet, fil d'Ariane, messages « Succès / Erreur », résumé des erreurs de formulaire, accueil, message de connexion et page des préférences. La langue est aussi déclarée dans `<html lang="…">` pour les lecteurs d'écran. Le contenu des listes et des formulaires reste en français. Un visiteur non connecté voit le français ;
+- **notifications** = les alertes du tableau de bord (stock bas, commandes en retard). Décochées, elles ne sont ni calculées ni affichées, et une phrase avec un lien permet de les réactiver. Le tableau de bord est réservé au gestionnaire et à l'administrateur : le rôle Utilisateur ne voit pas la case, et une valeur envoyée à la main est ignorée. Les e-mails de sécurité (mot de passe oublié, vérification et changement d'adresse) sont toujours envoyés.
+
+**Tests :** `tests/preferences.php` (20 contrôles : table, modèle, migration), `tests/langues.php` (95 contrôles : fichiers de langue) et `tests/preferences-http.php` (73 contrôles HTTP sur une base temporaire). Ce dernier suit le scénario du cahier : un navigateur choisit l'anglais sans notifications puis se déconnecte, un deuxième navigateur sans aucun cookie se connecte au même compte et retrouve tout ; dans l'autre sens aussi. Il vérifie aussi qu'aucun cookie de préférence n'est envoyé. Des erreurs ajoutées exprès dans le code ont été relancées (CSRF retiré, langue non vérifiée, compte pris dans le formulaire, langue gardée en session ou en cookie, alertes toujours affichées, case montrée à tous les rôles…) : toutes ont été détectées, sauf une protection en double (message de confirmation forcé dans la nouvelle langue, déjà garanti par la relecture en base). Les 27 scripts du dossier passent sur une copie neuve. Le test `audit-actions.php` a reçu 3 lignes (une fausse fonction `t()`), car la connexion traduit maintenant son message.
 
 ---
 
@@ -234,7 +248,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 et 2 | … | … | … | … |
+| 3 | Claude (Claude Code) | Écrire les préférences de l'utilisateur : table et migration, page « Mes préférences », fichiers de langue et fonction `t()`, notifications du tableau de bord, scripts de test | Scripts `tests/preferences.php`, `tests/langues.php` et `tests/preferences-http.php` (scénario des deux navigateurs) ; erreurs ajoutées exprès dans le code, toutes détectées sauf une protection en double ; page regardée dans Chrome en français et en anglais | Notifications réservées au gestionnaire et à l'administrateur, car le rôle Utilisateur n'a pas de tableau de bord ; boutons de la page corrigés après capture d'écran (classe `inline` existante) ; message de connexion traduit après avoir vu qu'il restait en français ; test `audit-actions.php` de 4124 adapté ; restes du niveau 3-1 corrigés dans le README |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -252,7 +267,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 12/12/2026 | … | … | … | … |
+| 14/12/2026 | 2 h | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; README du niveau 3-2 | Perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 
 ---
 
