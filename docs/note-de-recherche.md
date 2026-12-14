@@ -3,7 +3,7 @@
 Une réponse courte (3 à 5 lignes) par piste de recherche du cahier des charges, avec la source consultée.
 Pour chaque source, la section à lire est indiquée entre guillemets.
 
-> Partie 1 (sections 1 à 7) : pistes du niveau 1. Partie 2 (sections 8 et suivantes) : pistes du niveau 2 (tableau de bord, profil, retour utilisateur, design).
+> Partie 1 (sections 1 à 7) : pistes du niveau 1. Partie 2 (sections 8 à 11) : pistes du niveau 2 (tableau de bord, profil, retour utilisateur, design). Partie 3 (sections 12 à 16) : pistes du niveau 3 (sécurité du compte, journal, restauration, langues, perte de connexion).
 
 ---
 
@@ -339,3 +339,85 @@ Dans VetCare :
 - « ← Précédent » et « Suivant → » désactivés ne sont plus des liens, et restent lisibles (contraste 6,11:1).
 
 **Source :** Nielsen Norman Group, *Button States: Communicate Interaction*, sections « Button States Explained » et « Other States: Loading and Selected » : <https://www.nngroup.com/articles/button-states-communicate-interaction/>
+
+---
+
+# Partie 3 : niveau 3
+
+## 12. Mot de passe oublié et vérification de l'adresse
+
+### Pourquoi le même message, que le compte existe ou non ?
+
+Si la page répond « adresse inconnue » pour un compte qui n'existe pas, un attaquant peut tester des adresses une à une et savoir lesquelles ont un compte : c'est l'**énumération des comptes**.
+L'OWASP demande donc un message identique dans les deux cas, par exemple « Si cette adresse est enregistrée, un lien vous a été envoyé ». Le code HTTP et le temps de réponse doivent aussi être les mêmes.
+Dans VetCare, la page « Mot de passe oublié » affiche le même message et le même code dans les deux cas. Le temps de réponse n'est pas égalisé : c'est noté dans les limites du README.
+
+**Sources :**
+- OWASP, *Forgot Password Cheat Sheet*, sections « Introduction » et « Forgot Password Request » : <https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html>
+- OWASP, *Authentication Cheat Sheet*, sections « Authentication Responses » et « Incorrect and correct response examples » : <https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html>
+
+### Comment protéger le lien envoyé par e-mail ?
+
+Le lien contient un **jeton** qui doit être à usage unique, expirer après un temps court et être stocké de façon sûre. Il faut aussi limiter les demandes, pour empêcher d'envoyer des milliers de liens ou de deviner un jeton.
+L'OWASP ne fixe pas de durée. Dans VetCare : 30 minutes pour la réinitialisation, 24 heures pour la vérification d'adresse, 3 demandes au plus par compte en 15 minutes. La base ne garde que l'**empreinte SHA-256** du jeton : quelqu'un qui volerait la base ne pourrait pas s'en servir.
+Pour changer d'adresse e-mail, l'OWASP demande le mot de passe actuel, un lien de confirmation envoyé à la nouvelle adresse et un message envoyé à l'ancienne : c'est ce que fait la page profil.
+
+**Sources :**
+- OWASP, *Forgot Password Cheat Sheet*, sections « Introduction », « General Security Practices » et « URL Tokens » : <https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html>
+- OWASP, *Authentication Cheat Sheet*, section « Changing A User's Registered Email Address » : <https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html>
+
+---
+
+## 13. Journal des actions sensibles
+
+### Que faut-il noter, et que ne faut-il jamais noter ?
+
+À noter : les échecs de connexion, les refus d'accès, les actions d'administration (changement de rôle) et les suppressions. Chaque ligne doit dire **quand, où, qui et quoi**.
+À ne jamais noter tel quel : les mots de passe, les jetons d'accès, les identifiants de session, les données personnelles sensibles.
+Dans VetCare, le journal ne garde que des codes et des identifiants (`login_failed`, `archive`, `purge`, `restore`, `role_changed`, l'auteur, la cible, la date en UTC), jamais le contenu d'un formulaire. Les refus d'accès ne sont pas journalisés : ils renvoient une page 403.
+
+**Source :** OWASP, *Logging Cheat Sheet*, sections « Which events to log », « Event attributes » et « Data to exclude » : <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>
+
+---
+
+## 14. Corbeille et restauration
+
+### Que veut dire restaurer, et que vérifier avant ?
+
+Avec une suppression logique, **restaurer** consiste simplement à vider la colonne `deleted_at` : la ligne revient dans les listes, avec toutes ses données.
+La source ne dit pas ce que deviennent les éléments liés. C'est donc un choix du projet : dans VetCare, la restauration se fait élément par élément. Restaurer un client ne restaure pas ses commandes. Une commande ne peut être restaurée que si son client et ses produits sont actifs, et un produit que si sa catégorie l'est. Sinon, l'élément restauré pointerait vers des éléments invisibles.
+La restauration et sa trace dans le journal sont faites dans la même transaction : l'une ne va pas sans l'autre.
+
+**Source :** documentation Laravel, *Eloquent*, section « Restoring Soft Deleted Models » (le principe est le même hors Laravel) : <https://laravel.com/docs/eloquent#soft-deleting>
+
+---
+
+## 15. Langues
+
+### Pourquoi déclarer la langue dans `<html lang>` ?
+
+L'attribut `lang` sur la balise `<html>` donne la langue de toute la page : tous les éléments en héritent. Il permet aux navigateurs et aux outils de traiter le texte selon sa langue.
+Il faut le mettre sur `<html>` plutôt que sur `<body>`, avec un code standard (`fr`, `en`). Une balise `<meta http-equiv="Content-Language">` n'est pas recommandée.
+Dans VetCare, `<html lang>` prend la langue choisie dans les préférences du compte (`fr` ou `en`). Les textes sont rangés dans un fichier par langue (`app/lang/fr.php`, `app/lang/en.php`) et lus par la fonction `t()`.
+
+**Source :** W3C Internationalization, *Declaring language in HTML*, sections « Quick answer » et « Choosing the right attribute » : <https://www.w3.org/International/questions/qa-html-language-declarations>
+
+---
+
+## 16. Perte de connexion
+
+### Comment savoir qu'on est hors ligne ?
+
+Le navigateur donne `navigator.onLine` et déclenche les événements `online` et `offline` sur `window` quand l'état change.
+Ce n'est pas fiable à 100 % : être connecté à un réseau local compte comme « en ligne », même sans accès à Internet. MDN conseille donc de ne pas bloquer de fonctions selon cet état, seulement d'**avertir** l'utilisateur.
+C'est ce que fait VetCare : le bandeau « Vous êtes hors ligne » prévient, mais c'est l'échec réel de l'envoi qui affiche le message et le bouton « Réessayer l'envoi ».
+
+**Source :** MDN, *Navigator: onLine property*, introduction et section « Listening for changes in network status » : <https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine>
+
+### Pourquoi un nouvel essai peut-il créer un doublon ?
+
+Une méthode est **idempotente** si l'envoyer plusieurs fois a le même effet que l'envoyer une fois : c'est le cas de `GET`, `PUT` et `DELETE`, pas de `POST`.
+Si la connexion coupe avant la réponse, on ne sait pas si le serveur a enregistré. Une requête idempotente peut être refaite sans risque. HTTP dit qu'un client ne doit pas refaire automatiquement une requête non idempotente, comme un `POST` de création.
+Dans VetCare, rien n'est renvoyé tout seul : l'utilisateur clique sur « Réessayer ». Les formulaires de création (client, produit, commande) portent un jeton à usage unique, qui rend le nouvel essai sans danger : le serveur reconnaît le jeton et ne crée pas une deuxième fois.
+
+**Source :** IETF, *RFC 9110 : HTTP Semantics*, section « 9.2.2. Idempotent Methods » : <https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods>
