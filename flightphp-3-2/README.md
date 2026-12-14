@@ -10,7 +10,7 @@ Technologies : FlightPHP 3 + SQLite.
 
 - PHP 8.1 ou plus, avec les extensions `pdo_sqlite` et `mbstring` (vérifier avec `php -m`)
 - Composer 2
-- Pour le test de la perte de connexion seulement : Node 22 ou plus et Google Chrome (ou Chromium)
+- Pour les deux tests dans le navigateur seulement (perte de connexion, affichage) : Node 22 ou plus et Google Chrome (ou Chromium)
 
 ## Installation et lancement
 
@@ -151,7 +151,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 
 ## Tests
 
-27 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-2`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
+30 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-2`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
 
 ```bash
 for f in tests/*.php; do php "$f" > /dev/null && echo "OK     $f" || echo "ÉCHEC  $f"; done
@@ -180,16 +180,20 @@ Pour voir le détail d'un script : `php tests/nom_du_script.php`.
 | `preferences.php` | Table des préférences : valeurs par défaut, une ligne par compte, valeurs refusées, migration relancée deux fois | mémoire et base temporaire |
 | `langues.php` | Fichiers de langue : mêmes clés en français et en anglais, aucun texte vide, fonction `t()` | aucune |
 | `preferences-http.php` | Page des préférences, interface traduite, notifications selon le rôle, préférences retrouvées depuis un autre navigateur | serveur de test (port 8094) sur une base temporaire |
+| `secrets.php` | Aucun secret dans le dépôt ni dans l'historique Git : fichiers sensibles, règles `.gitignore`, mots de passe et clés, comptes de démonstration | dépôt Git, en lecture seule |
+| `droits-routes.php` | Droits de chaque route, lue dans le routeur, avec 5 profils (visiteur, non vérifié, utilisateur, gestionnaire, administrateur) | serveur de test (port 8090) sur une base temporaire |
+| `base-neuve.php` | Base recréée de zéro par `init.php` : intégrité, clés étrangères, tables et index, migrations, `--reset` | copie temporaire du dossier `database/` |
 
 Les scripts du journal, de l'historique des statuts, de la restauration et des alertes sont décrits dans leurs sections, plus bas.
 
-Un test à part se lance avec Node, car il pilote un vrai navigateur (Chrome sans fenêtre) et coupe son réseau :
+Deux tests à part se lancent avec Node, car ils pilotent un vrai navigateur (Chrome sans fenêtre) :
 
 ```bash
 node tests/perte-connexion.mjs   # 60 contrôles : bandeau, message, saisie gardée, Réessayer, aucun doublon
+node tests/affichage.mjs         # 437 contrôles : 29 pages sur téléphone (375 px) et ordinateur (1280 px)
 ```
 
-Il crée sa propre base temporaire et son serveur (port 8092) ; il ne demande aucune bibliothèque à installer. Avec Chromium : `CHROME=chromium node tests/perte-connexion.mjs`.
+Chacun crée sa propre base temporaire et son serveur (ports 8092 et 8091) ; ils ne demandent aucune bibliothèque à installer. Avec Chromium : `CHROME=chromium node tests/affichage.mjs`.
 
 Aucun script ne modifie la vraie base : ils travaillent en mémoire, sur une copie, ou suppriment ce qu'ils ont créé.
 
@@ -1046,3 +1050,32 @@ client et une seule commande après « Réessayer », y compris après un rechar
 Les erreurs ajoutées exprès dans le code (pas de jeton pour les commandes, jeton non gardé
 après rechargement, renvoi automatique au retour du réseau, mot de passe copié…) sont
 toutes détectées.
+
+## Contrôle qualité (niveau 3-2, étape 5)
+
+Quatre tests ajoutés pour le contrôle final (détail dans « Tests ») :
+
+| Point contrôlé | Commande | Résultat |
+| --- | --- | --- |
+| Aucun secret dans le dépôt | `php tests/secrets.php` | 24 contrôles : aucun fichier sensible suivi ni présent dans l'historique, aucun mot de passe ou clé dans les lignes ajoutées, comptes de démonstration en `example.com` avec mots de passe hachés, aucune messagerie réelle configurée |
+| Droits sur chaque route | `php tests/droits-routes.php` | 259 contrôles : les 50 routes (GET et POST) lues dans le routeur, essayées avec 5 profils ; une route ajoutée sans droit attendu fait échouer le test |
+| Base recréée de zéro | `php tests/base-neuve.php` | 59 contrôles : `init.php` sur un dossier vide, `integrity_check` et `foreign_key_check`, 12 tables et 14 index, migrations sur une base neuve et sur une base ancienne, `--reset` |
+| Téléphone et ordinateur | `node tests/affichage.mjs` | 437 contrôles : pas de défilement horizontal, aucun élément coupé, menu et boutons visibles, zones tactiles de 44 px sur téléphone, aucune erreur JavaScript |
+
+Chaque test a été vérifié en cassant exprès l'application (garde retiré, table oubliée,
+tableau trop large…) : toutes les erreurs ajoutées ont été détectées. Le test d'affichage
+prend aussi des captures pour la relecture : `CAPTURES=/un/dossier node tests/affichage.mjs`.
+Les tests automatiques ne remplacent pas la relecture des parcours par le binôme sur un
+vrai téléphone.
+
+### Fonctions non terminées
+
+| Fonction | État | Ce qui manque |
+| --- | --- | --- |
+| Envoi des e-mails | Simulé | Les messages sont écrits dans `storage/mails.log` (voir « Envoi des e-mails ») ; aucun serveur de messagerie n'est branché. |
+| Traduction en anglais | Partielle | Menu, en-tête, titres d'onglet, fil d'Ariane, messages « Succès / Erreur », accueil, message affiché après la connexion et page des préférences sont traduits. Les pages de connexion et d'inscription, les listes, fiches, formulaires et pages d'erreur restent en français. |
+| Notifications | Partielle | Le réglage sert seulement à afficher ou masquer les alertes du tableau de bord (gestionnaire et administrateur). Aucune notification par e-mail. |
+| Changement de rôle | Sans page | `UserModel::changeRole()` vérifie les droits et écrit dans le journal (testé par `audit-roles.php`), mais aucune page ne permet à l'administrateur de l'utiliser. |
+| Animaux | Lecture seule | Les animaux d'un client sont affichés sur sa fiche ; il n'y a pas de page pour en ajouter, en modifier ou en supprimer (entité volontairement minimale). |
+| Perte de connexion | Limitée à l'onglet | La saisie est gardée dans l'onglet (`sessionStorage`) : elle est perdue si l'onglet est fermé. Rien n'est renvoyé automatiquement au retour du réseau (choix volontaire). |
+| Sécurité des comptes | Limites connues | Les sessions déjà ouvertes restent valides après une réinitialisation du mot de passe ; la limite des demandes de lien est comptée par compte, pas par adresse réseau ; une adresse e-mail en attente de confirmation n'est pas réservée ; une modification faite directement en SQL n'est pas journalisée. |
