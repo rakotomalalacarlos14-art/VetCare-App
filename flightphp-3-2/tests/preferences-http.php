@@ -47,12 +47,13 @@ function http(array &$browser, string $method, string $path, string|array $form 
     $body = (string) file_get_contents(BASE . $path, false, $context);
     $headers = $http_response_header ?? [];
     $location = '';
+    $cookies = [];
     foreach ($headers as $h) {
-        if (preg_match('/^Set-Cookie:\s*([^=]+)=([^;]*)/i', $h, $m)) $browser[$m[1]] = $m[2];
+        if (preg_match('/^Set-Cookie:\s*([^=]+)=([^;]*)/i', $h, $m)) { $browser[$m[1]] = $m[2]; $cookies[] = $m[1]; }
         if (preg_match('/^Location:\s*(\S+)/i', $h, $m)) $location = (string) parse_url($m[1], PHP_URL_PATH) . (parse_url($m[1], PHP_URL_QUERY) ? '?' . parse_url($m[1], PHP_URL_QUERY) : '');
     }
     preg_match('/\s(\d{3})\s/', $headers[0] ?? '', $m);
-    return ['status' => (int) ($m[1] ?? 0), 'body' => $body, 'location' => $location];
+    return ['status' => (int) ($m[1] ?? 0), 'body' => $body, 'location' => $location, 'cookies' => $cookies];
 }
 
 function csrf(array &$browser): string
@@ -205,6 +206,36 @@ try {
     check(str_contains($dashAdmin, 'Alertes à traiter'), 'autre compte (administrateur) : alertes toujours affichées');
     save($user, ['locale' => 'en']);
     check(str_contains(http($user, 'GET', '/tableau-de-bord')['body'], 'Dashboard alerts are hidden'), 'message « alertes masquées » traduit en anglais');
+
+    // 11. Retrouvées après déconnexion puis connexion depuis un autre navigateur
+    $db->exec('DELETE FROM user_preferences WHERE user_id = 3');
+    $browserA = login('admin@example.com');
+    $r = save($browserA, ['locale' => 'en']);
+    $setCookies = array_unique(array_merge($r['cookies'], $r['page']['cookies']));
+    check(array_diff($setCookies, ['PHPSESSID']) === [], 'enregistrement : aucun cookie de préférence, seulement la session');
+    check(count($browserA) === 1 && isset($browserA['PHPSESSID']), 'navigateur A : il ne garde que le cookie de session');
+    preg_match('/name="csrf_token" value="([^"]+)"/', http($browserA, 'GET', '/')['body'], $m);
+    $r = http($browserA, 'POST', '/deconnexion', ['csrf_token' => $m[1] ?? '']);
+    check($r['status'] === 303, 'navigateur A : déconnexion');
+    $after = http($browserA, 'GET', '/')['body'];
+    check(str_contains($after, '<html lang="fr">') && str_contains($after, '>Connexion</a>'), 'navigateur A déconnecté : visiteur, donc français');
+
+    $browserB = login('admin@example.com');   // nouveau navigateur : aucun cookie de A
+    check($browserB['PHPSESSID'] !== ($browserA['PHPSESSID'] ?? ''), 'navigateur B : session différente de A');
+    $home = http($browserB, 'GET', '/')['body'];
+    check(str_contains($home, '<html lang="en">') && str_contains($home, '>Log out</button>'), 'navigateur B : interface en anglais retrouvée');
+    $page = http($browserB, 'GET', '/profil/preferences')['body'];
+    check(checked($page, 'value="en"') && !checked($page, 'name="notifications"'), 'navigateur B : anglais coché, notifications décochées');
+    $dash = http($browserB, 'GET', '/tableau-de-bord')['body'];
+    check(!str_contains($dash, 'Alertes à traiter') && str_contains($dash, 'Dashboard alerts are hidden'), 'navigateur B : alertes masquées');
+
+    // Dans l'autre sens : B change les préférences, A les retrouve à sa prochaine connexion.
+    save($browserB, ['locale' => 'fr', 'notifications' => '1']);
+    $browserA = login('admin@example.com');
+    $home = http($browserA, 'GET', '/')['body'];
+    check(str_contains($home, '<html lang="fr">') && str_contains($home, '>Déconnexion</button>'), 'navigateur A reconnecté : français choisi depuis B');
+    check(str_contains(http($browserA, 'GET', '/tableau-de-bord')['body'], 'Alertes à traiter'), 'navigateur A reconnecté : alertes réactivées depuis B');
+    check(stored(3) === ['locale' => 'fr', 'notifications' => 1], 'base : une seule valeur pour le compte, quel que soit le navigateur');
 
     check(!preg_match('/Fatal|Warning|Notice|\[500\]/', (string) file_get_contents("$tmp/server.log")), 'aucune erreur PHP côté serveur');
     echo "$checks contrôles HTTP réussis.\n";
