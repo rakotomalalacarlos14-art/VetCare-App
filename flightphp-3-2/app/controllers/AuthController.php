@@ -46,7 +46,9 @@ class AuthController
 
         login_user((int) $user['id']);
         forget_form_errors('/connexion');
-        flash('success', 'Vous êtes connecté.');
+        // Message dans la langue enregistrée pour ce compte (préférences en base).
+        $locale = (new UserPreferenceModel(Flight::db()))->find((int) $user['id'])['locale'];
+        flash('success', t('auth.logged_in', [], $locale));
         Flight::redirect('/clients', 303);
     }
 

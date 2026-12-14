@@ -5,7 +5,7 @@
  */
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(locale()) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,35 +19,40 @@
         <a class="logo" href="/"><img src="/img/logo.svg" alt="" width="36" height="36">VetCare</a>
         <?php $user = current_user(); ?>
         <nav>
-            <a href="/">Accueil</a>
+            <a href="/"><?= e(t('nav.home')) ?></a>
             <?php if ($user !== null && !email_verified()): ?>
-                <a href="/verification-email">Vérifier mon adresse</a>
+                <a href="/verification-email"><?= e(t('nav.verify')) ?></a>
             <?php elseif ($user !== null): ?>
-                <?php if (can('gestionnaire')): ?><a href="/tableau-de-bord">Tableau de bord</a><?php endif; ?>
-                <a href="/clients">Clients</a>
-                <a href="/produits">Produits</a>
-                <a href="/commandes">Commandes</a>
-                <?php if (can('administrateur')): ?><a href="/corbeille">Corbeille</a><a href="/admin/journal">Journal</a><?php endif; ?>
+                <?php if (can('gestionnaire')): ?><a href="/tableau-de-bord"><?= e(t('nav.dashboard')) ?></a><?php endif; ?>
+                <a href="/clients"><?= e(t('nav.clients')) ?></a>
+                <a href="/produits"><?= e(t('nav.products')) ?></a>
+                <a href="/commandes"><?= e(t('nav.orders')) ?></a>
+                <?php if (can('administrateur')): ?><a href="/corbeille"><?= e(t('nav.trash')) ?></a><a href="/admin/journal"><?= e(t('nav.journal')) ?></a><?php endif; ?>
             <?php endif; ?>
         </nav>
         <div class="user-menu">
             <?php if ($user === null): ?>
-                <a href="/connexion">Connexion</a>
-                <a href="/inscription">Inscription</a>
+                <a href="/connexion"><?= e(t('nav.login')) ?></a>
+                <a href="/inscription"><?= e(t('nav.register')) ?></a>
             <?php else: ?>
-                <a href="/profil" title="Mon profil"><?= e($user['name']) ?> (<?= e(ROLE_LABELS[$user['role']]) ?>)</a>
+                <a href="/profil" title="<?= e(t('nav.profile')) ?>"><?= e($user['name']) ?> (<?= e(t('role.' . $user['role'])) ?>)</a>
                 <form method="post" action="/deconnexion">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                    <button class="link-button" type="submit" data-loading="Déconnexion…">Déconnexion</button>
+                    <button class="link-button" type="submit" data-loading="<?= e(t('nav.logout_loading')) ?>"><?= e(t('nav.logout')) ?></button>
                 </form>
             <?php endif; ?>
         </div>
     </header>
 
     <main class="container">
+        <!-- État du réseau (perte de connexion) : rempli par public/js/app.js, annoncé aux lecteurs d'écran. -->
+        <p id="network-status" class="network-status" role="status" aria-live="polite" hidden
+           data-offline="<?= e(t('net.offline')) ?>" data-online="<?= e(t('net.online')) ?>"
+           data-send-failed="<?= e(t('net.send_failed')) ?>" data-draft-restored="<?= e(t('net.draft_restored')) ?>"
+           data-retry="<?= e(t('net.retry')) ?>" data-retrying="<?= e(t('net.retrying')) ?>" data-back-online="<?= e(t('net.back_online')) ?>"></p>
         <?php if (!empty($flash)): ?>
             <div class="flash flash-<?= e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>" tabindex="-1">
-                <strong><?= $flash['type'] === 'success' ? '✔ Succès :' : '✖ Erreur :' ?></strong> <?= e($flash['message']) ?>
+                <strong><?= e(t($flash['type'] === 'success' ? 'flash.success' : 'flash.error')) ?></strong> <?= e($flash['message']) ?>
             </div>
         <?php endif; ?>
 

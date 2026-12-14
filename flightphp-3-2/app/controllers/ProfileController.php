@@ -125,4 +125,45 @@ class ProfileController
         flash('success', 'Votre mot de passe a été modifié.');
         Flight::redirect('/profil', 303);
     }
+
+    /** GET /profil/preferences : langue et notifications, lues dans la base. */
+    public function showPreferences(): void
+    {
+        $user = current_user();
+        $state = form_error_state('/profil/preferences');
+        render('profile/preferences', [
+            'title'       => t('prefs.title'),
+            'preferences' => ($state['data'] ?? []) + (new UserPreferenceModel(Flight::db()))->find((int) $user['id']),
+            'errors'      => $state['errors'] ?? [],
+        ]);
+    }
+
+    /**
+     * POST /profil/preferences : enregistre les choix dans la base (pas dans un cookie),
+     * pour les retrouver depuis un autre navigateur. Le compte vient de la session.
+     */
+    public function updatePreferences(): void
+    {
+        csrf_check();
+        $user = current_user();
+        $locale = $this->input('locale');
+        // Case à cocher : envoyée avec la valeur « 1 » si cochée, absente sinon.
+        // Les notifications (alertes du tableau de bord) ne concernent que le gestionnaire et l'administrateur :
+        // pour un autre rôle, la valeur enregistrée est gardée telle quelle.
+        $notifications = can('gestionnaire')
+            ? ($_POST['notifications'] ?? '') === '1'
+            : (new UserPreferenceModel(Flight::db()))->find((int) $user['id'])['notifications'];
+
+        if (!isset(UserPreferenceModel::LOCALES[$locale])) {
+            form_error_redirect('/profil/preferences', ['notifications' => $notifications],
+                ['locale' => t('prefs.error_locale')]);
+            return;
+        }
+
+        (new UserPreferenceModel(Flight::db()))->save((int) $user['id'], $locale, $notifications);
+        forget_form_errors('/profil/preferences');
+        // Message dans la langue qui vient d'être choisie.
+        flash('success', t('prefs.saved', [], $locale));
+        Flight::redirect('/profil/preferences', 303);
+    }
 }

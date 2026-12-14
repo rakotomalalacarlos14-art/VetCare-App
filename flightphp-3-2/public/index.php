@@ -18,6 +18,7 @@ require __DIR__ . '/../app/models/DeletionModel.php';
 require __DIR__ . '/../app/models/DashboardModel.php';
 require __DIR__ . '/../app/models/PasswordResetModel.php';
 require __DIR__ . '/../app/models/EmailVerificationModel.php';
+require __DIR__ . '/../app/models/UserPreferenceModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
@@ -56,9 +57,24 @@ Flight::map('db', function (): PDO {
     return $pdo ??= require __DIR__ . '/../database/connection.php';
 });
 
+// Formulaires envoyés en arrière-plan par public/js/app.js (en-tête X-Background-Submit).
+// Une redirection 303 serait suivie par fetch lui-même : la page suivante serait chargée en
+// arrière-plan et son message « ✔ … » consommé là. On renvoie donc seulement l'adresse
+// (en-tête X-Redirect-To) ; le navigateur l'ouvre ensuite normalement.
+Flight::map('redirect', function (string $url, int $code = 303): void {
+    if (($_SERVER['HTTP_X_BACKGROUND_SUBMIT'] ?? '') !== '1') {
+        Flight::app()->_redirect($url, $code);
+        return;
+    }
+    Flight::response()->clearBody()->status(204)
+        ->header('X-Redirect-To', $url)
+        ->header('Cache-Control', 'no-store')
+        ->send();
+});
+
 // Page d'accueil.
 Flight::route('GET /', function () {
-    render('home', ['title' => 'Accueil']);
+    render('home', ['title' => t('nav.home')]);
 });
 
 // ---------------------------------------------------------------
@@ -95,6 +111,8 @@ $profile = new ProfileController();
 Flight::route('GET /profil', allow('utilisateur', [$profile, 'show'], false));
 Flight::route('POST /profil', allow('utilisateur', [$profile, 'update'], false));
 Flight::route('POST /profil/mot-de-passe', allow('utilisateur', [$profile, 'updatePassword'], false));
+Flight::route('GET /profil/preferences', allow('utilisateur', [$profile, 'showPreferences'], false));
+Flight::route('POST /profil/preferences', allow('utilisateur', [$profile, 'updatePreferences'], false));
 
 // ---------------------------------------------------------------
 // Clients

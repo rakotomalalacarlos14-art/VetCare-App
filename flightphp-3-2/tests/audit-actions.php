@@ -6,6 +6,7 @@ require __DIR__ . '/../app/models/DeletionModel.php';
 require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/PasswordResetModel.php';
 require __DIR__ . '/../app/models/EmailVerificationModel.php';
+require __DIR__ . '/../app/models/UserPreferenceModel.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 class Flight
 {
@@ -18,6 +19,8 @@ function form_error_redirect(string $path, array $data, array $errors, int $stat
 function login_user(int $id): void { $GLOBALS['logged_in'] = $id; }
 function forget_form_errors(string $path): void {}
 function flash(string $type, string $message): void {}
+// La connexion traduit son message (préférences, niveau 3-2) : la clé suffit ici.
+function t(string $key, array $params = [], ?string $locale = null): string { return $key; }
 $checks = 0;
 function check(bool $ok, string $label): void
 {

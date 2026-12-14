@@ -9,10 +9,43 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Langue de l'interface : celle enregistrée dans les préférences du compte connecté (base de données),
+ * le français pour un visiteur. Lue une fois par requête.
+ */
+function locale(): string
+{
+    static $locale = null;
+    if ($locale === null) {
+        $user = current_user();
+        $locale = $user === null ? 'fr' : (new UserPreferenceModel(Flight::db()))->find((int) $user['id'])['locale'];
+    }
+    return $locale;
+}
+
+/**
+ * Texte traduit. Exemple : t('nav.clients') ; t('form.errors_many', ['count' => 3]).
+ * Les textes sont dans app/lang/<langue>.php. Clé absente : texte français, puis la clé elle-même.
+ * $locale force une langue (par exemple juste après l'avoir changée).
+ */
+function t(string $key, array $params = [], ?string $locale = null): string
+{
+    static $texts = [];
+    $locale ??= locale();
+    foreach ([$locale, 'fr'] as $code) {
+        $texts[$code] ??= require __DIR__ . '/lang/' . basename($code) . '.php';
+    }
+    $text = $texts[$locale][$key] ?? $texts['fr'][$key] ?? $key;
+    foreach ($params as $name => $value) {
+        $text = str_replace(':' . $name, (string) $value, $text);
+    }
+    return $text;
+}
+
 /** Fil d'Ariane commun : [[libellé, adresse], ..., [page actuelle]]. */
 function breadcrumbs(array $items): string
 {
-    array_unshift($items, ['Accueil', '/']);
+    array_unshift($items, [t('nav.home'), '/']);
     $parts = [];
     $last = array_key_last($items);
     foreach ($items as $index => $item) {
@@ -21,7 +54,7 @@ function breadcrumbs(array $items): string
             ? '<span aria-current="page">' . $label . '</span>'
             : '<a href="' . e($item[1]) . '">' . $label . '</a>';
     }
-    return '<nav class="breadcrumb" aria-label="Fil d’Ariane">'
+    return '<nav class="breadcrumb" aria-label="' . e(t('nav.breadcrumb')) . '">'
         . implode('<span aria-hidden="true"> › </span>', $parts) . '</nav>';
 }
 
@@ -211,9 +244,9 @@ function error_summary(array $errors): string
         return '';
     }
     $count = count($errors);
+    $title = $count > 1 ? t('form.errors_many', ['count' => $count]) : t('form.errors_one');
     $html = '<div class="error-summary" tabindex="-1" aria-labelledby="error-summary-title">'
-        . '<p id="error-summary-title"><strong>✖ ' . $count . ' champ' . ($count > 1 ? 's' : '')
-        . ' à corriger</strong></p><ul>';
+        . '<p id="error-summary-title"><strong>' . e($title) . '</strong></p><ul>';
     foreach ($errors as $field => $message) {
         // Clé commençant par « _ » : message général (pas de champ précis), donc pas de lien.
         $html .= str_starts_with((string) $field, '_')

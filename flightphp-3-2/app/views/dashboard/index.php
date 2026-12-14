@@ -4,10 +4,14 @@
  * Variables : $today (AAAA-MM-JJ), $todayByStatus ([statut => nombre]), $todayCount (hors annulées),
  * $period (from, to, choice, du, au, errors : voir DashboardController::readPeriod), $revenue (['revenue' => ariary, 'orders' => nombre]),
  * $series (évolution du chiffre d'affaires, affichée par chart.php),
- * $pendingCount (toutes les commandes en attente), $pending (les plus anciennes d'entre elles).
+ * $pendingCount (toutes les commandes en attente), $pending (les plus anciennes d'entre elles),
+ * $showAlerts (notifications activées dans les préférences), $lowStock, $overdue, $overdueBefore (alertes).
  */
 ?>
 <h1>Tableau de bord</h1>
+<?php if (!$showAlerts): ?>
+<p class="muted"><?= e(t('prefs.alerts_off')) ?> <a href="/profil/preferences"><?= e(t('prefs.alerts_on_link')) ?></a></p>
+<?php else: ?>
 <section class="card" aria-labelledby="alerts-title">
     <h2 id="alerts-title">Alertes à traiter</h2>
     <p class="muted">Situation actuelle, indépendante de la période du chiffre d’affaires.</p>
@@ -25,6 +29,7 @@
     <p class="muted">Sans date de livraison prévue, le retard est un indicateur de suivi depuis la création.
         La liste liée utilise la limite <?= e($overdueBefore) ?> UTC pour conserver le même instant de référence.</p>
 </section>
+<?php endif; ?>
 
 
 <div class="stats">

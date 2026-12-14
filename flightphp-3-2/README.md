@@ -1,20 +1,21 @@
-# VetCare – Niveau 3, partie 1 (flightphp-3-1)
+# VetCare – Niveau 3, partie 2 (flightphp-3-2)
 
-Copie du niveau 2, à laquelle s'ajoutent la sécurité du compte et la traçabilité : mot de passe oublié, vérification de l'adresse e-mail, journal des actions sensibles et historique des statuts des commandes.
+Copie du niveau 3, partie 1 (sécurité du compte et traçabilité : mot de passe oublié, vérification de l'adresse e-mail, journal des actions sensibles, historique des statuts des commandes), à laquelle s'ajoutent le confort et la robustesse : restauration depuis la corbeille, alertes du tableau de bord, préférences de l'utilisateur (langue, notifications) et gestion de la perte de connexion. Un contrôle qualité final (secrets, droits de chaque route, base recréée, affichage sur téléphone) et la liste des fonctions non terminées sont décrits à la fin de ce fichier.
 
 Technologies : FlightPHP 3 + SQLite.
 
-> Les niveaux 1 et 2 restent disponibles, inchangés, dans les dossiers `flightphp-1/` et `flightphp-2/`.
+> Les niveaux précédents restent disponibles, inchangés, dans les dossiers `flightphp-1/`, `flightphp-2/` et `flightphp-3-1/`.
 
 ## Prérequis
 
 - PHP 8.1 ou plus, avec les extensions `pdo_sqlite` et `mbstring` (vérifier avec `php -m`)
 - Composer 2
+- Pour les deux tests dans le navigateur seulement (perte de connexion, affichage) : Node 22 ou plus et Google Chrome (ou Chromium)
 
 ## Installation et lancement
 
 ```bash
-cd flightphp-3-1
+cd flightphp-3-2
 composer install                      # installe FlightPHP dans vendor/
 php database/init.php                 # crée la base avec les données de démonstration
 php -S localhost:8000 -t public       # lance le serveur de développement
@@ -30,7 +31,7 @@ Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle u
 | --- | --- |
 | `public/index.php` | Point d'entrée unique : déclare les routes, avec le rôle exigé pour chacune, et lance Flight |
 | `public/css/style.css` | Style commun (couleurs de la charte, affichage sur téléphone) |
-| `public/js/app.js` | Recherche en direct avec délai, bouton bloqué pendant l'envoi, focus sur les messages, retour arrière |
+| `public/js/app.js` | Recherche en direct avec délai, bouton bloqué pendant l'envoi, focus sur les messages, retour arrière ; perte de connexion : bandeau hors ligne, envoi des formulaires en arrière-plan, message d'échec avec « Réessayer l'envoi », saisie gardée dans l'onglet |
 | `public/js/orders.js` | Formulaire de commande : ajouter ou retirer une ligne |
 | `app/helpers.php` | Fonctions communes : affichage (`e()`, `render()`, `flash()`, `money()`, `local_date_fr()`), sécurité (`csrf_check()`, `allow()`, `can()`, jeton contre le double envoi), listes (`list_url()`, `sort_header()`, `read_sort()`, `read_choice()`, `read_date()`), navigation (`breadcrumbs()`, `back_to_list()`), erreurs de formulaire (`error_summary()`, `form_error_redirect()`) |
 | `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue |
@@ -39,12 +40,15 @@ Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle u
 | ├ `ProductController.php` | Produits et prestations |
 | ├ `OrderController.php` | Commandes : liste (tri, filtres), détail, création, statuts |
 | ├ `DashboardController.php` | Tableau de bord |
-| ├ `DeletionController.php` | Suppression logique, corbeille, suppression définitive |
-| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté, changement d'adresse e-mail |
-| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel`, `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse) |
+| ├ `DeletionController.php` | Suppression logique, corbeille, restauration, suppression définitive |
+| ├ `AuditLogController.php` | Journal des actions sensibles (administrateur) |
+| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté, changement d'adresse e-mail, préférences (langue, notifications) |
+| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel` (suppression, corbeille, restauration), `AlertModel` (alertes du tableau de bord), `AuditLogModel` (journal des actions sensibles), `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse), `UserPreferenceModel` (langue et notifications de chaque compte) |
+| `app/lang/` | Textes de l'interface, un fichier par langue (`fr.php`, `en.php`), lus par la fonction `t()` (voir « Préférences de l'utilisateur ») |
 | `app/views/` | Pages HTML, un dossier par sujet ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql` (tables), `seed.sql` (données de démonstration), `init.php` (création de la base), `connection.php` (PDO), `modele.md` (modèle de données) |
-| `database/migrations/` | Mise à jour d'une base existante sans la recréer (statuts des commandes, voir plus bas) |
+| `database/migrations/` et `database/migrate-*.php` | Mise à jour d'une base existante sans la recréer : statuts des commandes, journal, historique des statuts, restauration, préférences (chaque script lance une migration) |
+| `bin/change-role.php` | Changement de rôle en ligne de commande, réservé à qui a accès au serveur (voir « Changer un rôle et conserver une trace ») |
 | `storage/mails.log` | E-mails simulés (créé au premier envoi, non versionné) |
 | `tests/` | Scripts de test (voir « Tests ») |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
@@ -103,17 +107,38 @@ Avec ces données, les montants attendus sont ceux indiqués ci-dessous. Les e-m
 | # | Compte | Faire | Résultat attendu |
 | --- | --- | --- | --- |
 | 1 | Nouveau compte | **Inscription** : nom, e-mail, mot de passe de 8 caractères ou plus. Ouvrir `storage/mails.log` et copier le lien `/verifier-email?jeton=…` dans le navigateur. Puis **Déconnexion** et **Connexion** avec ce compte. | « ✔ Votre compte a été créé » et la page « Vérifiez votre adresse e-mail » (clients, produits et commandes bloqués). Après le lien : « ✔ Votre adresse e-mail … est confirmée ». Puis « ✔ Vous êtes connecté » ; le nom et le rôle Utilisateur s'affichent en haut. |
-| 2 | Nouveau compte | **Clients › + Nouveau client** : prénom, nom, et un e-mail **sans @** (erreur volontaire). Corriger l'e-mail, puis Enregistrer. | D'abord « ✖ 1 champ à corriger », le reste de la saisie est conservé. Ensuite « ✔ Le client a été créé ». |
-| 3 | Nouveau compte | **Commandes › + Nouvelle commande** : ce client, « Vermifuge (boîte de 4) » × 2, **+ Ajouter un produit**, « Consultation » × 1. Enregistrer, puis **Valider la commande**. | Total **54 000 Ar** (2 × 12 000 + 30 000), puis statut « Validée ». |
+| 2 | Nouveau compte | **Clients › + Nouveau client** : prénom, nom, et `abc` comme **téléphone** (erreur volontaire que le navigateur laisse passer). Enregistrer. Corriger le téléphone, puis Enregistrer. | D'abord « ✖ 1 champ à corriger » et « Veuillez saisir un numéro de téléphone valide. » sous le champ : c'est le serveur qui refuse, et le reste de la saisie est conservé. Ensuite « ✔ Le client a été créé ». (Un e-mail sans @ est refusé plus tôt, par le navigateur lui-même, avec sa bulle « Veuillez inclure "@" dans l'adresse e-mail ».) |
+| 3 | Nouveau compte | **Commandes › + Nouvelle commande** : ce client, « Vermifuge (boîte de 4) » × 2, **+ Ajouter un produit**, « Consultation » × 1. Enregistrer, puis **Valider la commande**. | Total **54 000 Ar** (2 × 12 000 + 30 000), puis « ✔ La commande est maintenant « Validée » ». Dans **Historique des statuts**, sous les produits : une ligne Brouillon → Validée, avec la date (UTC) et le nom du compte. |
 | 4 | Nouveau compte | **Commandes** : Statut « Validées ou livrées », puis clic sur l'en-tête **Total**. Ouvrir la commande. | Seules les commandes validées ou livrées, triées par total (▲). Le détail s'ouvre ; « Retour à la liste » garde le filtre et le tri. |
 | 5 | Nouveau compte | Fiche du client, puis taper à la main l'adresse `/clients/<numéro>/supprimer`. | Page « ⛔ Accès refusé » : action réservée au rôle Gestionnaire. |
 | 6 | `gestionnaire@example.com` | Fiche du même client › **Supprimer** › **Confirmer la suppression**. Puis ouvrir la commande de l'étape 3. | Une page de confirmation, puis « ✔ L'élément a été supprimé de la liste ». Le client n'est plus dans la liste, mais la commande reste lisible, avec le client marqué « (archivé) ». |
-| 7 | `gestionnaire@example.com` | **Tableau de bord** (« Ce mois »), puis clic sur le chiffre d'affaires. | **54 000 Ar** sur le tableau de bord, et « 1 commande trouvée, montant total : 54 000 Ar » dans la liste ouverte. |
+| 7 | `gestionnaire@example.com` | **Tableau de bord** (« Ce mois »), puis clic sur le chiffre d'affaires. Revenir au tableau de bord et cliquer sur **Voir les produits à stock bas**, dans « Alertes à traiter ». | **54 000 Ar** sur le tableau de bord, et « 1 commande trouvée, montant total : 54 000 Ar » dans la liste ouverte. L'alerte affiche « ⚠ Stock bas : 1 produit » ; son lien ouvre la liste des produits filtrée sur le stock bas, avec « Shampoing antiparasitaire » (stock 0). |
 | 8 | Nouveau compte | **Profil** (clic sur son nom) › Changer mon mot de passe, d'abord avec un ancien mot de passe faux, puis avec le bon. Se reconnecter. | D'abord « L'ancien mot de passe est incorrect », puis « ✔ Votre mot de passe a été modifié ». La connexion marche avec le nouveau mot de passe. |
 | 9 | Nouveau compte | **Profil** : nouvelle adresse e-mail **sans** remplir « Mot de passe actuel », puis avec le mot de passe. Regarder `storage/mails.log`, ouvrir le lien envoyé à la nouvelle adresse. Se déconnecter et se reconnecter avec la nouvelle adresse. | D'abord « saisissez votre mot de passe actuel ». Ensuite « Changement en attente », deux e-mails : le lien vers la nouvelle adresse et un avertissement à l'ancienne. Après le lien, « ✔ Votre adresse e-mail … est confirmée » ; la connexion marche avec la nouvelle adresse, plus avec l'ancienne. |
 | 10 | Visiteur | **Connexion › Mot de passe oublié ?** : d'abord `inconnu@example.com`, puis `gestionnaire@example.com`. Ouvrir le lien de `storage/mails.log`, choisir un nouveau mot de passe, puis rouvrir le même lien. | Le même message les deux fois (« Si un compte existe… »), mais un seul e-mail, pour le gestionnaire. Puis « ✔ Votre mot de passe a été changé » ; la connexion marche avec le nouveau. Le lien rouvert affiche « Ce lien … a déjà servi ». |
+| 11 | `gestionnaire@example.com` | **Profil › Mes préférences** : choisir **English**, décocher les notifications, Enregistrer. Ouvrir le **Tableau de bord**. Se déconnecter, puis se reconnecter dans **un autre navigateur** (ou une fenêtre privée). | « ✔ Your preferences have been saved. », le menu passe en anglais (Dashboard, Clients, Products, Orders, Log out). Le tableau de bord n'affiche plus les alertes mais « Dashboard alerts are hidden » avec un lien pour les réactiver. Dans l'autre navigateur : « You are logged in. » et tout est encore en anglais. Remettre ensuite Français et les notifications. |
+| 12 | `gestionnaire@example.com` | **Clients › + Nouveau client** : prénom et nom. Ouvrir les outils de Chrome (**F12 › Réseau**) et choisir **Hors connexion**, puis **Enregistrer**. Recharger n'est pas possible hors ligne : remettre **Pas de limitation**, puis cliquer **Réessayer l'envoi**. | Hors connexion : bandeau « ⚠ Vous êtes hors ligne », puis « ✖ L'envoi n'a pas abouti… Votre saisie est toujours là » avec le bouton **Réessayer l'envoi** ; on reste sur le formulaire, rien n'est perdu. Réseau remis : « ✔ Connexion rétablie » et « La connexion est revenue : vous pouvez réessayer » ; rien n'est renvoyé tout seul. Après le clic : « ✔ Le client a été créé », un seul client dans la liste. |
+| 13 | `admin@example.com` | **Connexion** d'abord avec un mot de passe faux, puis avec `password`. **Corbeille** › **Restaurer** sur le client supprimé à l'étape 6 › **Confirmer la restauration**. | D'abord « E-mail ou mot de passe incorrect. », puis connecté. La corbeille liste le client archivé ; après la confirmation : « ✔ L'élément a été restauré. Les autres éléments liés restent dans leur état actuel. » Le client est de nouveau dans **Clients**, et la commande de l'étape 3 n'affiche plus « (archivé) ». |
+| 14 | `admin@example.com` | **Journal** (menu). Essayer ensuite le filtre **Action** : « Restauration ». | Les 4 actions précédentes, de la plus récente à la plus ancienne : « Restauration » (Administrateur Démo) ; « Connexion échouée » (acteur « Non identifié », cible « Compte n° 3 », celui de l'administrateur, étape 13) ; « Connexion échouée » (cible « Compte non identifié » : l'ancienne adresse essayée à l'étape 9 n'appartient plus à aucun compte) ; « Suppression logique » (Gestionnaire Démo) du client de l'étape 6. Le filtre ne garde que la restauration. Aucun mot de passe ni contenu de formulaire n'apparaît. |
 
 Mot de passe des comptes de démonstration : `password`.
+
+### Scénario de démonstration du niveau 3
+
+Les 8 points demandés pour le jalon final, dans les étapes ci-dessus :
+
+| Point du scénario | Étape | Compte |
+| --- | --- | --- |
+| Demander la réinitialisation d'un mot de passe et suivre le lien reçu | 10 | Visiteur |
+| Vérifier une adresse e-mail à l'inscription | 1 | Nouveau compte |
+| Changer le statut d'une commande et consulter son historique | 3 | Nouveau compte |
+| Supprimer un élément, le retrouver dans la corbeille, puis le restaurer | 6 puis 13 | Gestionnaire, puis administrateur |
+| Montrer une alerte de stock bas et suivre son lien vers la liste filtrée | 7 | Gestionnaire |
+| Changer la langue et vérifier qu'elle est conservée après reconnexion | 11 | Gestionnaire |
+| Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes | 14 | Administrateur |
+| Simuler une perte de connexion pendant un envoi de formulaire | 12 | Gestionnaire |
+
+Faire les étapes dans l'ordre, de 1 à 14 : chacune utilise ce que les précédentes ont créé.
 
 ## Routes disponibles
 
@@ -133,6 +158,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET | `/tableau-de-bord` | Tableau de bord : commandes du jour, chiffre d'affaires (commandes validées et livrées) sur une période (`?periode=mois`, `mois-dernier`, `7-jours`, `aujourdhui`, ou `?du=2026-12-01&au=2026-12-15`) avec un graphique d'évolution par jour, mois ou année, commandes en attente (brouillons) | gestionnaire et plus |
 | GET, POST | `/profil` | Mon profil : modification du nom et de l'e-mail (nouvelle adresse : mot de passe actuel exigé, puis confirmation par lien ; le rôle n'est jamais modifiable ici) | connecté |
 | POST | `/profil/mot-de-passe` | Changement du mot de passe (ancien mot de passe obligatoire) | connecté |
+| GET, POST | `/profil/preferences` | Mes préférences : langue (français ou anglais) et, pour le gestionnaire et l'administrateur, notifications (alertes du tableau de bord) ; enregistrées dans la base | connecté |
 | GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
 | GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | utilisateur et plus |
 | GET, POST | `/clients/nouveau`, `/clients` | Création d'un client | utilisateur et plus |
@@ -146,7 +172,15 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 
 ## Tests
 
-16 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-1`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
+30 scripts PHP et 2 tests dans le navigateur, sans bibliothèque à installer. Pour tout lancer d'un coup, depuis le dossier `flightphp-3-2` :
+
+```bash
+bash tests/tout.sh   # 32 tests, environ 1 minute ; résumé « 32 tests lancés, 0 en échec »
+```
+
+Il affiche OK ou ÉCHEC pour chaque test (avec le détail en cas d'échec) et se termine par le code 1 si un test échoue. Il donne aux scripts une base de démonstration temporaire : la base du projet n'a pas besoin d'exister et n'est pas touchée. Sans Node 22 ou sans Chrome, les deux tests dans le navigateur sont signalés « IGNORÉ ».
+
+Sans ce script, avec la base déjà créée (`php database/init.php`) :
 
 ```bash
 for f in tests/*.php; do php "$f" > /dev/null && echo "OK     $f" || echo "ÉCHEC  $f"; done
@@ -172,6 +206,23 @@ Pour voir le détail d'un script : `php tests/nom_du_script.php`.
 | `mot_de_passe_oublie.php` | Mot de passe oublié : même message pour une adresse inconnue, jeton haché, limite des demandes, jeton expiré ou déjà utilisé refusé, nouveau mot de passe actif | serveur de test (port 8099) sur une base temporaire |
 | `verification_email.php` | Vérification de l'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi limité, changement d'adresse avec mot de passe et confirmation | serveur de test (port 8097) sur une base temporaire |
 | `perf_listes.php` | Temps des listes avec 50 000 clients et 20 000 produits (moins de 200 ms par page) | copie temporaire de la base |
+| `preferences.php` | Table des préférences : valeurs par défaut, une ligne par compte, valeurs refusées, migration relancée deux fois | mémoire et base temporaire |
+| `langues.php` | Fichiers de langue : mêmes clés en français et en anglais, aucun texte vide, fonction `t()` | aucune |
+| `preferences-http.php` | Page des préférences, interface traduite, notifications selon le rôle, préférences retrouvées depuis un autre navigateur | serveur de test (port 8094) sur une base temporaire |
+| `secrets.php` | Aucun secret dans le dépôt ni dans l'historique Git : fichiers sensibles, règles `.gitignore`, mots de passe et clés, comptes de démonstration | dépôt Git, en lecture seule |
+| `droits-routes.php` | Droits de chaque route, lue dans le routeur, avec 5 profils (visiteur, non vérifié, utilisateur, gestionnaire, administrateur) | serveur de test (port 8090) sur une base temporaire |
+| `base-neuve.php` | Base recréée de zéro par `init.php` : intégrité, clés étrangères, tables et index, migrations, `--reset` | copie temporaire du dossier `database/` |
+
+Les scripts du journal, de l'historique des statuts, de la restauration et des alertes sont décrits dans leurs sections, plus bas.
+
+Deux tests à part se lancent avec Node, car ils pilotent un vrai navigateur (Chrome sans fenêtre) :
+
+```bash
+node tests/perte-connexion.mjs   # 60 contrôles : bandeau, message, saisie gardée, Réessayer, aucun doublon
+node tests/affichage.mjs         # 437 contrôles : 29 pages sur téléphone (375 px) et ordinateur (1280 px)
+```
+
+Chacun crée sa propre base temporaire et son serveur (ports 8092 et 8091) ; ils ne demandent aucune bibliothèque à installer. Avec Chromium : `CHROME=chromium node tests/affichage.mjs`.
 
 Aucun script ne modifie la vraie base : ils travaillent en mémoire, sur une copie, ou suppriment ce qu'ils ont créé.
 
@@ -497,7 +548,7 @@ les messages après action et une recherche sans résultat.
 
 ![MCD de VetCare](modele_dessin/MCD.png)
 
-Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). Le même modèle, avec le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
+Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). L'image montre le cœur du modèle (niveau 2 : comptes, clients, animaux, produits, commandes). Le modèle complet, avec les tables ajoutées au niveau 3 (liens de réinitialisation et de vérification, journal, historique des statuts, préférences) et le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
 
 ### Création de la base
 
@@ -922,3 +973,138 @@ démonstration ; ouvrir le tableau de bord avec un gestionnaire ou administrateu
 puis suivre chacun des deux liens. Vérifier les critères affichés et les résultats
 des listes. Modifier ensuite le stock ou livrer la commande pour constater la
 mise à jour des compteurs après rechargement.
+
+
+## Préférences de l'utilisateur (niveau 3-2, étape 3 — terminée)
+
+Chaque compte choisit sa **langue** (français ou anglais) et, pour le gestionnaire et
+l'administrateur, s'il veut voir les **notifications** (alertes de stock bas et de
+commandes en retard sur le tableau de bord). Page : **Profil › Mes préférences**
+(`/profil/preferences`).
+
+**Enregistrées côté serveur.** Les choix sont dans la table `user_preferences`
+(une ligne par compte : `locale`, `notifications`, `updated_at`), pas dans un cookie.
+Ils sont relus dans la base à chaque page : après une déconnexion, on les retrouve
+en se connectant depuis n'importe quel navigateur. Un compte qui n'a rien enregistré
+a les valeurs par défaut : français, notifications activées. Un visiteur non connecté
+voit l'interface en français.
+
+**Notifications.** Décochées, les alertes ne sont ni calculées ni affichées sur le
+tableau de bord ; une phrase l'indique, avec un lien pour les réactiver. Le rôle
+Utilisateur n'a pas accès au tableau de bord : la case ne lui est pas proposée, et
+une valeur envoyée à la main est ignorée par le serveur. Les e-mails de sécurité
+(mot de passe oublié, vérification et changement d'adresse) sont toujours envoyés.
+
+**Textes traduits.** Un fichier par langue dans `app/lang/` (`fr.php`, `en.php`),
+chacun renvoie un tableau `clé => texte`. Dans une vue : `<?= e(t('nav.orders')) ?>`
+affiche « Commandes » ou « Orders ». Une valeur variable s'écrit `:nom` dans le texte :
+`t('form.errors_many', ['count' => 3])`. Une clé absente affiche le texte français.
+La langue est aussi déclarée dans `<html lang="…">` pour les lecteurs d'écran.
+Sont traduits les libellés principaux : menu, en-tête, titres d'onglet, fil d'Ariane,
+messages « Succès / Erreur », résumé des erreurs de formulaire, accueil, message de
+connexion et page des préférences. Le contenu des listes et des formulaires reste
+en français.
+
+Pour ajouter une langue : copier `app/lang/en.php` sous le nouveau code (par exemple
+`es.php`), traduire les textes, l'ajouter dans `UserPreferenceModel::LOCALES` et dans
+la contrainte `CHECK (locale IN (…))` du schéma. `php tests/langues.php` signale
+toute clé oubliée.
+
+**Base existante.** Une base créée avant cette étape n'a pas la table : la créer sans
+perdre de données avec
+
+```bash
+php database/migrate-preferences.php
+```
+
+La migration peut être relancée sans erreur. Une base neuve (`php database/init.php`)
+contient déjà la table.
+
+**Tests :**
+
+```bash
+php tests/preferences.php        # 20 contrôles : table, modèle, migration
+php tests/langues.php            # 95 contrôles : fichiers de langue complets, fonction t()
+php tests/preferences-http.php   # 73 contrôles HTTP : page, traduction, notifications, deux navigateurs
+```
+
+Les 27 scripts du dossier passent sur une copie neuve (14/12/26). Chaque test a aussi
+été relancé après des erreurs ajoutées exprès dans le code (CSRF retiré, langue non
+vérifiée, compte pris dans le formulaire, langue gardée en session ou en cookie,
+alertes toujours affichées…) : ces erreurs sont toutes détectées.
+
+
+## Perte de connexion (niveau 3-2, étape 4 — terminée)
+
+**Détection.** Un bandeau en haut de chaque page indique « ⚠ Vous êtes hors ligne » dès
+que le navigateur perd le réseau, puis « ✔ Connexion rétablie » quelques secondes quand
+il revient (événements `offline` et `online`). Le texte est annoncé par les lecteurs
+d'écran et existe en français et en anglais.
+
+**Envoi des formulaires.** Les formulaires `POST` sont envoyés en arrière-plan (`fetch`)
+par `public/js/app.js`. Si le serveur répond, tout se passe comme avant (nouvelle page,
+erreurs du formulaire, page 403…). S'il ne répond pas (réseau coupé, serveur injoignable),
+on reste sur la page au lieu de la page d'erreur du navigateur :
+
+- un message « ✖ L'envoi n'a pas abouti… Votre saisie est toujours là » s'affiche au-dessus
+  du formulaire, avec un bouton **Réessayer l'envoi** ;
+- quand le réseau revient, le message ajoute « La connexion est revenue : vous pouvez
+  réessayer ». Rien n'est renvoyé tout seul : l'utilisateur décide ;
+- la saisie est aussi copiée dans l'onglet (`sessionStorage`) : si la page est rechargée,
+  elle est remise dans le formulaire avec un message. La copie est effacée dès que le
+  serveur a reçu le formulaire, et à la fermeture de l'onglet. Les mots de passe et le
+  jeton CSRF ne sont jamais copiés.
+
+Sans JavaScript, les formulaires sont envoyés normalement, comme avant.
+
+Côté serveur (`public/index.php`), une redirection demandée par un envoi en arrière-plan
+(en-tête `X-Background-Submit`) renvoie seulement l'adresse de la page suivante
+(en-tête `X-Redirect-To`) ; le navigateur l'ouvre ensuite normalement. Sinon `fetch`
+suivrait la redirection lui-même et le message « ✔ … » de la page suivante serait perdu.
+
+**Aucun doublon.** Le cas dangereux : le serveur a reçu et enregistré le formulaire, mais
+la réponse s'est perdue. L'utilisateur voit « L'envoi n'a pas abouti » et réessaie. Les
+formulaires de création (client, produit et maintenant **commande**) contiennent un jeton
+à usage unique `form_token` : le serveur note quel élément chaque jeton a créé. Un nouvel
+envoi du même formulaire ne crée rien et renvoie vers l'élément déjà créé, avec le
+message « Ce formulaire avait déjà été envoyé… ». Ce jeton est gardé dans la copie de la
+saisie : même après un rechargement, le serveur reconnaît le premier envoi. Les autres
+formulaires (modification, statut, suppression, profil…) ne créent rien : les refaire
+donne le même résultat ou un refus clair.
+
+**Test :** `node tests/perte-connexion.mjs` (60 contrôles dans Chrome), voir « Tests ».
+Il coupe le réseau, et pour le doublon il laisse la requête arriver au serveur puis coupe
+la réponse (domaine `Fetch` du protocole DevTools). Il vérifie que la base contient un seul
+client et une seule commande après « Réessayer », y compris après un rechargement de la page.
+Les erreurs ajoutées exprès dans le code (pas de jeton pour les commandes, jeton non gardé
+après rechargement, renvoi automatique au retour du réseau, mot de passe copié…) sont
+toutes détectées.
+
+## Contrôle qualité (niveau 3-2, étape 5)
+
+Quatre tests ajoutés pour le contrôle final (détail dans « Tests ») :
+
+| Point contrôlé | Commande | Résultat |
+| --- | --- | --- |
+| Aucun secret dans le dépôt | `php tests/secrets.php` | 24 contrôles : aucun fichier sensible suivi ni présent dans l'historique, aucun mot de passe ou clé dans les lignes ajoutées, comptes de démonstration en `example.com` avec mots de passe hachés, aucune messagerie réelle configurée |
+| Droits sur chaque route | `php tests/droits-routes.php` | 259 contrôles : les 50 routes (GET et POST) lues dans le routeur, essayées avec 5 profils ; une route ajoutée sans droit attendu fait échouer le test |
+| Base recréée de zéro | `php tests/base-neuve.php` | 59 contrôles : `init.php` sur un dossier vide, `integrity_check` et `foreign_key_check`, 12 tables et 14 index, migrations sur une base neuve et sur une base ancienne, `--reset` |
+| Téléphone et ordinateur | `node tests/affichage.mjs` | 437 contrôles : pas de défilement horizontal, aucun élément coupé, menu et boutons visibles, zones tactiles de 44 px sur téléphone, aucune erreur JavaScript |
+
+Chaque test a été vérifié en cassant exprès l'application (garde retiré, table oubliée,
+tableau trop large…) : toutes les erreurs ajoutées ont été détectées. Le test d'affichage
+prend aussi des captures pour la relecture : `CAPTURES=/un/dossier node tests/affichage.mjs`.
+Les tests automatiques ne remplacent pas la relecture des parcours par le binôme sur un
+vrai téléphone.
+
+### Fonctions non terminées
+
+| Fonction | État | Ce qui manque |
+| --- | --- | --- |
+| Envoi des e-mails | Simulé | Les messages sont écrits dans `storage/mails.log` (voir « Envoi des e-mails ») ; aucun serveur de messagerie n'est branché. |
+| Traduction en anglais | Partielle | Menu, en-tête, titres d'onglet, fil d'Ariane, messages « Succès / Erreur », accueil, message affiché après la connexion et page des préférences sont traduits. Les pages de connexion et d'inscription, les listes, fiches, formulaires et pages d'erreur restent en français. |
+| Notifications | Partielle | Le réglage sert seulement à afficher ou masquer les alertes du tableau de bord (gestionnaire et administrateur). Aucune notification par e-mail. |
+| Changement de rôle | En ligne de commande seulement | `php bin/change-role.php ID_ADMIN ID_COMPTE ROLE` vérifie les droits et écrit dans le journal (testé par `audit-roles.php`) ; aucune page web ne permet à l'administrateur de le faire depuis le navigateur. |
+| Animaux | Lecture seule | Les animaux d'un client sont affichés sur sa fiche ; il n'y a pas de page pour en ajouter, en modifier ou en supprimer (entité volontairement minimale). |
+| Perte de connexion | Limitée à l'onglet | La saisie est gardée dans l'onglet (`sessionStorage`) : elle est perdue si l'onglet est fermé. Rien n'est renvoyé automatiquement au retour du réseau (choix volontaire). |
+| Sécurité des comptes | Limites connues | Les sessions déjà ouvertes restent valides après une réinitialisation du mot de passe ; la limite des demandes de lien est comptée par compte, pas par adresse réseau ; une adresse e-mail en attente de confirmation n'est pas réservée ; une modification faite directement en SQL n'est pas journalisée. |

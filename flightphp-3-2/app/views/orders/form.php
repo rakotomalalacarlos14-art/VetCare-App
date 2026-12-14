@@ -47,6 +47,10 @@ echo breadcrumbs($trail);
 <?php endif; ?>
 <form method="post" action="<?= e($isEdit ? '/commandes/' . (int) $order['id'] : back_to_list('/commandes')) ?>" data-order-form>
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+    <?php if (!$isEdit): ?>
+        <?php // Jeton à usage unique : empêche de créer deux fois la même commande (double envoi, nouvel essai). ?>
+        <input type="hidden" name="form_token" value="<?= e($formToken) ?>">
+    <?php endif; ?>
     <div class="form-field">
         <label for="client_id">Client *</label>
         <select id="client_id" name="client_id" required <?= $invalid('client_id') ?>>
