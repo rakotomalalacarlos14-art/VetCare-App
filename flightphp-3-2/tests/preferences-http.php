@@ -1,0 +1,168 @@
+<?php
+/**
+ * php tests/preferences-http.php — page « Mes préférences » : affichage, enregistrement dans la base,
+ * valeurs refusées, CSRF, compte pris dans la session.
+ *
+ * Le script crée une base temporaire (schema.sql + seed.sql) et lance son propre serveur dessus :
+ * la vraie base n'est pas touchée.
+ */
+declare(strict_types=1);
+
+const PORT = 8094;
+const BASE = 'http://127.0.0.1:' . PORT;
+
+$checks = 0;
+function check(bool $condition, string $label): void
+{
+    global $checks;
+    if (!$condition) throw new RuntimeException('ÉCHEC : ' . $label);
+    $checks++;
+}
+
+$tmp = sys_get_temp_dir() . '/vetcare-pref-' . bin2hex(random_bytes(4));
+mkdir($tmp);
+$dbPath = "$tmp/test.sqlite";
+$db = new PDO('sqlite:' . $dbPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+$db->exec(file_get_contents(__DIR__ . '/../database/schema.sql'));
+$db->exec(file_get_contents(__DIR__ . '/../database/seed.sql'));
+
+$server = proc_open(
+    [PHP_BINARY, '-S', '127.0.0.1:' . PORT, '-t', __DIR__ . '/../public'],
+    [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']],
+    $pipes,
+    null,
+    ['VETCARE_DB' => $dbPath, 'VETCARE_MAIL_LOG' => "$tmp/mails.log"] + getenv()
+);
+for ($i = 0; $i < 50 && @fsockopen('127.0.0.1', PORT) === false; $i++) usleep(100000);
+
+/** Petit client HTTP : un « navigateur » = un tableau de cookies. */
+function http(array &$browser, string $method, string $path, string|array $form = []): array
+{
+    $cookie = implode('; ', array_map(fn ($k, $v) => "$k=$v", array_keys($browser), $browser));
+    $context = stream_context_create(['http' => [
+        'method' => $method, 'follow_location' => 0, 'ignore_errors' => true,
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\nCookie: $cookie\r\n",
+        'content' => is_string($form) ? $form : http_build_query($form),
+    ]]);
+    $body = (string) file_get_contents(BASE . $path, false, $context);
+    $headers = $http_response_header ?? [];
+    $location = '';
+    foreach ($headers as $h) {
+        if (preg_match('/^Set-Cookie:\s*([^=]+)=([^;]*)/i', $h, $m)) $browser[$m[1]] = $m[2];
+        if (preg_match('/^Location:\s*(\S+)/i', $h, $m)) $location = (string) parse_url($m[1], PHP_URL_PATH) . (parse_url($m[1], PHP_URL_QUERY) ? '?' . parse_url($m[1], PHP_URL_QUERY) : '');
+    }
+    preg_match('/\s(\d{3})\s/', $headers[0] ?? '', $m);
+    return ['status' => (int) ($m[1] ?? 0), 'body' => $body, 'location' => $location];
+}
+
+function csrf(array &$browser): string
+{
+    preg_match('/name="csrf_token" value="([^"]+)"/', http($browser, 'GET', '/profil/preferences')['body'], $m);
+    return $m[1] ?? '';
+}
+
+/** Envoie le formulaire des préférences (corps brut accepté pour tester les tableaux), puis suit la redirection. */
+function save(array &$browser, string|array $form): array
+{
+    $token = csrf($browser);
+    $body = is_string($form) ? 'csrf_token=' . urlencode($token) . '&' . $form : ['csrf_token' => $token] + $form;
+    $r = http($browser, 'POST', '/profil/preferences', $body);
+    $r['page'] = $r['location'] !== '' ? http($browser, 'GET', $r['location']) : $r;
+    return $r;
+}
+
+function login(string $email): array
+{
+    $browser = [];
+    preg_match('/name="csrf_token" value="([^"]+)"/', http($browser, 'GET', '/connexion')['body'], $m);
+    http($browser, 'POST', '/connexion', ['csrf_token' => $m[1] ?? '', 'email' => $email, 'password' => 'password']);
+    return $browser;
+}
+
+function stored(int $userId): array|false
+{
+    global $db;
+    return $db->query("SELECT locale, notifications FROM user_preferences WHERE user_id = $userId")->fetch();
+}
+
+function checked(string $html, string $pattern): bool
+{
+    return (bool) preg_match('/<input[^>]*' . $pattern . '[^>]*\bchecked\b/s', $html);
+}
+
+try {
+    // 1. Visiteur non connecté : renvoyé vers la connexion
+    $guest = [];
+    $r = http($guest, 'GET', '/profil/preferences');
+    check($r['status'] === 303 && $r['location'] === '/connexion', 'visiteur : GET renvoyé vers /connexion');
+    $r = http($guest, 'POST', '/profil/preferences', ['locale' => 'en']);
+    check($r['status'] === 303 && $r['location'] === '/connexion', 'visiteur : POST renvoyé vers /connexion');
+    check((int) $db->query('SELECT COUNT(*) FROM user_preferences')->fetchColumn() === 0, 'visiteur : rien enregistré');
+
+    // 2. Affichage : valeurs par défaut, sans rien écrire dans la base
+    $user = login('utilisateur@example.com');
+    check(str_contains(http($user, 'GET', '/profil')['body'], 'href="/profil/preferences"'), 'lien vers les préférences depuis le profil');
+    $r = http($user, 'GET', '/profil/preferences');
+    check($r['status'] === 200 && str_contains($r['body'], '<h1>Mes préférences</h1>'), 'page affichée (200)');
+    check(checked($r['body'], 'value="fr"'), 'défaut : français coché');
+    check(!checked($r['body'], 'value="en"'), 'défaut : anglais non coché');
+    check(checked($r['body'], 'name="notifications"'), 'défaut : notifications cochées');
+    check(str_contains($r['body'], '<span lang="en">English</span>'), 'nom de la langue marqué avec sa langue (lang="en")');
+    check(stored(1) === false, 'GET : aucune écriture dans la base');
+
+    // 3. Enregistrement : anglais, notifications désactivées (case non envoyée)
+    $r = save($user, ['locale' => 'en']);
+    check($r['status'] === 303 && $r['location'] === '/profil/preferences', 'enregistrement : redirection 303');
+    check(str_contains($r['page']['body'], 'Vos préférences ont été enregistrées.'), 'message de confirmation');
+    check(stored(1) === ['locale' => 'en', 'notifications' => 0], 'base : anglais et notifications désactivées');
+    check(checked($r['page']['body'], 'value="en"') && !checked($r['page']['body'], 'value="fr"'), 'page : anglais coché');
+    check(!checked($r['page']['body'], 'name="notifications"'), 'page : notifications décochées');
+
+    // 4. Réactivation des notifications
+    save($user, ['locale' => 'fr', 'notifications' => '1']);
+    check(stored(1) === ['locale' => 'fr', 'notifications' => 1], 'base : français et notifications réactivées');
+    check((int) $db->query('SELECT COUNT(*) FROM user_preferences WHERE user_id = 1')->fetchColumn() === 1, 'une seule ligne pour le compte');
+    save($user, ['locale' => 'fr', 'notifications' => 'oui']);
+    check(stored(1)['notifications'] === 0, 'notifications : seule la valeur « 1 » active la case');
+
+    // 5. Valeurs refusées : message clair, base inchangée
+    save($user, ['locale' => 'en', 'notifications' => '1']);
+    foreach (['langue inconnue' => ['locale' => 'de'], 'langue vide' => ['locale' => ''], 'langue absente' => []] as $case => $form) {
+        $r = save($user, $form + ['notifications' => '0']);
+        check($r['status'] === 303 && str_contains($r['location'], '/profil/preferences?saisie='), "$case : renvoi vers le formulaire");
+        check($r['page']['status'] === 422 && str_contains($r['page']['body'], 'Choisissez une langue dans la liste.'), "$case : erreur 422 avec message");
+        check(stored(1) === ['locale' => 'en', 'notifications' => 1], "$case : base inchangée");
+    }
+    $r = save($user, 'locale[]=en');
+    check($r['page']['status'] === 422 && stored(1)['locale'] === 'en', 'langue envoyée en tableau : refusée');
+    check(!checked($r['page']['body'], 'name="notifications"'), 'après erreur : la case garde le choix envoyé');
+
+    // 6. CSRF absent ou faux : refusé
+    $r = http($user, 'POST', '/profil/preferences', ['locale' => 'fr']);
+    check($r['status'] === 403 && stored(1)['locale'] === 'en', 'sans jeton CSRF : 403, base inchangée');
+    $r = http($user, 'POST', '/profil/preferences', ['csrf_token' => 'faux', 'locale' => 'fr']);
+    check($r['status'] === 403 && stored(1)['locale'] === 'en', 'jeton CSRF faux : 403, base inchangée');
+
+    // 7. Le compte vient de la session : un user_id envoyé est ignoré
+    save($user, ['locale' => 'fr', 'notifications' => '1', 'user_id' => '2']);
+    check(stored(1)['locale'] === 'fr' && stored(2) === false, 'user_id envoyé ignoré : seul le compte connecté change');
+    $manager = login('gestionnaire@example.com');
+    $r = http($manager, 'GET', '/profil/preferences');
+    check(checked($r['body'], 'value="fr"') && checked($r['body'], 'name="notifications"'), 'autre compte : ses propres valeurs par défaut');
+
+    // 8. Compte pas encore vérifié : la page reste ouverte, comme le profil
+    $db->exec("INSERT INTO users (id, name, email, password_hash) VALUES (40, 'Non vérifié', 'nonverifie@example.com', "
+        . $db->quote(password_hash('password', PASSWORD_DEFAULT)) . ')');
+    $unverified = login('nonverifie@example.com');
+    check(http($unverified, 'GET', '/profil/preferences')['status'] === 200, 'compte non vérifié : page accessible');
+    save($unverified, ['locale' => 'en']);
+    check(stored(40) === ['locale' => 'en', 'notifications' => 0], 'compte non vérifié : préférences enregistrées');
+
+    check(!preg_match('/Fatal|Warning|Notice|\[500\]/', (string) file_get_contents("$tmp/server.log")), 'aucune erreur PHP côté serveur');
+    echo "$checks contrôles HTTP réussis.\n";
+} finally {
+    proc_terminate($server);
+    proc_close($server);
+    array_map('unlink', glob("$tmp/*"));
+    rmdir($tmp);
+}

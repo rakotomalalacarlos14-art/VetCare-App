@@ -18,6 +18,7 @@ require __DIR__ . '/../app/models/DeletionModel.php';
 require __DIR__ . '/../app/models/DashboardModel.php';
 require __DIR__ . '/../app/models/PasswordResetModel.php';
 require __DIR__ . '/../app/models/EmailVerificationModel.php';
+require __DIR__ . '/../app/models/UserPreferenceModel.php';
 require __DIR__ . '/../app/controllers/ClientController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
 require __DIR__ . '/../app/controllers/ProductController.php';
@@ -95,6 +96,8 @@ $profile = new ProfileController();
 Flight::route('GET /profil', allow('utilisateur', [$profile, 'show'], false));
 Flight::route('POST /profil', allow('utilisateur', [$profile, 'update'], false));
 Flight::route('POST /profil/mot-de-passe', allow('utilisateur', [$profile, 'updatePassword'], false));
+Flight::route('GET /profil/preferences', allow('utilisateur', [$profile, 'showPreferences'], false));
+Flight::route('POST /profil/preferences', allow('utilisateur', [$profile, 'updatePreferences'], false));
 
 // ---------------------------------------------------------------
 // Clients

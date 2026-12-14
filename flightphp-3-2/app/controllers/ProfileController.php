@@ -125,4 +125,40 @@ class ProfileController
         flash('success', 'Votre mot de passe a été modifié.');
         Flight::redirect('/profil', 303);
     }
+
+    /** GET /profil/preferences : langue et notifications, lues dans la base. */
+    public function showPreferences(): void
+    {
+        $user = current_user();
+        $state = form_error_state('/profil/preferences');
+        render('profile/preferences', [
+            'title'       => 'Mes préférences',
+            'preferences' => ($state['data'] ?? []) + (new UserPreferenceModel(Flight::db()))->find((int) $user['id']),
+            'errors'      => $state['errors'] ?? [],
+        ]);
+    }
+
+    /**
+     * POST /profil/preferences : enregistre les choix dans la base (pas dans un cookie),
+     * pour les retrouver depuis un autre navigateur. Le compte vient de la session.
+     */
+    public function updatePreferences(): void
+    {
+        csrf_check();
+        $user = current_user();
+        $locale = $this->input('locale');
+        // Case à cocher : envoyée avec la valeur « 1 » si cochée, absente sinon.
+        $notifications = ($_POST['notifications'] ?? '') === '1';
+
+        if (!isset(UserPreferenceModel::LOCALES[$locale])) {
+            form_error_redirect('/profil/preferences', ['notifications' => $notifications],
+                ['locale' => 'Choisissez une langue dans la liste.']);
+            return;
+        }
+
+        (new UserPreferenceModel(Flight::db()))->save((int) $user['id'], $locale, $notifications);
+        forget_form_errors('/profil/preferences');
+        flash('success', 'Vos préférences ont été enregistrées.');
+        Flight::redirect('/profil/preferences', 303);
+    }
 }
