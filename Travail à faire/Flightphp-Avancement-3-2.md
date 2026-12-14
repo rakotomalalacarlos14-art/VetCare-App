@@ -40,7 +40,7 @@
 | 2 | Alertes du tableau de bord | Terminé | 12/12/26 |
 | 3 | Préférences de l'utilisateur | Terminé | 14/12/26 |
 | 4 | Gestion de la perte de connexion | Terminé | 14/12/26 |
-| 5 | Contrôle qualité final | À faire | — |
+| 5 | Contrôle qualité final | En cours : reste la relecture du binôme sur téléphone et ordinateur | — |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | — |
 
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
@@ -224,14 +224,30 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Ce qui a été vérifié (14/12/26, 4172) :**
+- **secrets** : `php tests/secrets.php` (24 contrôles). Aucun fichier sensible (`.env`, base SQLite, `mails.log`, clés) n'est suivi par Git ni présent dans l'historique ; aucune ligne ajoutée dans l'historique ne contient de mot de passe, de clé ou d'identifiant de messagerie ; les comptes de démonstration ont des adresses `example.com` et des mots de passe hachés ; aucune messagerie réelle n'est configurée ;
+- **droits** : `php tests/droits-routes.php` (259 contrôles). Les 50 routes sont lues directement dans le routeur, puis essayées avec 5 profils : visiteur, compte non vérifié, utilisateur, gestionnaire, administrateur. Les envois `POST` portent un vrai jeton CSRF, pour qu'un refus vienne bien des droits. Une route ajoutée sans droit attendu fait échouer le test ;
+- **base recréée** : `php tests/base-neuve.php` (59 contrôles). `init.php` sur un dossier vide, `integrity_check` et `foreign_key_check` sans erreur, 12 tables et 14 index présents ; les migrations relancées sur une base neuve et sur une base ancienne (sans le journal, l'historique et les préférences) donnent exactement la même structure ; `--reset` remet les données de démonstration ;
+- **téléphone et ordinateur** : `node tests/affichage.mjs` (437 contrôles) ouvre 29 pages dans Chrome, à 375 px et 1280 px, avec chaque rôle : pas de défilement horizontal, aucun élément coupé, menu et boutons visibles, zones tactiles de 44 px sur téléphone. Ce test ne remplace pas la relecture par le binôme : la case reste à cocher par 4124 et 4172 après l'avoir faite. Des captures peuvent être prises avec `CAPTURES=/un/dossier node tests/affichage.mjs` ;
+- **liste des fonctions non terminées** : section « Contrôle qualité » du `README` ;
+- **tests automatisés** : `bash tests/tout.sh` lance les 32 tests (30 scripts PHP et 2 dans Chrome) sur une base temporaire : 32 réussis, 0 échec. Chaque nouveau test a été vérifié en cassant exprès l'application : toutes les erreurs ajoutées ont été détectées. En chemin, `perf_listes.php` se terminait comme réussi alors qu'il ne trouvait pas de base : corrigé.
+
+**Faiblesses connues du projet, expliquées honnêtement :**
+- les e-mails ne partent pas vraiment : ils sont écrits dans `storage/mails.log` ;
+- la traduction anglaise ne couvre que les libellés principaux (menu, accueil, messages, préférences) : les listes, fiches, formulaires, pages de connexion et pages d'erreur restent en français ;
+- les notifications servent seulement à masquer les alertes du tableau de bord ;
+- le changement de rôle existe dans le modèle (avec sa trace dans le journal), mais aucune page ne permet de l'utiliser ;
+- les animaux sont seulement affichés sur la fiche du client : pas de page pour les ajouter ou les modifier ;
+- après une perte de connexion, la saisie gardée est perdue si l'onglet est fermé ;
+- les sessions déjà ouvertes restent valides après une réinitialisation du mot de passe, et la limite des demandes de lien est comptée par compte, pas par adresse réseau ;
+- les tests automatiques vérifient l'affichage à deux largeurs dans Chrome seulement, pas sur d'autres navigateurs ni sur un vrai téléphone.
 
 ---
 
@@ -267,6 +283,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 2 | ChatGPT Codex | Écrire les alertes du tableau de bord : comptage SQL du stock bas et des commandes en retard, affichage avec texte et icône, liens vers les listes filtrées, scripts de test | Script `tests/alerts.php` (27 contrôles : seuils exacts, dates futures, changements de statut, archivage et restauration) ; 30 contrôles HTTP sur une copie temporaire (droits, liens, pagination, filtres combinés, limites invalides, absence d'alertes) ; 24 scripts réussis sur une copie neuve | Seuil fixe de 5 unités, ruptures comprises, prestations exclues ; retard = commande encore validée plus de 7 jours après sa création, car le schéma n'a pas de date de livraison prévue ; le lien des retards garde la limite UTC calculée sur le tableau de bord, pour que la liste montre les mêmes commandes |
 | 3 | Claude (Claude Code) | Écrire les préférences de l'utilisateur : table et migration, page « Mes préférences », fichiers de langue et fonction `t()`, notifications du tableau de bord, scripts de test | Scripts `tests/preferences.php`, `tests/langues.php` et `tests/preferences-http.php` (scénario des deux navigateurs) ; erreurs ajoutées exprès dans le code, toutes détectées sauf une protection en double ; page regardée dans Chrome en français et en anglais | Notifications réservées au gestionnaire et à l'administrateur, car le rôle Utilisateur n'a pas de tableau de bord ; boutons de la page corrigés après capture d'écran (classe `inline` existante) ; message de connexion traduit après avoir vu qu'il restait en français ; test `audit-actions.php` de 4124 adapté ; restes du niveau 3-1 corrigés dans le README |
 | 4 | Claude (Claude Code) | Écrire la gestion de la perte de connexion : bandeau en ligne / hors ligne, envoi des formulaires en arrière-plan avec message d'échec, saisie gardée, bouton « Réessayer l'envoi », protection contre les doublons, test dans Chrome | Script `tests/perte-connexion.mjs` (60 contrôles dans Chrome : réseau coupé, puis réponse perdue après l'enregistrement) ; erreurs ajoutées exprès, toutes détectées ; captures d'écran du bandeau et des messages | Messages « ✔ … » perdus avec `fetch` repérés : le serveur renvoie l'adresse au lieu de rediriger ; ancien message retiré trop tôt pendant le nouvel essai, corrigé ; pas de renvoi automatique au retour du réseau (l'utilisateur décide) ; création de commande sans protection contre le doublon trouvée et corrigée ; un contrôle du test visait le mauvais jeton CSRF (celui du bouton Déconnexion), vérifié avec `curl` puis corrigé ; un essai d'erreur volontaire qui ne s'était pas appliqué, refait |
+| 5 | Claude (Claude Code) | Écrire les tests du contrôle qualité : secrets dans le dépôt et l'historique, droits de chaque route avec 5 profils, base recréée de zéro, affichage sur téléphone et ordinateur, commande qui lance tous les tests ; liste des fonctions non terminées dans le README | Chaque test vérifié en cassant exprès l'application (garde retiré, journal ouvert au gestionnaire, table ou index oublié, colonne ajoutée par une migration, tableau trop large, boutons trop petits…) après avoir vérifié que la cassure était bien appliquée : toutes détectées ; 32 tests réussis avec `tests/tout.sh` ; captures sur téléphone regardées | Redirections normales (connexion ratée, déconnexion, suppression d'un client) d'abord prises pour des refus : le test reconnaît maintenant le message du garde ; une migration qui ne fait rien sur une base à jour laissait passer une erreur : cas « base ancienne » ajouté ; `perf_listes.php` réussissait sans base, corrigé ; dans la liste des fonctions non terminées, l'anti-doublon retiré (il existait déjà) et le changement de rôle sans page ajouté, après relecture du code |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -286,6 +303,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 12/12/2026 | Environ 3 h | 4124 : prérequis du niveau 3-2 ; copie du niveau 3-1 dans `flightphp-3-2` ; restauration depuis la corbeille (étape 1) ; alertes du tableau de bord (étape 2) ; migrations, tests et README | Préférences (étape 3), perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 | 14/12/2026 | 3 h 30 | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; perte de connexion (étape 4) : bandeau, message, saisie gardée, Réessayer, aucun doublon, test dans Chrome ; README du niveau 3-2 | Contrôle qualité (étape 5), jalon final (étape 6) | aucun |
+| 14/12/2026 | 2 h | 4172 : contrôle qualité (étape 5) : tests des secrets, des droits de chaque route, de la base recréée de zéro et de l'affichage sur téléphone et ordinateur ; commande `tests/tout.sh` ; liste des fonctions non terminées et section contrôle qualité du README | Relecture des parcours par le binôme sur téléphone et ordinateur (étape 5), jalon final (étape 6) | aucun |
 
 ---
 
