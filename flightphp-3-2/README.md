@@ -151,7 +151,15 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 
 ## Tests
 
-30 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-2`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
+30 scripts PHP et 2 tests dans le navigateur, sans bibliothèque à installer. Pour tout lancer d'un coup, depuis le dossier `flightphp-3-2` :
+
+```bash
+bash tests/tout.sh   # 32 tests, environ 1 minute ; résumé « 32 tests lancés, 0 en échec »
+```
+
+Il affiche OK ou ÉCHEC pour chaque test (avec le détail en cas d'échec) et se termine par le code 1 si un test échoue. Il donne aux scripts une base de démonstration temporaire : la base du projet n'a pas besoin d'exister et n'est pas touchée. Sans Node 22 ou sans Chrome, les deux tests dans le navigateur sont signalés « IGNORÉ ».
+
+Sans ce script, avec la base déjà créée (`php database/init.php`) :
 
 ```bash
 for f in tests/*.php; do php "$f" > /dev/null && echo "OK     $f" || echo "ÉCHEC  $f"; done

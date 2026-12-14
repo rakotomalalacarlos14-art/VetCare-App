@@ -1,7 +1,7 @@
 <?php
 // Test de performance : tri, recherche et filtres avec un grand nombre de lignes.
 //
-// Lancement (depuis le dossier flightphp-3-1, base déjà créée) :
+// Lancement (depuis le dossier flightphp-3-2, base déjà créée) :
 //   php tests/perf_listes.php            # 50 000 clients et 20 000 produits
 //   php tests/perf_listes.php 100000     # nombre de clients choisi
 //
@@ -17,10 +17,12 @@ require __DIR__ . '/../app/models/ProductModel.php';
 $clientCount = max(1000, (int) ($argv[1] ?? 50000));
 $productCount = intdiv($clientCount, 5) * 2;
 
-// --- Copie temporaire de la base ---
-$source = __DIR__ . '/../database/vetcare.sqlite';
+// --- Copie temporaire de la base (VETCARE_DB : base choisie par tests/tout.sh, sinon celle du projet) ---
+$source = getenv('VETCARE_DB') ?: __DIR__ . '/../database/vetcare.sqlite';
 if (!is_file($source)) {
-    exit("Base introuvable : lancez d'abord php database/init.php\n");
+    // Code de sortie 1 : sans base, rien n'est mesuré, le test ne doit pas passer pour réussi.
+    fwrite(STDERR, "Base introuvable : lancez d'abord php database/init.php\n");
+    exit(1);
 }
 $copy = tempnam(sys_get_temp_dir(), 'vetcare-perf-');
 copy($source, $copy);
