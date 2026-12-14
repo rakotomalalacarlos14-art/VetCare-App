@@ -132,7 +132,7 @@ class ProfileController
         $user = current_user();
         $state = form_error_state('/profil/preferences');
         render('profile/preferences', [
-            'title'       => 'Mes préférences',
+            'title'       => t('prefs.title'),
             'preferences' => ($state['data'] ?? []) + (new UserPreferenceModel(Flight::db()))->find((int) $user['id']),
             'errors'      => $state['errors'] ?? [],
         ]);
@@ -152,13 +152,14 @@ class ProfileController
 
         if (!isset(UserPreferenceModel::LOCALES[$locale])) {
             form_error_redirect('/profil/preferences', ['notifications' => $notifications],
-                ['locale' => 'Choisissez une langue dans la liste.']);
+                ['locale' => t('prefs.error_locale')]);
             return;
         }
 
         (new UserPreferenceModel(Flight::db()))->save((int) $user['id'], $locale, $notifications);
         forget_form_errors('/profil/preferences');
-        flash('success', 'Vos préférences ont été enregistrées.');
+        // Message dans la langue qui vient d'être choisie.
+        flash('success', t('prefs.saved', [], $locale));
         Flight::redirect('/profil/preferences', 303);
     }
 }

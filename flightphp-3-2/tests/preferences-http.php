@@ -113,10 +113,30 @@ try {
     // 3. Enregistrement : anglais, notifications désactivées (case non envoyée)
     $r = save($user, ['locale' => 'en']);
     check($r['status'] === 303 && $r['location'] === '/profil/preferences', 'enregistrement : redirection 303');
-    check(str_contains($r['page']['body'], 'Vos préférences ont été enregistrées.'), 'message de confirmation');
+    check(str_contains($r['page']['body'], 'Your preferences have been saved.'), 'message de confirmation dans la langue choisie (anglais)');
     check(stored(1) === ['locale' => 'en', 'notifications' => 0], 'base : anglais et notifications désactivées');
     check(checked($r['page']['body'], 'value="en"') && !checked($r['page']['body'], 'value="fr"'), 'page : anglais coché');
     check(!checked($r['page']['body'], 'name="notifications"'), 'page : notifications décochées');
+
+    // 3 bis. L'interface passe en anglais pour ce compte seulement
+    $home = http($user, 'GET', '/');
+    check(str_contains($home['body'], '<html lang="en">'), 'anglais : <html lang="en">');
+    foreach (['<a href="/clients">Clients</a>', '<a href="/produits">Products</a>', '<a href="/commandes">Orders</a>',
+              '<h1>Welcome to VetCare</h1>', '(User)</a>', '>Log out</button>', '<title>Home – VetCare</title>'] as $text) {
+        check(str_contains($home['body'], $text), "anglais : $text");
+    }
+    check(!str_contains($home['body'], 'Déconnexion'), 'anglais : plus de « Déconnexion » en français');
+    $page = http($user, 'GET', '/profil/preferences')['body'];
+    check(str_contains($page, '<h1>My preferences</h1>') && str_contains($page, 'Application language'), 'anglais : page des préférences traduite');
+    check(str_contains($page, 'aria-label="Breadcrumb"') && str_contains($page, '<a href="/">Home</a>'), 'anglais : fil d\'Ariane traduit');
+    $guest = [];
+    check(str_contains(http($guest, 'GET', '/')['body'], '<html lang="fr">'), 'visiteur : reste en français');
+    // Nouvelle connexion du même compte : le message de bienvenue est déjà en anglais.
+    $again = login('utilisateur@example.com');
+    check(str_contains(http($again, 'GET', '/clients')['body'], 'You are logged in.'), 'anglais : message de connexion traduit');
+    $other = login('gestionnaire@example.com');
+    $otherHome = http($other, 'GET', '/')['body'];
+    check(str_contains($otherHome, '<html lang="fr">') && str_contains($otherHome, '>Déconnexion</button>'), 'autre compte : reste en français');
 
     // 4. Réactivation des notifications
     save($user, ['locale' => 'fr', 'notifications' => '1']);
@@ -130,7 +150,7 @@ try {
     foreach (['langue inconnue' => ['locale' => 'de'], 'langue vide' => ['locale' => ''], 'langue absente' => []] as $case => $form) {
         $r = save($user, $form + ['notifications' => '0']);
         check($r['status'] === 303 && str_contains($r['location'], '/profil/preferences?saisie='), "$case : renvoi vers le formulaire");
-        check($r['page']['status'] === 422 && str_contains($r['page']['body'], 'Choisissez une langue dans la liste.'), "$case : erreur 422 avec message");
+        check($r['page']['status'] === 422 && str_contains($r['page']['body'], 'Choose a language from the list.'), "$case : erreur 422 avec message (dans la langue du compte)");
         check(stored(1) === ['locale' => 'en', 'notifications' => 1], "$case : base inchangée");
     }
     $r = save($user, 'locale[]=en');

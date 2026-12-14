@@ -59,7 +59,7 @@ Flight::map('db', function (): PDO {
 
 // Page d'accueil.
 Flight::route('GET /', function () {
-    render('home', ['title' => 'Accueil']);
+    render('home', ['title' => t('nav.home')]);
 });
 
 // ---------------------------------------------------------------

@@ -16,7 +16,7 @@ $passwordFields = [
 ?>
 <?= breadcrumbs([['Mon profil']]) ?>
 <h1>Mon profil</h1>
-<p><a href="/profil/preferences">Mes préférences (langue, notifications)</a></p>
+<p><a href="/profil/preferences"><?= e(t('prefs.link')) ?></a></p>
 
 <section class="card">
     <h2>Mes informations</h2>

@@ -4,11 +4,11 @@
  * Variables : $preferences (locale, notifications) et $errors (erreurs par champ).
  */
 ?>
-<?= breadcrumbs([['Mon profil', '/profil'], ['Mes préférences']]) ?>
-<h1>Mes préférences</h1>
+<?= breadcrumbs([[t('nav.profile'), '/profil'], [t('prefs.title')]]) ?>
+<h1><?= e(t('prefs.title')) ?></h1>
 
 <section class="card">
-    <p class="muted hint">Vos choix sont enregistrés avec votre compte : vous les retrouvez sur n'importe quel ordinateur ou navigateur.</p>
+    <p class="muted hint"><?= e(t('prefs.intro')) ?></p>
 
     <?= error_summary($errors) ?>
 
@@ -16,7 +16,7 @@
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
         <fieldset class="form-field" <?= isset($errors['locale']) ? 'aria-describedby="error-locale"' : '' ?>>
-            <legend>Langue de l'application *</legend>
+            <legend><?= e(t('prefs.language')) ?> *</legend>
             <?php foreach (UserPreferenceModel::LOCALES as $code => $name): ?>
                 <label class="inline">
                     <input type="radio" name="locale" value="<?= e($code) ?>" <?= $code === array_key_first(UserPreferenceModel::LOCALES) ? 'id="locale"' : '' ?>
@@ -32,11 +32,11 @@
         <div class="form-field">
             <label class="inline">
                 <input type="checkbox" name="notifications" value="1" <?= !empty($preferences['notifications']) ? 'checked' : '' ?>>
-                Afficher les notifications (alertes de stock bas et de commandes en retard sur le tableau de bord)
+                <?= e(t('prefs.notifications')) ?>
             </label>
-            <p class="muted hint">Les e-mails liés à la sécurité du compte (mot de passe oublié, changement d'adresse) sont toujours envoyés.</p>
+            <p class="muted hint"><?= e(t('prefs.security_mails')) ?></p>
         </div>
 
-        <button class="btn" type="submit" data-loading="Enregistrement…">Enregistrer</button>
+        <button class="btn" type="submit" data-loading="<?= e(t('prefs.saving')) ?>"><?= e(t('prefs.save')) ?></button>
     </form>
 </section>
