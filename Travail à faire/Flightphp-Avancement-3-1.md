@@ -288,11 +288,11 @@ En plus :
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit :** [1d5d089 — affiche l’historique des statuts des commandes](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/1d5d0895b39a9332e4959d8778ba31888db43b41)
+**Adresse du dernier commit :** [ec6014c — docs: finalise le suivi du niveau 3 partie 1](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/ec6014ccfbda5c2ecf61ca0fd3c452b77cf10089)
 
-C'est le dernier commit du code de la partie 1. Le suivi et le README ont ensuite été
-finalisés dans le commit [ec6014c](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/ec6014ccfbda5c2ecf61ca0fd3c452b77cf10089),
-puis fusionnés dans `dev` avec la pull request n° 12. Les fonctions
+C'est le dernier commit qui modifie `flightphp-3-1/` (README à jour). Le dernier
+changement de code est le commit [1d5d089](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/1d5d0895b39a9332e4959d8778ba31888db43b41).
+Le tout a été fusionné dans `dev` avec la pull request n° 12. Les fonctions
 sont démontrables avec les comptes et l’envoi simulé décrits dans le README ; les
 parcours ont été validés par les tests, sans prétendre à une nouvelle démonstration
 collective du binôme.
