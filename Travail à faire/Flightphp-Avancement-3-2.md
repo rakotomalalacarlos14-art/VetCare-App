@@ -41,7 +41,7 @@
 | 3 | Préférences de l'utilisateur | Terminé | 14/12/26 |
 | 4 | Gestion de la perte de connexion | Terminé | 14/12/26 |
 | 5 | Contrôle qualité final | Terminé | 14/12/26 |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | — |
+| 6 | Jalon final du niveau 3 et démonstration | En cours : reste la démonstration du scénario par le binôme | — |
 
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
 dans le niveau 3-1. La restauration, ses règles sur les données liées et sa
@@ -254,10 +254,16 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
+
+**Ce qui a été vérifié (14/12/26, 4172) :**
+- **dépôt** : aucun fichier sensible ou temporaire suivi par Git (base SQLite, `mails.log`, `vendor/`, fichiers de configuration locale) ; le travail a été fait sur des branches puis fusionné dans `dev` (pull requests pour 4124, fusions sans commit de fusion pour 4172 ; seul le commit qui coche la relecture de l'étape 5 a été fait directement sur `dev`) ; `main` n'a pas été touché. Les messages de commit suivent deux styles lisibles (`feat:` / `test:` / `docs:` pour 4172, phrases à l'infinitif pour 4124) ; l'historique n'a pas été réécrit. `bash tests/tout.sh` : 32 tests réussis ;
+- **README** : suivi à la lettre sur une copie neuve du dépôt (`composer install`, `php database/init.php`, `php -S localhost:8000 -t public`, connexion avec les trois comptes de démonstration, `php bin/change-role.php`) : tout fonctionne. Complété avec les fichiers du niveau 3 qui manquaient dans « Organisation des fichiers » ; le guide de démonstration couvre maintenant les 8 points du scénario ci-dessous (étapes 1 à 14) ; l'étape 2, qui ne pouvait pas montrer l'erreur du serveur (le navigateur bloquait l'e-mail sans @ avant), a été corrigée ;
+- **`schema.sql` et `seed.sql`** : chaque table et chaque colonne est utilisée par le code, et `tests/base-neuve.php` recrée la base sans erreur. Les données de démonstration suffisent pour le scénario (commande en brouillon, produit en rupture). La description du modèle `database/modele.md` a été complétée avec les 5 tables du niveau 3 ; l'image `modele_dessin/MCD.png` montre seulement le cœur du modèle (niveau 2) ;
+- **note de recherche** : `docs/note-de-recherche.md`, partie 3 (sections 12 à 16) : sécurité du mot de passe oublié et de la vérification d'adresse, journal, restauration, langues, perte de connexion et doublons. Chaque source a été ouverte pour vérifier la section citée (OWASP, Laravel, W3C, MDN, RFC 9110).
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
@@ -270,7 +276,12 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 - [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** [6efd0dd — test: contrôle qualité, une commande pour lancer tous les tests](https://github.com/rakotomalalacarlos14-art/VetCare-App/commit/6efd0dd9d8b36bc8fc07e4f26eb4af0faf5fa47a)
+
+C'est le dernier commit qui modifie le code du niveau 3-2 (application, base, tests). Les
+commits suivants ne changent que la documentation (README, modèle de données, note de
+recherche, ce fichier). Le lien fonctionne une fois `dev` poussé sur GitHub ; il sera à
+remplacer par le dernier commit de `dev` après la démonstration, si le binôme modifie encore le code.
 
 ---
 
@@ -285,6 +296,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | Claude (Claude Code) | Écrire les préférences de l'utilisateur : table et migration, page « Mes préférences », fichiers de langue et fonction `t()`, notifications du tableau de bord, scripts de test | Scripts `tests/preferences.php`, `tests/langues.php` et `tests/preferences-http.php` (scénario des deux navigateurs) ; erreurs ajoutées exprès dans le code, toutes détectées sauf une protection en double ; page regardée dans Chrome en français et en anglais | Notifications réservées au gestionnaire et à l'administrateur, car le rôle Utilisateur n'a pas de tableau de bord ; boutons de la page corrigés après capture d'écran (classe `inline` existante) ; message de connexion traduit après avoir vu qu'il restait en français ; test `audit-actions.php` de 4124 adapté ; restes du niveau 3-1 corrigés dans le README |
 | 4 | Claude (Claude Code) | Écrire la gestion de la perte de connexion : bandeau en ligne / hors ligne, envoi des formulaires en arrière-plan avec message d'échec, saisie gardée, bouton « Réessayer l'envoi », protection contre les doublons, test dans Chrome | Script `tests/perte-connexion.mjs` (60 contrôles dans Chrome : réseau coupé, puis réponse perdue après l'enregistrement) ; erreurs ajoutées exprès, toutes détectées ; captures d'écran du bandeau et des messages | Messages « ✔ … » perdus avec `fetch` repérés : le serveur renvoie l'adresse au lieu de rediriger ; ancien message retiré trop tôt pendant le nouvel essai, corrigé ; pas de renvoi automatique au retour du réseau (l'utilisateur décide) ; création de commande sans protection contre le doublon trouvée et corrigée ; un contrôle du test visait le mauvais jeton CSRF (celui du bouton Déconnexion), vérifié avec `curl` puis corrigé ; un essai d'erreur volontaire qui ne s'était pas appliqué, refait |
 | 5 | Claude (Claude Code) | Écrire les tests du contrôle qualité : secrets dans le dépôt et l'historique, droits de chaque route avec 5 profils, base recréée de zéro, affichage sur téléphone et ordinateur, commande qui lance tous les tests ; liste des fonctions non terminées dans le README | Chaque test vérifié en cassant exprès l'application (garde retiré, journal ouvert au gestionnaire, table ou index oublié, colonne ajoutée par une migration, tableau trop large, boutons trop petits…) après avoir vérifié que la cassure était bien appliquée : toutes détectées ; 32 tests réussis avec `tests/tout.sh` ; captures sur téléphone regardées | Redirections normales (connexion ratée, déconnexion, suppression d'un client) d'abord prises pour des refus : le test reconnaît maintenant le message du garde ; une migration qui ne fait rien sur une base à jour laissait passer une erreur : cas « base ancienne » ajouté ; `perf_listes.php` réussissait sans base, corrigé ; dans la liste des fonctions non terminées, l'anti-doublon retiré (il existait déjà) et le changement de rôle sans page ajouté, après relecture du code |
+| 6 | Claude (Claude Code) | Préparer le jalon final : vérifier le README sur une copie neuve, compléter la description du modèle de données, écrire la partie 3 de la note de recherche, compléter le guide de démonstration avec les 8 points du scénario | README suivi à la lettre sur un clone neuf ; modèle comparé colonne par colonne à la vraie base (12 tables identiques) ; chaque source de la note ouverte et sa section vérifiée ; chaque affirmation sur VetCare vérifiée dans le code ; étapes du guide rejouées dans Chrome (115 contrôles) ; 32 tests réussis | Erreur de l'étape 5 corrigée : le changement de rôle existe en ligne de commande (`bin/change-role.php`) ; la note n'attribue aux sources que ce qu'elles disent (l'OWASP ne parle pas de hachage des jetons ni de durée, le W3C ne cite pas les lecteurs d'écran) ; étape 2 du guide corrigée après avoir vu que le navigateur bloquait l'erreur prévue ; deux messages attendus faux dans le guide corrigés après l'essai ; pas de commande en retard ajoutée aux données, pour ne pas casser 27 tests |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -305,6 +317,7 @@ Une ligne par séance de travail.
 | 12/12/2026 | Environ 3 h | 4124 : prérequis du niveau 3-2 ; copie du niveau 3-1 dans `flightphp-3-2` ; restauration depuis la corbeille (étape 1) ; alertes du tableau de bord (étape 2) ; migrations, tests et README | Préférences (étape 3), perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 | 14/12/2026 | 3 h 30 | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; perte de connexion (étape 4) : bandeau, message, saisie gardée, Réessayer, aucun doublon, test dans Chrome ; README du niveau 3-2 | Contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 | 14/12/2026 | 2 h | 4172 : contrôle qualité (étape 5) : tests des secrets, des droits de chaque route, de la base recréée de zéro et de l'affichage sur téléphone et ordinateur ; commande `tests/tout.sh` ; liste des fonctions non terminées et section contrôle qualité du README | Jalon final (étape 6) | aucun |
+| 14/12/2026 | … | 4172 : jalon final (étape 6) : README vérifié sur une copie neuve et complété, modèle de données complété, note de recherche partie 3 avec sources vérifiées, guide de démonstration des 8 points du scénario | Démonstration du scénario par le binôme ; sections de fin (exemple d'IA fausse, notion comprise, répartition, bilan) | aucun |
 
 ---
 
