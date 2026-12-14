@@ -244,7 +244,7 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 - les e-mails ne partent pas vraiment : ils sont écrits dans `storage/mails.log` ;
 - la traduction anglaise ne couvre que les libellés principaux (menu, accueil, messages, préférences) : les listes, fiches, formulaires, pages de connexion et pages d'erreur restent en français ;
 - les notifications servent seulement à masquer les alertes du tableau de bord ;
-- le changement de rôle existe dans le modèle (avec sa trace dans le journal), mais aucune page ne permet de l'utiliser ;
+- le changement de rôle se fait seulement en ligne de commande (`php bin/change-role.php`, avec sa trace dans le journal) : aucune page web ne le permet ;
 - les animaux sont seulement affichés sur la fiche du client : pas de page pour les ajouter ou les modifier ;
 - après une perte de connexion, la saisie gardée est perdue si l'onglet est fermé ;
 - les sessions déjà ouvertes restent valides après une réinitialisation du mot de passe, et la limite des demandes de lien est comptée par compte, pas par adresse réseau ;

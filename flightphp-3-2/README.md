@@ -1,6 +1,6 @@
 # VetCare – Niveau 3, partie 2 (flightphp-3-2)
 
-Copie du niveau 3, partie 1 (sécurité du compte et traçabilité : mot de passe oublié, vérification de l'adresse e-mail, journal des actions sensibles, historique des statuts des commandes), à laquelle s'ajoutent le confort et la robustesse : restauration depuis la corbeille, alertes du tableau de bord et préférences de l'utilisateur (langue, notifications).
+Copie du niveau 3, partie 1 (sécurité du compte et traçabilité : mot de passe oublié, vérification de l'adresse e-mail, journal des actions sensibles, historique des statuts des commandes), à laquelle s'ajoutent le confort et la robustesse : restauration depuis la corbeille, alertes du tableau de bord, préférences de l'utilisateur (langue, notifications) et gestion de la perte de connexion. Un contrôle qualité final (secrets, droits de chaque route, base recréée, affichage sur téléphone) et la liste des fonctions non terminées sont décrits à la fin de ce fichier.
 
 Technologies : FlightPHP 3 + SQLite.
 
@@ -40,13 +40,15 @@ Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle u
 | ├ `ProductController.php` | Produits et prestations |
 | ├ `OrderController.php` | Commandes : liste (tri, filtres), détail, création, statuts |
 | ├ `DashboardController.php` | Tableau de bord |
-| ├ `DeletionController.php` | Suppression logique, corbeille, suppression définitive |
+| ├ `DeletionController.php` | Suppression logique, corbeille, restauration, suppression définitive |
+| ├ `AuditLogController.php` | Journal des actions sensibles (administrateur) |
 | └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté, changement d'adresse e-mail, préférences (langue, notifications) |
-| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel`, `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse), `UserPreferenceModel` (langue et notifications de chaque compte) |
+| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel` (suppression, corbeille, restauration), `AlertModel` (alertes du tableau de bord), `AuditLogModel` (journal des actions sensibles), `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse), `UserPreferenceModel` (langue et notifications de chaque compte) |
 | `app/lang/` | Textes de l'interface, un fichier par langue (`fr.php`, `en.php`), lus par la fonction `t()` (voir « Préférences de l'utilisateur ») |
 | `app/views/` | Pages HTML, un dossier par sujet ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql` (tables), `seed.sql` (données de démonstration), `init.php` (création de la base), `connection.php` (PDO), `modele.md` (modèle de données) |
-| `database/migrations/` | Mise à jour d'une base existante sans la recréer (statuts des commandes, voir plus bas) |
+| `database/migrations/` et `database/migrate-*.php` | Mise à jour d'une base existante sans la recréer : statuts des commandes, journal, historique des statuts, restauration, préférences (chaque script lance une migration) |
+| `bin/change-role.php` | Changement de rôle en ligne de commande, réservé à qui a accès au serveur (voir « Changer un rôle et conserver une trace ») |
 | `storage/mails.log` | E-mails simulés (créé au premier envoi, non versionné) |
 | `tests/` | Scripts de test (voir « Tests ») |
 | `composer.json` | Liste des dépendances du projet (FlightPHP) |
@@ -1083,7 +1085,7 @@ vrai téléphone.
 | Envoi des e-mails | Simulé | Les messages sont écrits dans `storage/mails.log` (voir « Envoi des e-mails ») ; aucun serveur de messagerie n'est branché. |
 | Traduction en anglais | Partielle | Menu, en-tête, titres d'onglet, fil d'Ariane, messages « Succès / Erreur », accueil, message affiché après la connexion et page des préférences sont traduits. Les pages de connexion et d'inscription, les listes, fiches, formulaires et pages d'erreur restent en français. |
 | Notifications | Partielle | Le réglage sert seulement à afficher ou masquer les alertes du tableau de bord (gestionnaire et administrateur). Aucune notification par e-mail. |
-| Changement de rôle | Sans page | `UserModel::changeRole()` vérifie les droits et écrit dans le journal (testé par `audit-roles.php`), mais aucune page ne permet à l'administrateur de l'utiliser. |
+| Changement de rôle | En ligne de commande seulement | `php bin/change-role.php ID_ADMIN ID_COMPTE ROLE` vérifie les droits et écrit dans le journal (testé par `audit-roles.php`) ; aucune page web ne permet à l'administrateur de le faire depuis le navigateur. |
 | Animaux | Lecture seule | Les animaux d'un client sont affichés sur sa fiche ; il n'y a pas de page pour en ajouter, en modifier ou en supprimer (entité volontairement minimale). |
 | Perte de connexion | Limitée à l'onglet | La saisie est gardée dans l'onglet (`sessionStorage`) : elle est perdue si l'onglet est fermé. Rien n'est renvoyé automatiquement au retour du réseau (choix volontaire). |
 | Sécurité des comptes | Limites connues | Les sessions déjà ouvertes restent valides après une réinitialisation du mot de passe ; la limite des demandes de lien est comptée par compte, pas par adresse réseau ; une adresse e-mail en attente de confirmation n'est pas réservée ; une modification faite directement en SQL n'est pas journalisée. |
