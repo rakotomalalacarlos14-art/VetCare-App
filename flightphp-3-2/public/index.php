@@ -57,6 +57,21 @@ Flight::map('db', function (): PDO {
     return $pdo ??= require __DIR__ . '/../database/connection.php';
 });
 
+// Formulaires envoyés en arrière-plan par public/js/app.js (en-tête X-Background-Submit).
+// Une redirection 303 serait suivie par fetch lui-même : la page suivante serait chargée en
+// arrière-plan et son message « ✔ … » consommé là. On renvoie donc seulement l'adresse
+// (en-tête X-Redirect-To) ; le navigateur l'ouvre ensuite normalement.
+Flight::map('redirect', function (string $url, int $code = 303): void {
+    if (($_SERVER['HTTP_X_BACKGROUND_SUBMIT'] ?? '') !== '1') {
+        Flight::app()->_redirect($url, $code);
+        return;
+    }
+    Flight::response()->clearBody()->status(204)
+        ->header('X-Redirect-To', $url)
+        ->header('Cache-Control', 'no-store')
+        ->send();
+});
+
 // Page d'accueil.
 Flight::route('GET /', function () {
     render('home', ['title' => t('nav.home')]);

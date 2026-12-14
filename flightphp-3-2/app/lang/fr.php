@@ -61,4 +61,5 @@ return [
     // Perte de connexion
     'net.offline' => '⚠ Vous êtes hors ligne : les pages et les envois ne fonctionneront pas tant que la connexion ne sera pas revenue.',
     'net.online'  => '✔ Connexion rétablie.',
+    'net.send_failed' => '✖ L’envoi n’a pas abouti : le serveur ne répond pas, la connexion au réseau est sans doute coupée. Votre saisie est toujours là. Vérifiez la connexion, puis cliquez de nouveau sur le bouton.',
 ];

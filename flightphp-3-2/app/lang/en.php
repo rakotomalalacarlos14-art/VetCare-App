@@ -57,4 +57,5 @@ return [
     // Connection loss
     'net.offline' => '⚠ You are offline: pages and forms will not work until the connection is back.',
     'net.online'  => '✔ Connection restored.',
+    'net.send_failed' => '✖ Sending failed: the server is not answering, the network connection is probably down. What you typed is still here. Check the connection, then click the button again.',
 ];

@@ -24,21 +24,88 @@ document.addEventListener('submit', function (event) {
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
     }
+
+    // Formulaire POST : envoyé en arrière-plan, pour rester sur la page si le réseau manque.
+    if (form.method.toLowerCase() === 'post' && window.fetch && window.URLSearchParams) {
+        event.preventDefault();
+        sendInBackground(form);
+    }
 });
+
+/** Remet un formulaire dans son état normal (bouton de nouveau cliquable). */
+function resetForm(form) {
+    form.dataset.submitting = 'false';
+    form.removeAttribute('aria-busy');
+    var button = form.querySelector('button[type="submit"]');
+    if (button && button.dataset.label) {
+        button.textContent = button.dataset.label;
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+    }
+}
+
+/**
+ * Envoie un formulaire POST avec fetch.
+ * - Le serveur répond par une redirection (en-tête X-Redirect-To, voir public/index.php) :
+ *   on ouvre la nouvelle page, comme un envoi normal.
+ * - Le serveur répond par une page (erreur 403, 400…) : on l'affiche à la place de la page actuelle.
+ * - Pas de réponse (réseau coupé, serveur injoignable) : on reste sur la page, la saisie est
+ *   intacte, et un message explique quoi faire.
+ */
+function sendInBackground(form) {
+    hideSendError(form);
+    fetch(form.action, {
+        method: 'POST',
+        body: new URLSearchParams(new FormData(form)),
+        credentials: 'same-origin',
+        headers: { 'X-Background-Submit': '1' },
+    }).then(function (response) {
+        var target = response.headers.get('X-Redirect-To');
+        if (target) {
+            window.location.assign(target);
+            return;
+        }
+        return response.text().then(function (html) {
+            history.replaceState(null, '', response.url);
+            document.open();
+            document.write(html);
+            document.close();
+        });
+    }).catch(function () {
+        resetForm(form);
+        showSendError(form);
+    });
+}
+
+/** Message d'échec placé juste avant le formulaire (en haut de la page pour celui du menu). */
+function showSendError(form) {
+    var banner = document.getElementById('network-status');
+    var message = document.createElement('div');
+    message.className = 'send-error';
+    message.setAttribute('role', 'alert');
+    message.setAttribute('tabindex', '-1');
+    message.textContent = banner ? banner.dataset.sendFailed : 'L’envoi n’a pas abouti.';
+    form._sendError = message;
+    var main = document.querySelector('main');
+    if (main && main.contains(form)) {
+        form.parentNode.insertBefore(message, form);
+    } else if (main) {
+        main.insertBefore(message, main.firstChild);
+    }
+    message.focus();
+}
+
+function hideSendError(form) {
+    if (form._sendError) {
+        form._sendError.remove();
+        form._sendError = null;
+    }
+}
 
 // Bouton « retour » du navigateur : la page peut revenir depuis le cache avec le bouton
 // encore désactivé. On remet alors les formulaires dans leur état normal.
 window.addEventListener('pageshow', function () {
-    document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
-        form.dataset.submitting = 'false';
-        form.removeAttribute('aria-busy');
-        var button = form.querySelector('button[type="submit"]');
-        if (button && button.dataset.label) {
-            button.textContent = button.dataset.label;
-            button.disabled = false;
-            button.removeAttribute('aria-busy');
-        }
-    });
+    document.querySelectorAll('form[data-submitting="true"]').forEach(resetForm);
 });
 
 // Rendre le message principal atteignable immédiatement au clavier et à la lecture vocale.

@@ -136,6 +136,28 @@ async function network(online) {
     await sleep(300); // laisse le temps aux événements online / offline d'arriver dans la page
 }
 
+/** Valeur lue directement dans la base temporaire (requête SQL d'une seule valeur). */
+function sql(query) {
+    const out = spawnSync('php', ['-r', '$db = new PDO("sqlite:" . $argv[1]); echo $db->query($argv[2])->fetchColumn();', dbPath, query]);
+    return out.stdout.toString();
+}
+
+/** Clique sur un bouton sans attendre de nouvelle page (l'envoi peut échouer). */
+async function click(selector) {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    await sleep(800);
+}
+
+const page = () => evaluate(`({
+    path: location.pathname + location.search,
+    h1: document.querySelector('h1')?.textContent ?? '',
+    error: document.querySelector('.send-error')?.textContent ?? null,
+    errorRole: document.querySelector('.send-error')?.getAttribute('role') ?? null,
+    errorFocused: document.activeElement === document.querySelector('.send-error'),
+    flash: document.querySelector('.flash')?.textContent.trim() ?? null,
+    button: (() => { const b = document.querySelector('main form button[type="submit"]'); return b ? { disabled: b.disabled, text: b.textContent } : null; })(),
+})`);
+
 const banner = () => evaluate(`(() => {
     const b = document.getElementById('network-status');
     return { hidden: b.hidden, text: b.textContent, offline: b.classList.contains('network-offline'),
@@ -173,6 +195,52 @@ try {
     state = await banner();
     check(!state.hidden && state.offline, 'coupures répétées : le dernier état est affiché');
     await network(true);
+
+    // 2. Message clair lorsqu'un envoi échoue faute de réseau
+    await open('/clients/nouveau');
+    await evaluate(`document.getElementById('first_name').value = 'Rivo';
+                    document.getElementById('last_name').value = 'Rakoto';`);
+    const before = sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Rivo'");
+    await network(false);
+    await click('main form button[type="submit"]');
+    let p = await page();
+    check(p.path === '/clients/nouveau' && p.h1 === 'Nouveau client', 'réseau coupé : on reste sur la page du formulaire (pas de page d’erreur du navigateur)');
+    check(p.error !== null && p.error.startsWith('✖ L’envoi n’a pas abouti'), 'réseau coupé : message d’échec affiché');
+    check(p.error.includes('Votre saisie est toujours là'), 'réseau coupé : le message dit que la saisie est gardée');
+    check(p.errorRole === 'alert' && p.errorFocused, 'réseau coupé : message annoncé (role="alert") et focus placé dessus');
+    check(p.button && !p.button.disabled && p.button.text === 'Enregistrer', 'réseau coupé : le bouton redevient cliquable');
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Rivo'") === before, 'réseau coupé : aucun client créé');
+    await click('main form button[type="submit"]');
+    check(await evaluate(`document.querySelectorAll('.send-error').length`) === 1, 'deuxième échec : un seul message, pas d’empilement');
+
+    // Réseau rétabli : l'envoi marche comme avant, message « ✔ » compris
+    await network(true);
+    await evaluate('window.ancienneFenetre = true');
+    await clickAndWait('main form button[type="submit"]');
+    p = await page();
+    check(await evaluate('window.ancienneFenetre === undefined'), 'réseau rétabli : vraie nouvelle page chargée par le navigateur (pas écrite dans l’ancienne)');
+    check(/^\/clients\/\d+$/.test(p.path), 'réseau rétabli : redirection vers la fiche du client');
+    check(p.flash === '✔ Succès : Le client a été créé.', 'réseau rétabli : message « Le client a été créé » affiché (pas perdu)');
+    check(p.error === null, 'réseau rétabli : plus de message d’échec');
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Rivo'") === String(Number(before) + 1), 'réseau rétabli : un seul client créé');
+
+    // Réponses du serveur inchangées : erreurs de formulaire, page 403, déconnexion
+    await open('/clients/nouveau');
+    await evaluate(`document.querySelectorAll('[required]').forEach((f) => f.removeAttribute('required'));`);
+    await clickAndWait('main form button[type="submit"]');
+    p = await page();
+    check(p.path.startsWith('/clients/nouveau?saisie=') && (await evaluate(`!!document.querySelector('.error-summary')`)), 'champs vides : erreurs du formulaire affichées comme avant');
+    await open('/clients/nouveau');
+    await evaluate(`document.querySelector('main form input[name="csrf_token"]').value = 'faux';
+                    document.getElementById('first_name').value = 'Jeton';
+                    document.getElementById('last_name').value = 'Faux';`);
+    await click('main form button[type="submit"]');
+    p = await page();
+    check(p.h1.includes('Formulaire expiré') && p.error === null, 'jeton CSRF faux : la page d’erreur 403 du serveur est affichée');
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Jeton'") === '0', 'jeton CSRF faux : rien créé');
+    await open('/');
+    await clickAndWait('header form button[type="submit"]');
+    check((await evaluate(`!!document.querySelector('a[href="/connexion"]')`)), 'déconnexion (formulaire du menu) : marche comme avant');
 
     check(errors.length === 0, 'aucune erreur JavaScript : ' + errors.join(' | '));
     console.log(`${checks} contrôles réussis dans le navigateur.`);
