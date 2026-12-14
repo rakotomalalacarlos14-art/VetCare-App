@@ -529,7 +529,7 @@ les messages après action et une recherche sans résultat.
 
 ![MCD de VetCare](modele_dessin/MCD.png)
 
-Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). Le même modèle, avec le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
+Fichier image : [`modele_dessin/MCD.png`](modele_dessin/MCD.png). L'image montre le cœur du modèle (niveau 2 : comptes, clients, animaux, produits, commandes). Le modèle complet, avec les tables ajoutées au niveau 3 (liens de réinitialisation et de vérification, journal, historique des statuts, préférences) et le type de chaque colonne, est décrit dans [`database/modele.md`](database/modele.md).
 
 ### Création de la base
 
