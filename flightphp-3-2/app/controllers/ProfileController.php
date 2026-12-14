@@ -148,7 +148,11 @@ class ProfileController
         $user = current_user();
         $locale = $this->input('locale');
         // Case à cocher : envoyée avec la valeur « 1 » si cochée, absente sinon.
-        $notifications = ($_POST['notifications'] ?? '') === '1';
+        // Les notifications (alertes du tableau de bord) ne concernent que le gestionnaire et l'administrateur :
+        // pour un autre rôle, la valeur enregistrée est gardée telle quelle.
+        $notifications = can('gestionnaire')
+            ? ($_POST['notifications'] ?? '') === '1'
+            : (new UserPreferenceModel(Flight::db()))->find((int) $user['id'])['notifications'];
 
         if (!isset(UserPreferenceModel::LOCALES[$locale])) {
             form_error_redirect('/profil/preferences', ['notifications' => $notifications],

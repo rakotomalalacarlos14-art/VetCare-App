@@ -99,8 +99,8 @@ try {
     check($r['status'] === 303 && $r['location'] === '/connexion', 'visiteur : POST renvoyé vers /connexion');
     check((int) $db->query('SELECT COUNT(*) FROM user_preferences')->fetchColumn() === 0, 'visiteur : rien enregistré');
 
-    // 2. Affichage : valeurs par défaut, sans rien écrire dans la base
-    $user = login('utilisateur@example.com');
+    // 2. Affichage : valeurs par défaut, sans rien écrire dans la base (compte gestionnaire : il a des notifications)
+    $user = login('gestionnaire@example.com');
     check(str_contains(http($user, 'GET', '/profil')['body'], 'href="/profil/preferences"'), 'lien vers les préférences depuis le profil');
     $r = http($user, 'GET', '/profil/preferences');
     check($r['status'] === 200 && str_contains($r['body'], '<h1>Mes préférences</h1>'), 'page affichée (200)');
@@ -108,13 +108,13 @@ try {
     check(!checked($r['body'], 'value="en"'), 'défaut : anglais non coché');
     check(checked($r['body'], 'name="notifications"'), 'défaut : notifications cochées');
     check(str_contains($r['body'], '<span lang="en">English</span>'), 'nom de la langue marqué avec sa langue (lang="en")');
-    check(stored(1) === false, 'GET : aucune écriture dans la base');
+    check(stored(2) === false, 'GET : aucune écriture dans la base');
 
     // 3. Enregistrement : anglais, notifications désactivées (case non envoyée)
     $r = save($user, ['locale' => 'en']);
     check($r['status'] === 303 && $r['location'] === '/profil/preferences', 'enregistrement : redirection 303');
     check(str_contains($r['page']['body'], 'Your preferences have been saved.'), 'message de confirmation dans la langue choisie (anglais)');
-    check(stored(1) === ['locale' => 'en', 'notifications' => 0], 'base : anglais et notifications désactivées');
+    check(stored(2) === ['locale' => 'en', 'notifications' => 0], 'base : anglais et notifications désactivées');
     check(checked($r['page']['body'], 'value="en"') && !checked($r['page']['body'], 'value="fr"'), 'page : anglais coché');
     check(!checked($r['page']['body'], 'name="notifications"'), 'page : notifications décochées');
 
@@ -122,7 +122,7 @@ try {
     $home = http($user, 'GET', '/');
     check(str_contains($home['body'], '<html lang="en">'), 'anglais : <html lang="en">');
     foreach (['<a href="/clients">Clients</a>', '<a href="/produits">Products</a>', '<a href="/commandes">Orders</a>',
-              '<h1>Welcome to VetCare</h1>', '(User)</a>', '>Log out</button>', '<title>Home – VetCare</title>'] as $text) {
+              '<h1>Welcome to VetCare</h1>', '(Manager)</a>', '>Log out</button>', '<title>Home – VetCare</title>'] as $text) {
         check(str_contains($home['body'], $text), "anglais : $text");
     }
     check(!str_contains($home['body'], 'Déconnexion'), 'anglais : plus de « Déconnexion » en français');
@@ -132,18 +132,18 @@ try {
     $guest = [];
     check(str_contains(http($guest, 'GET', '/')['body'], '<html lang="fr">'), 'visiteur : reste en français');
     // Nouvelle connexion du même compte : le message de bienvenue est déjà en anglais.
-    $again = login('utilisateur@example.com');
+    $again = login('gestionnaire@example.com');
     check(str_contains(http($again, 'GET', '/clients')['body'], 'You are logged in.'), 'anglais : message de connexion traduit');
-    $other = login('gestionnaire@example.com');
+    $other = login('utilisateur@example.com');
     $otherHome = http($other, 'GET', '/')['body'];
     check(str_contains($otherHome, '<html lang="fr">') && str_contains($otherHome, '>Déconnexion</button>'), 'autre compte : reste en français');
 
     // 4. Réactivation des notifications
     save($user, ['locale' => 'fr', 'notifications' => '1']);
-    check(stored(1) === ['locale' => 'fr', 'notifications' => 1], 'base : français et notifications réactivées');
-    check((int) $db->query('SELECT COUNT(*) FROM user_preferences WHERE user_id = 1')->fetchColumn() === 1, 'une seule ligne pour le compte');
+    check(stored(2) === ['locale' => 'fr', 'notifications' => 1], 'base : français et notifications réactivées');
+    check((int) $db->query('SELECT COUNT(*) FROM user_preferences WHERE user_id = 2')->fetchColumn() === 1, 'une seule ligne pour le compte');
     save($user, ['locale' => 'fr', 'notifications' => 'oui']);
-    check(stored(1)['notifications'] === 0, 'notifications : seule la valeur « 1 » active la case');
+    check(stored(2)['notifications'] === 0, 'notifications : seule la valeur « 1 » active la case');
 
     // 5. Valeurs refusées : message clair, base inchangée
     save($user, ['locale' => 'en', 'notifications' => '1']);
@@ -151,23 +151,23 @@ try {
         $r = save($user, $form + ['notifications' => '0']);
         check($r['status'] === 303 && str_contains($r['location'], '/profil/preferences?saisie='), "$case : renvoi vers le formulaire");
         check($r['page']['status'] === 422 && str_contains($r['page']['body'], 'Choose a language from the list.'), "$case : erreur 422 avec message (dans la langue du compte)");
-        check(stored(1) === ['locale' => 'en', 'notifications' => 1], "$case : base inchangée");
+        check(stored(2) === ['locale' => 'en', 'notifications' => 1], "$case : base inchangée");
     }
     $r = save($user, 'locale[]=en');
-    check($r['page']['status'] === 422 && stored(1)['locale'] === 'en', 'langue envoyée en tableau : refusée');
+    check($r['page']['status'] === 422 && stored(2)['locale'] === 'en', 'langue envoyée en tableau : refusée');
     check(!checked($r['page']['body'], 'name="notifications"'), 'après erreur : la case garde le choix envoyé');
 
     // 6. CSRF absent ou faux : refusé
     $r = http($user, 'POST', '/profil/preferences', ['locale' => 'fr']);
-    check($r['status'] === 403 && stored(1)['locale'] === 'en', 'sans jeton CSRF : 403, base inchangée');
+    check($r['status'] === 403 && stored(2)['locale'] === 'en', 'sans jeton CSRF : 403, base inchangée');
     $r = http($user, 'POST', '/profil/preferences', ['csrf_token' => 'faux', 'locale' => 'fr']);
-    check($r['status'] === 403 && stored(1)['locale'] === 'en', 'jeton CSRF faux : 403, base inchangée');
+    check($r['status'] === 403 && stored(2)['locale'] === 'en', 'jeton CSRF faux : 403, base inchangée');
 
     // 7. Le compte vient de la session : un user_id envoyé est ignoré
-    save($user, ['locale' => 'fr', 'notifications' => '1', 'user_id' => '2']);
-    check(stored(1)['locale'] === 'fr' && stored(2) === false, 'user_id envoyé ignoré : seul le compte connecté change');
-    $manager = login('gestionnaire@example.com');
-    $r = http($manager, 'GET', '/profil/preferences');
+    save($user, ['locale' => 'fr', 'notifications' => '1', 'user_id' => '1']);
+    check(stored(2)['locale'] === 'fr' && stored(1) === false, 'user_id envoyé ignoré : seul le compte connecté change');
+    $admin = login('admin@example.com');
+    $r = http($admin, 'GET', '/profil/preferences');
     check(checked($r['body'], 'value="fr"') && checked($r['body'], 'name="notifications"'), 'autre compte : ses propres valeurs par défaut');
 
     // 8. Compte pas encore vérifié : la page reste ouverte, comme le profil
@@ -176,7 +176,35 @@ try {
     $unverified = login('nonverifie@example.com');
     check(http($unverified, 'GET', '/profil/preferences')['status'] === 200, 'compte non vérifié : page accessible');
     save($unverified, ['locale' => 'en']);
-    check(stored(40) === ['locale' => 'en', 'notifications' => 0], 'compte non vérifié : préférences enregistrées');
+    check(stored(40) === ['locale' => 'en', 'notifications' => 1], 'compte non vérifié : préférences enregistrées');
+
+    // 9. Rôle « Utilisateur » : pas de tableau de bord, donc pas de case des notifications
+    $simple = login('utilisateur@example.com');
+    $page = http($simple, 'GET', '/profil/preferences')['body'];
+    check(!str_contains($page, 'name="notifications"'), 'utilisateur : pas de case des notifications');
+    check(str_contains($page, 'Aucune notification pour votre rôle'), 'utilisateur : explication affichée');
+    save($simple, ['locale' => 'fr', 'notifications' => '0']);
+    check(stored(1) === ['locale' => 'fr', 'notifications' => 1], 'utilisateur : notifications envoyées ignorées, valeur gardée');
+    $db->exec('UPDATE user_preferences SET notifications = 0 WHERE user_id = 1');
+    save($simple, ['locale' => 'fr', 'notifications' => '1']);
+    check(stored(1)['notifications'] === 0, 'utilisateur : la valeur enregistrée ne change pas non plus dans l\'autre sens');
+
+    // 10. Tableau de bord : alertes affichées ou masquées selon les notifications
+    $db->exec("UPDATE products SET stock = 0 WHERE id = (SELECT MIN(id) FROM products WHERE kind = 'produit')");
+    save($user, ['locale' => 'fr', 'notifications' => '1']);
+    $dash = http($user, 'GET', '/tableau-de-bord')['body'];
+    check(str_contains($dash, 'Alertes à traiter') && str_contains($dash, '/produits?stock=bas'), 'notifications activées : alertes affichées');
+    check(!str_contains($dash, 'Réactiver les notifications'), 'notifications activées : pas de message « masquées »');
+    save($user, ['locale' => 'fr']);
+    $r = http($user, 'GET', '/tableau-de-bord');
+    check($r['status'] === 200, 'notifications désactivées : tableau de bord toujours accessible');
+    check(!str_contains($r['body'], 'Alertes à traiter') && !str_contains($r['body'], '/produits?stock=bas') && !str_contains($r['body'], 'Commandes en retard :'), 'notifications désactivées : alertes masquées');
+    check(str_contains($r['body'], 'Les alertes du tableau de bord sont masquées') && str_contains($r['body'], 'href="/profil/preferences"'), 'notifications désactivées : message et lien pour les réactiver');
+    check(str_contains($r['body'], 'Commandes du jour'), 'notifications désactivées : le reste du tableau de bord reste affiché');
+    $dashAdmin = http($admin, 'GET', '/tableau-de-bord')['body'];
+    check(str_contains($dashAdmin, 'Alertes à traiter'), 'autre compte (administrateur) : alertes toujours affichées');
+    save($user, ['locale' => 'en']);
+    check(str_contains(http($user, 'GET', '/tableau-de-bord')['body'], 'Dashboard alerts are hidden'), 'message « alertes masquées » traduit en anglais');
 
     check(!preg_match('/Fatal|Warning|Notice|\[500\]/', (string) file_get_contents("$tmp/server.log")), 'aucune erreur PHP côté serveur');
     echo "$checks contrôles HTTP réussis.\n";

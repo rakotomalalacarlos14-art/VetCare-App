@@ -30,10 +30,15 @@
         </fieldset>
 
         <div class="form-field">
-            <label class="inline">
-                <input type="checkbox" name="notifications" value="1" <?= !empty($preferences['notifications']) ? 'checked' : '' ?>>
-                <?= e(t('prefs.notifications')) ?>
-            </label>
+            <?php if (can('gestionnaire')): ?>
+                <label class="inline">
+                    <input type="checkbox" name="notifications" value="1" <?= !empty($preferences['notifications']) ? 'checked' : '' ?>>
+                    <?= e(t('prefs.notifications')) ?>
+                </label>
+            <?php else: ?>
+                <span class="label"><?= e(t('prefs.notifications_label')) ?></span>
+                <p class="muted hint"><?= e(t('prefs.no_notifications')) ?></p>
+            <?php endif; ?>
             <p class="muted hint"><?= e(t('prefs.security_mails')) ?></p>
         </div>
 
