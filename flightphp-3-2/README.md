@@ -10,6 +10,7 @@ Technologies : FlightPHP 3 + SQLite.
 
 - PHP 8.1 ou plus, avec les extensions `pdo_sqlite` et `mbstring` (vérifier avec `php -m`)
 - Composer 2
+- Pour le test de la perte de connexion seulement : Node 22 ou plus et Google Chrome (ou Chromium)
 
 ## Installation et lancement
 
@@ -30,7 +31,7 @@ Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle u
 | --- | --- |
 | `public/index.php` | Point d'entrée unique : déclare les routes, avec le rôle exigé pour chacune, et lance Flight |
 | `public/css/style.css` | Style commun (couleurs de la charte, affichage sur téléphone) |
-| `public/js/app.js` | Recherche en direct avec délai, bouton bloqué pendant l'envoi, focus sur les messages, retour arrière |
+| `public/js/app.js` | Recherche en direct avec délai, bouton bloqué pendant l'envoi, focus sur les messages, retour arrière ; perte de connexion : bandeau hors ligne, envoi des formulaires en arrière-plan, message d'échec avec « Réessayer l'envoi », saisie gardée dans l'onglet |
 | `public/js/orders.js` | Formulaire de commande : ajouter ou retirer une ligne |
 | `app/helpers.php` | Fonctions communes : affichage (`e()`, `render()`, `flash()`, `money()`, `local_date_fr()`), sécurité (`csrf_check()`, `allow()`, `can()`, jeton contre le double envoi), listes (`list_url()`, `sort_header()`, `read_sort()`, `read_choice()`, `read_date()`), navigation (`breadcrumbs()`, `back_to_list()`), erreurs de formulaire (`error_summary()`, `form_error_redirect()`) |
 | `app/controllers/` | Reçoivent la requête, appellent le modèle, choisissent la vue |
@@ -114,6 +115,7 @@ Avec ces données, les montants attendus sont ceux indiqués ci-dessous. Les e-m
 | 9 | Nouveau compte | **Profil** : nouvelle adresse e-mail **sans** remplir « Mot de passe actuel », puis avec le mot de passe. Regarder `storage/mails.log`, ouvrir le lien envoyé à la nouvelle adresse. Se déconnecter et se reconnecter avec la nouvelle adresse. | D'abord « saisissez votre mot de passe actuel ». Ensuite « Changement en attente », deux e-mails : le lien vers la nouvelle adresse et un avertissement à l'ancienne. Après le lien, « ✔ Votre adresse e-mail … est confirmée » ; la connexion marche avec la nouvelle adresse, plus avec l'ancienne. |
 | 10 | Visiteur | **Connexion › Mot de passe oublié ?** : d'abord `inconnu@example.com`, puis `gestionnaire@example.com`. Ouvrir le lien de `storage/mails.log`, choisir un nouveau mot de passe, puis rouvrir le même lien. | Le même message les deux fois (« Si un compte existe… »), mais un seul e-mail, pour le gestionnaire. Puis « ✔ Votre mot de passe a été changé » ; la connexion marche avec le nouveau. Le lien rouvert affiche « Ce lien … a déjà servi ». |
 | 11 | `gestionnaire@example.com` | **Profil › Mes préférences** : choisir **English**, décocher les notifications, Enregistrer. Ouvrir le **Tableau de bord**. Se déconnecter, puis se reconnecter dans **un autre navigateur** (ou une fenêtre privée). | « ✔ Your preferences have been saved. », le menu passe en anglais (Dashboard, Clients, Products, Orders, Log out). Le tableau de bord n'affiche plus les alertes mais « Dashboard alerts are hidden » avec un lien pour les réactiver. Dans l'autre navigateur : « You are logged in. » et tout est encore en anglais. Remettre ensuite Français et les notifications. |
+| 12 | `gestionnaire@example.com` | **Clients › + Nouveau client** : prénom et nom. Ouvrir les outils de Chrome (**F12 › Réseau**) et choisir **Hors connexion**, puis **Enregistrer**. Recharger n'est pas possible hors ligne : remettre **Pas de limitation**, puis cliquer **Réessayer l'envoi**. | Hors connexion : bandeau « ⚠ Vous êtes hors ligne », puis « ✖ L'envoi n'a pas abouti… Votre saisie est toujours là » avec le bouton **Réessayer l'envoi** ; on reste sur le formulaire, rien n'est perdu. Réseau remis : « ✔ Connexion rétablie » et « La connexion est revenue : vous pouvez réessayer » ; rien n'est renvoyé tout seul. Après le clic : « ✔ Le client a été créé », un seul client dans la liste. |
 
 Mot de passe des comptes de démonstration : `password`.
 
@@ -180,6 +182,14 @@ Pour voir le détail d'un script : `php tests/nom_du_script.php`.
 | `preferences-http.php` | Page des préférences, interface traduite, notifications selon le rôle, préférences retrouvées depuis un autre navigateur | serveur de test (port 8094) sur une base temporaire |
 
 Les scripts du journal, de l'historique des statuts, de la restauration et des alertes sont décrits dans leurs sections, plus bas.
+
+Un test à part se lance avec Node, car il pilote un vrai navigateur (Chrome sans fenêtre) et coupe son réseau :
+
+```bash
+node tests/perte-connexion.mjs   # 60 contrôles : bandeau, message, saisie gardée, Réessayer, aucun doublon
+```
+
+Il crée sa propre base temporaire et son serveur (port 8092) ; il ne demande aucune bibliothèque à installer. Avec Chromium : `CHROME=chromium node tests/perte-connexion.mjs`.
 
 Aucun script ne modifie la vraie base : ils travaillent en mémoire, sur une copie, ou suppriment ce qu'ils ont créé.
 
@@ -989,3 +999,50 @@ Les 27 scripts du dossier passent sur une copie neuve (14/12/26). Chaque test a 
 été relancé après des erreurs ajoutées exprès dans le code (CSRF retiré, langue non
 vérifiée, compte pris dans le formulaire, langue gardée en session ou en cookie,
 alertes toujours affichées…) : ces erreurs sont toutes détectées.
+
+
+## Perte de connexion (niveau 3-2, étape 4 — terminée)
+
+**Détection.** Un bandeau en haut de chaque page indique « ⚠ Vous êtes hors ligne » dès
+que le navigateur perd le réseau, puis « ✔ Connexion rétablie » quelques secondes quand
+il revient (événements `offline` et `online`). Le texte est annoncé par les lecteurs
+d'écran et existe en français et en anglais.
+
+**Envoi des formulaires.** Les formulaires `POST` sont envoyés en arrière-plan (`fetch`)
+par `public/js/app.js`. Si le serveur répond, tout se passe comme avant (nouvelle page,
+erreurs du formulaire, page 403…). S'il ne répond pas (réseau coupé, serveur injoignable),
+on reste sur la page au lieu de la page d'erreur du navigateur :
+
+- un message « ✖ L'envoi n'a pas abouti… Votre saisie est toujours là » s'affiche au-dessus
+  du formulaire, avec un bouton **Réessayer l'envoi** ;
+- quand le réseau revient, le message ajoute « La connexion est revenue : vous pouvez
+  réessayer ». Rien n'est renvoyé tout seul : l'utilisateur décide ;
+- la saisie est aussi copiée dans l'onglet (`sessionStorage`) : si la page est rechargée,
+  elle est remise dans le formulaire avec un message. La copie est effacée dès que le
+  serveur a reçu le formulaire, et à la fermeture de l'onglet. Les mots de passe et le
+  jeton CSRF ne sont jamais copiés.
+
+Sans JavaScript, les formulaires sont envoyés normalement, comme avant.
+
+Côté serveur (`public/index.php`), une redirection demandée par un envoi en arrière-plan
+(en-tête `X-Background-Submit`) renvoie seulement l'adresse de la page suivante
+(en-tête `X-Redirect-To`) ; le navigateur l'ouvre ensuite normalement. Sinon `fetch`
+suivrait la redirection lui-même et le message « ✔ … » de la page suivante serait perdu.
+
+**Aucun doublon.** Le cas dangereux : le serveur a reçu et enregistré le formulaire, mais
+la réponse s'est perdue. L'utilisateur voit « L'envoi n'a pas abouti » et réessaie. Les
+formulaires de création (client, produit et maintenant **commande**) contiennent un jeton
+à usage unique `form_token` : le serveur note quel élément chaque jeton a créé. Un nouvel
+envoi du même formulaire ne crée rien et renvoie vers l'élément déjà créé, avec le
+message « Ce formulaire avait déjà été envoyé… ». Ce jeton est gardé dans la copie de la
+saisie : même après un rechargement, le serveur reconnaît le premier envoi. Les autres
+formulaires (modification, statut, suppression, profil…) ne créent rien : les refaire
+donne le même résultat ou un refus clair.
+
+**Test :** `node tests/perte-connexion.mjs` (60 contrôles dans Chrome), voir « Tests ».
+Il coupe le réseau, et pour le doublon il laisse la requête arriver au serveur puis coupe
+la réponse (domaine `Fetch` du protocole DevTools). Il vérifie que la base contient un seul
+client et une seule commande après « Réessayer », y compris après un rechargement de la page.
+Les erreurs ajoutées exprès dans le code (pas de jeton pour les commandes, jeton non gardé
+après rechargement, renvoi automatique au retour du réseau, mot de passe copié…) sont
+toutes détectées.
