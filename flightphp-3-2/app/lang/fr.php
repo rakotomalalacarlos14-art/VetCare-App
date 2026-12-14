@@ -63,4 +63,7 @@ return [
     'net.online'  => '✔ Connexion rétablie.',
     'net.send_failed' => '✖ L’envoi n’a pas abouti : le serveur ne répond pas, la connexion au réseau est sans doute coupée. Votre saisie est toujours là. Vérifiez la connexion, puis cliquez de nouveau sur le bouton.',
     'net.draft_restored' => '↺ Votre saisie précédente (envoi non abouti) a été remise dans le formulaire. Vérifiez-la, puis enregistrez.',
+    'net.retry'          => 'Réessayer l’envoi',
+    'net.retrying'       => 'Nouvel essai…',
+    'net.back_online'    => '✔ La connexion est revenue : vous pouvez réessayer.',
 ];

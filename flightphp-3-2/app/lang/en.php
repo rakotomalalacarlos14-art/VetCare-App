@@ -59,4 +59,7 @@ return [
     'net.online'  => '✔ Connection restored.',
     'net.send_failed' => '✖ Sending failed: the server is not answering, the network connection is probably down. What you typed is still here. Check the connection, then click the button again.',
     'net.draft_restored' => '↺ What you typed before (not sent) has been put back in the form. Check it, then save.',
+    'net.retry'          => 'Try sending again',
+    'net.retrying'       => 'Trying again…',
+    'net.back_online'    => '✔ The connection is back: you can try again.',
 ];

@@ -224,6 +224,48 @@ try {
     check(p.error === null, 'réseau rétabli : plus de message d’échec');
     check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Rivo'") === String(Number(before) + 1), 'réseau rétabli : un seul client créé');
 
+    // 4. Bouton pour réessayer
+    const retry = () => evaluate(`(() => { const b = document.querySelector('.send-error button');
+        return b ? { text: b.textContent, disabled: b.disabled, type: b.type } : null; })()`);
+    const hint = () => evaluate(`(() => { const h = document.querySelector('.send-error-hint'); return h && !h.hidden ? h.textContent : null; })()`);
+    await open('/clients/nouveau');
+    await evaluate(`document.getElementById('first_name').value = 'Fara';
+                    document.getElementById('last_name').value = 'Essai';`);
+    await network(false);
+    await click('main form button[type="submit"]');
+    let r = await retry();
+    check(r && r.text === 'Réessayer l’envoi' && !r.disabled && r.type === 'button', 'échec : bouton « Réessayer l’envoi » dans le message');
+    check(await hint() === null, 'hors ligne : pas encore de rappel « connexion revenue »');
+    // Nouvel essai encore sans réseau : on voit l'essai en cours, puis le message revient
+    await evaluate(`window.__etats = [];
+        new MutationObserver(() => { const b = document.querySelector('.send-error button');
+            if (b) window.__etats.push(b.textContent + (b.disabled ? ' (bloqué)' : '')); })
+        .observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true, attributes: true });`);
+    await click('.send-error button');
+    check((await evaluate('window.__etats')).includes('Nouvel essai… (bloqué)'), 'nouvel essai : le bouton affiche « Nouvel essai… » et ne peut pas être recliqué');
+    r = await retry();
+    check(r && r.text === 'Réessayer l’envoi' && !r.disabled, 'nouvel essai sans réseau : le message et le bouton reviennent');
+    check(await evaluate(`document.querySelectorAll('.send-error').length`) === 1, 'nouvel essai sans réseau : un seul message');
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Fara'") === '0', 'nouvel essai sans réseau : rien créé');
+    // Le réseau revient : rappel, mais aucun envoi automatique
+    await network(true);
+    check(await hint() === '✔ La connexion est revenue : vous pouvez réessayer.', 'réseau rétabli : le message rappelle qu’on peut réessayer');
+    await sleep(1000);
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Fara'") === '0' && (await page()).path === '/clients/nouveau',
+        'réseau rétabli : rien n’est renvoyé tout seul');
+    await network(false);
+    check(await hint() === null, 'réseau recoupé : le rappel disparaît');
+    await network(true);
+    await evaluate('window.ancienneFenetre = true');
+    const loaded = waitFor('Page.loadEventFired');
+    await evaluate(`document.querySelector('.send-error button').click()`);
+    await loaded;
+    p = await page();
+    check(await evaluate('window.ancienneFenetre === undefined') && /^\/clients\/\d+$/.test(p.path) && p.flash === '✔ Succès : Le client a été créé.',
+        'clic sur « Réessayer » avec réseau : client créé, fiche affichée');
+    check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Fara'") === '1', 'clic sur « Réessayer » : un seul client');
+    await evaluate('sessionStorage.clear()');
+
     // 3. Saisie conservée après l'échec, même si la page est rechargée
     const field = (id) => evaluate(`document.getElementById(${JSON.stringify(id)}).value`);
     const storage = () => evaluate('JSON.stringify(Object.assign({}, sessionStorage))');

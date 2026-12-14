@@ -48,7 +48,8 @@
         <!-- État du réseau (perte de connexion) : rempli par public/js/app.js, annoncé aux lecteurs d'écran. -->
         <p id="network-status" class="network-status" role="status" aria-live="polite" hidden
            data-offline="<?= e(t('net.offline')) ?>" data-online="<?= e(t('net.online')) ?>"
-           data-send-failed="<?= e(t('net.send_failed')) ?>" data-draft-restored="<?= e(t('net.draft_restored')) ?>"></p>
+           data-send-failed="<?= e(t('net.send_failed')) ?>" data-draft-restored="<?= e(t('net.draft_restored')) ?>"
+           data-retry="<?= e(t('net.retry')) ?>" data-retrying="<?= e(t('net.retrying')) ?>" data-back-online="<?= e(t('net.back_online')) ?>"></p>
         <?php if (!empty($flash)): ?>
             <div class="flash flash-<?= e($flash['type']) ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>" tabindex="-1">
                 <strong><?= e(t($flash['type'] === 'success' ? 'flash.success' : 'flash.error')) ?></strong> <?= e($flash['message']) ?>

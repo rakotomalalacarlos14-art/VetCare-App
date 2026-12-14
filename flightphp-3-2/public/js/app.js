@@ -53,7 +53,7 @@ function resetForm(form) {
  *   intacte, et un message explique quoi faire.
  */
 function sendInBackground(form) {
-    hideSendError(form);
+    // L'ancien message d'échec reste affiché pendant l'essai ; il est remplacé une fois le résultat connu.
     fetch(form.action, {
         method: 'POST',
         body: new URLSearchParams(new FormData(form)),
@@ -61,6 +61,7 @@ function sendInBackground(form) {
         headers: { 'X-Background-Submit': '1' },
     }).then(function (response) {
         forgetDraft(form); // le serveur a reçu le formulaire : plus besoin de la copie
+        hideSendError(form);
         var target = response.headers.get('X-Redirect-To');
         if (target) {
             window.location.assign(target);
@@ -75,6 +76,7 @@ function sendInBackground(form) {
     }).catch(function () {
         resetForm(form);
         saveDraft(form);
+        hideSendError(form);
         showSendError(form);
     });
 }
@@ -160,14 +162,44 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('main form[method="post"]').forEach(restoreDraft);
 });
 
-/** Message d'échec placé juste avant le formulaire (en haut de la page pour celui du menu). */
+/**
+ * Message d'échec placé juste avant le formulaire (en haut de la page pour celui du menu),
+ * avec un bouton « Réessayer l'envoi » qui renvoie le même formulaire.
+ */
 function showSendError(form) {
-    var banner = document.getElementById('network-status');
+    var texts = (document.getElementById('network-status') || { dataset: {} }).dataset;
     var message = document.createElement('div');
     message.className = 'send-error';
     message.setAttribute('role', 'alert');
     message.setAttribute('tabindex', '-1');
-    message.textContent = banner ? banner.dataset.sendFailed : 'L’envoi n’a pas abouti.';
+
+    var text = document.createElement('p');
+    text.textContent = texts.sendFailed || 'L’envoi n’a pas abouti.';
+    var hint = document.createElement('p');
+    hint.className = 'send-error-hint';
+    hint.hidden = true;
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn';
+    retry.textContent = texts.retry || 'Réessayer l’envoi';
+    retry.addEventListener('click', function () {
+        retry.disabled = true;
+        retry.textContent = texts.retrying || 'Nouvel essai…';
+        // Même chemin qu'un clic sur « Enregistrer » : contrôles du navigateur, puis envoi en arrière-plan.
+        if (form.requestSubmit) {
+            form.requestSubmit();
+        } else {
+            sendInBackground(form);
+        }
+        // Champ invalide (envoi bloqué par le navigateur) : le bouton redevient utilisable.
+        if (form.dataset.submitting !== 'true') {
+            retry.disabled = false;
+            retry.textContent = texts.retry || 'Réessayer l’envoi';
+        }
+    });
+    message.appendChild(text);
+    message.appendChild(hint);
+    message.appendChild(retry);
     form._sendError = message;
     var main = document.querySelector('main');
     if (main && main.contains(form)) {
@@ -358,8 +390,18 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    window.addEventListener('offline', function () { show(true); });
-    window.addEventListener('online', function () { show(false); });
+    window.addEventListener('offline', function () {
+        show(true);
+        document.querySelectorAll('.send-error-hint').forEach(function (hint) { hint.hidden = true; });
+    });
+    window.addEventListener('online', function () {
+        show(false);
+        // Un envoi a échoué sur cette page : on le rappelle, sans renvoyer tout seul.
+        document.querySelectorAll('.send-error-hint').forEach(function (hint) {
+            hint.textContent = banner.dataset.backOnline;
+            hint.hidden = false;
+        });
+    });
     if (navigator.onLine === false) {
         show(true); // page ouverte (depuis le cache) alors que le réseau est déjà coupé
     }
