@@ -40,7 +40,7 @@
 | 2 | Alertes du tableau de bord | Terminé | 12/12/26 |
 | 3 | Préférences de l'utilisateur | Terminé | 14/12/26 |
 | 4 | Gestion de la perte de connexion | Terminé | 14/12/26 |
-| 5 | Contrôle qualité final | En cours : reste la relecture du binôme sur téléphone et ordinateur | — |
+| 5 | Contrôle qualité final | Terminé | 14/12/26 |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | — |
 
 La corbeille, la purge réservée à l’administrateur et sa journalisation existent déjà
@@ -227,7 +227,7 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 - [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
 - [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [x] (Optionnel) Tests automatisés sur les parcours critiques
 
@@ -235,7 +235,8 @@ Pour l'éviter, chaque formulaire de création porte un jeton à usage unique : 
 - **secrets** : `php tests/secrets.php` (24 contrôles). Aucun fichier sensible (`.env`, base SQLite, `mails.log`, clés) n'est suivi par Git ni présent dans l'historique ; aucune ligne ajoutée dans l'historique ne contient de mot de passe, de clé ou d'identifiant de messagerie ; les comptes de démonstration ont des adresses `example.com` et des mots de passe hachés ; aucune messagerie réelle n'est configurée ;
 - **droits** : `php tests/droits-routes.php` (259 contrôles). Les 50 routes sont lues directement dans le routeur, puis essayées avec 5 profils : visiteur, compte non vérifié, utilisateur, gestionnaire, administrateur. Les envois `POST` portent un vrai jeton CSRF, pour qu'un refus vienne bien des droits. Une route ajoutée sans droit attendu fait échouer le test ;
 - **base recréée** : `php tests/base-neuve.php` (59 contrôles). `init.php` sur un dossier vide, `integrity_check` et `foreign_key_check` sans erreur, 12 tables et 14 index présents ; les migrations relancées sur une base neuve et sur une base ancienne (sans le journal, l'historique et les préférences) donnent exactement la même structure ; `--reset` remet les données de démonstration ;
-- **téléphone et ordinateur** : `node tests/affichage.mjs` (437 contrôles) ouvre 29 pages dans Chrome, à 375 px et 1280 px, avec chaque rôle : pas de défilement horizontal, aucun élément coupé, menu et boutons visibles, zones tactiles de 44 px sur téléphone. Ce test ne remplace pas la relecture par le binôme : la case reste à cocher par 4124 et 4172 après l'avoir faite. Des captures peuvent être prises avec `CAPTURES=/un/dossier node tests/affichage.mjs` ;
+- **téléphone et ordinateur** : `node tests/affichage.mjs` (437 contrôles) ouvre 29 pages dans Chrome, à 375 px et 1280 px, avec chaque rôle : pas de défilement horizontal, aucun élément coupé, menu et boutons visibles, zones tactiles de 44 px sur téléphone. Ce test ne remplace pas la relecture par le binôme, faite ensuite (voir ci-dessous). Des captures peuvent être prises avec `CAPTURES=/un/dossier node tests/affichage.mjs` ;
+- **relecture par le binôme** (14/12/26, 4172 et 4124) : les parcours principaux refaits sur téléphone et sur ordinateur (inscription et vérification de l'adresse, mot de passe oublié, client puis commande et changement de statut, suppression, corbeille, restauration et journal, tableau de bord et alerte, langue anglaise après reconnexion, réseau coupé puis « Réessayer »). Tout fonctionne. Remarques : sur téléphone, les tableaux larges (lignes de commande, historique, journal) doivent être glissés pour voir les dernières colonnes, et les dates de ces tableaux se coupent sur trois lignes ; en anglais, la page des clients reste en partie en français ;
 - **liste des fonctions non terminées** : section « Contrôle qualité » du `README` ;
 - **tests automatisés** : `bash tests/tout.sh` lance les 32 tests (30 scripts PHP et 2 dans Chrome) sur une base temporaire : 32 réussis, 0 échec. Chaque nouveau test a été vérifié en cassant exprès l'application : toutes les erreurs ajoutées ont été détectées. En chemin, `perf_listes.php` se terminait comme réussi alors qu'il ne trouvait pas de base : corrigé.
 
@@ -303,7 +304,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 12/12/2026 | Environ 3 h | 4124 : prérequis du niveau 3-2 ; copie du niveau 3-1 dans `flightphp-3-2` ; restauration depuis la corbeille (étape 1) ; alertes du tableau de bord (étape 2) ; migrations, tests et README | Préférences (étape 3), perte de connexion (étape 4), contrôle qualité (étape 5), jalon final (étape 6) | aucun |
 | 14/12/2026 | 3 h 30 | 4172 : vérification des étapes 3 et 4 du niveau 3-1 (tests sur copie neuve, compléments du suivi) ; préférences de l'utilisateur (étape 3) : table, page, langues française et anglaise, notifications, tests ; perte de connexion (étape 4) : bandeau, message, saisie gardée, Réessayer, aucun doublon, test dans Chrome ; README du niveau 3-2 | Contrôle qualité (étape 5), jalon final (étape 6) | aucun |
-| 14/12/2026 | 2 h | 4172 : contrôle qualité (étape 5) : tests des secrets, des droits de chaque route, de la base recréée de zéro et de l'affichage sur téléphone et ordinateur ; commande `tests/tout.sh` ; liste des fonctions non terminées et section contrôle qualité du README | Relecture des parcours par le binôme sur téléphone et ordinateur (étape 5), jalon final (étape 6) | aucun |
+| 14/12/2026 | 2 h | 4172 : contrôle qualité (étape 5) : tests des secrets, des droits de chaque route, de la base recréée de zéro et de l'affichage sur téléphone et ordinateur ; commande `tests/tout.sh` ; liste des fonctions non terminées et section contrôle qualité du README | Jalon final (étape 6) | aucun |
 
 ---
 
