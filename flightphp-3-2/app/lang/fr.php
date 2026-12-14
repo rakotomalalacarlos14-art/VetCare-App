@@ -57,4 +57,8 @@ return [
 
     // Connexion
     'auth.logged_in' => 'Vous êtes connecté.',
+
+    // Perte de connexion
+    'net.offline' => '⚠ Vous êtes hors ligne : les pages et les envois ne fonctionneront pas tant que la connexion ne sera pas revenue.',
+    'net.online'  => '✔ Connexion rétablie.',
 ];

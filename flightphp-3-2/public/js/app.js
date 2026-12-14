@@ -187,3 +187,30 @@ document.addEventListener('DOMContentLoaded', function () {
         summary.focus();
     }
 });
+
+// Perte de connexion : bandeau « hors ligne » tant que le navigateur n'a plus de réseau,
+// puis « connexion rétablie » pendant quelques secondes. Les textes viennent de la page
+// (attributs data-offline et data-online), donc dans la langue de l'utilisateur.
+(function () {
+    var banner = document.getElementById('network-status');
+    if (!banner) {
+        return;
+    }
+    var timer = null;
+
+    function show(offline) {
+        clearTimeout(timer);
+        banner.textContent = offline ? banner.dataset.offline : banner.dataset.online;
+        banner.classList.toggle('network-offline', offline);
+        banner.hidden = false;
+        if (!offline) {
+            timer = setTimeout(function () { banner.hidden = true; }, 5000);
+        }
+    }
+
+    window.addEventListener('offline', function () { show(true); });
+    window.addEventListener('online', function () { show(false); });
+    if (navigator.onLine === false) {
+        show(true); // page ouverte (depuis le cache) alors que le réseau est déjà coupé
+    }
+})();

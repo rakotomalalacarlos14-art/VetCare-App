@@ -53,4 +53,8 @@ return [
 
     // Connexion
     'auth.logged_in' => 'You are logged in.',
+
+    // Connection loss
+    'net.offline' => '⚠ You are offline: pages and forms will not work until the connection is back.',
+    'net.online'  => '✔ Connection restored.',
 ];
