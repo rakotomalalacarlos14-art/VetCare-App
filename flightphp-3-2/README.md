@@ -1,10 +1,10 @@
-# VetCare – Niveau 3, partie 1 (flightphp-3-1)
+# VetCare – Niveau 3, partie 2 (flightphp-3-2)
 
-Copie du niveau 2, à laquelle s'ajoutent la sécurité du compte et la traçabilité : mot de passe oublié, vérification de l'adresse e-mail, journal des actions sensibles et historique des statuts des commandes.
+Copie du niveau 3, partie 1 (sécurité du compte et traçabilité : mot de passe oublié, vérification de l'adresse e-mail, journal des actions sensibles, historique des statuts des commandes), à laquelle s'ajoutent le confort et la robustesse : restauration depuis la corbeille, alertes du tableau de bord et préférences de l'utilisateur (langue, notifications).
 
 Technologies : FlightPHP 3 + SQLite.
 
-> Les niveaux 1 et 2 restent disponibles, inchangés, dans les dossiers `flightphp-1/` et `flightphp-2/`.
+> Les niveaux précédents restent disponibles, inchangés, dans les dossiers `flightphp-1/`, `flightphp-2/` et `flightphp-3-1/`.
 
 ## Prérequis
 
@@ -14,7 +14,7 @@ Technologies : FlightPHP 3 + SQLite.
 ## Installation et lancement
 
 ```bash
-cd flightphp-3-1
+cd flightphp-3-2
 composer install                      # installe FlightPHP dans vendor/
 php database/init.php                 # crée la base avec les données de démonstration
 php -S localhost:8000 -t public       # lance le serveur de développement
@@ -40,8 +40,9 @@ Le projet suit le modèle MVC : la **route** (dans `public/index.php`) appelle u
 | ├ `OrderController.php` | Commandes : liste (tri, filtres), détail, création, statuts |
 | ├ `DashboardController.php` | Tableau de bord |
 | ├ `DeletionController.php` | Suppression logique, corbeille, suppression définitive |
-| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté, changement d'adresse e-mail |
-| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel`, `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse) |
+| └ `ProfileController.php` | Profil et mot de passe de l'utilisateur connecté, changement d'adresse e-mail, préférences (langue, notifications) |
+| `app/models/` | Toutes les requêtes SQL, une classe par sujet : `UserModel`, `ClientModel`, `ProductModel`, `OrderModel`, `DashboardModel` (calculs du tableau de bord, heure de Madagascar), `DeletionModel`, `PasswordResetModel` (liens de réinitialisation), `EmailVerificationModel` (liens de vérification d'adresse), `UserPreferenceModel` (langue et notifications de chaque compte) |
+| `app/lang/` | Textes de l'interface, un fichier par langue (`fr.php`, `en.php`), lus par la fonction `t()` (voir « Préférences de l'utilisateur ») |
 | `app/views/` | Pages HTML, un dossier par sujet ; `layout.php` est la mise en page commune (en-tête, menu, messages) |
 | `database/` | `schema.sql` (tables), `seed.sql` (données de démonstration), `init.php` (création de la base), `connection.php` (PDO), `modele.md` (modèle de données) |
 | `database/migrations/` | Mise à jour d'une base existante sans la recréer (statuts des commandes, voir plus bas) |
@@ -112,6 +113,7 @@ Avec ces données, les montants attendus sont ceux indiqués ci-dessous. Les e-m
 | 8 | Nouveau compte | **Profil** (clic sur son nom) › Changer mon mot de passe, d'abord avec un ancien mot de passe faux, puis avec le bon. Se reconnecter. | D'abord « L'ancien mot de passe est incorrect », puis « ✔ Votre mot de passe a été modifié ». La connexion marche avec le nouveau mot de passe. |
 | 9 | Nouveau compte | **Profil** : nouvelle adresse e-mail **sans** remplir « Mot de passe actuel », puis avec le mot de passe. Regarder `storage/mails.log`, ouvrir le lien envoyé à la nouvelle adresse. Se déconnecter et se reconnecter avec la nouvelle adresse. | D'abord « saisissez votre mot de passe actuel ». Ensuite « Changement en attente », deux e-mails : le lien vers la nouvelle adresse et un avertissement à l'ancienne. Après le lien, « ✔ Votre adresse e-mail … est confirmée » ; la connexion marche avec la nouvelle adresse, plus avec l'ancienne. |
 | 10 | Visiteur | **Connexion › Mot de passe oublié ?** : d'abord `inconnu@example.com`, puis `gestionnaire@example.com`. Ouvrir le lien de `storage/mails.log`, choisir un nouveau mot de passe, puis rouvrir le même lien. | Le même message les deux fois (« Si un compte existe… »), mais un seul e-mail, pour le gestionnaire. Puis « ✔ Votre mot de passe a été changé » ; la connexion marche avec le nouveau. Le lien rouvert affiche « Ce lien … a déjà servi ». |
+| 11 | `gestionnaire@example.com` | **Profil › Mes préférences** : choisir **English**, décocher les notifications, Enregistrer. Ouvrir le **Tableau de bord**. Se déconnecter, puis se reconnecter dans **un autre navigateur** (ou une fenêtre privée). | « ✔ Your preferences have been saved. », le menu passe en anglais (Dashboard, Clients, Products, Orders, Log out). Le tableau de bord n'affiche plus les alertes mais « Dashboard alerts are hidden » avec un lien pour les réactiver. Dans l'autre navigateur : « You are logged in. » et tout est encore en anglais. Remettre ensuite Français et les notifications. |
 
 Mot de passe des comptes de démonstration : `password`.
 
@@ -133,6 +135,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 | GET | `/tableau-de-bord` | Tableau de bord : commandes du jour, chiffre d'affaires (commandes validées et livrées) sur une période (`?periode=mois`, `mois-dernier`, `7-jours`, `aujourdhui`, ou `?du=2026-12-01&au=2026-12-15`) avec un graphique d'évolution par jour, mois ou année, commandes en attente (brouillons) | gestionnaire et plus |
 | GET, POST | `/profil` | Mon profil : modification du nom et de l'e-mail (nouvelle adresse : mot de passe actuel exigé, puis confirmation par lien ; le rôle n'est jamais modifiable ici) | connecté |
 | POST | `/profil/mot-de-passe` | Changement du mot de passe (ancien mot de passe obligatoire) | connecté |
+| GET, POST | `/profil/preferences` | Mes préférences : langue (français ou anglais) et, pour le gestionnaire et l'administrateur, notifications (alertes du tableau de bord) ; enregistrées dans la base | connecté |
 | GET | `/clients` | Liste des clients (`?page=2`) | utilisateur et plus |
 | GET | `/clients/@id` | Fiche détail d'un client et de ses animaux | utilisateur et plus |
 | GET, POST | `/clients/nouveau`, `/clients` | Création d'un client | utilisateur et plus |
@@ -146,7 +149,7 @@ Le droit est vérifié côté serveur sur chaque route (`allow()` dans `public/i
 
 ## Tests
 
-16 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-1`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
+27 scripts, sans bibliothèque à installer. Depuis le dossier `flightphp-3-2`, avec la base déjà créée (`php database/init.php`), pour tout lancer d'un coup :
 
 ```bash
 for f in tests/*.php; do php "$f" > /dev/null && echo "OK     $f" || echo "ÉCHEC  $f"; done
@@ -172,6 +175,11 @@ Pour voir le détail d'un script : `php tests/nom_du_script.php`.
 | `mot_de_passe_oublie.php` | Mot de passe oublié : même message pour une adresse inconnue, jeton haché, limite des demandes, jeton expiré ou déjà utilisé refusé, nouveau mot de passe actif | serveur de test (port 8099) sur une base temporaire |
 | `verification_email.php` | Vérification de l'adresse : lien à l'inscription, pages bloquées avant vérification, renvoi limité, changement d'adresse avec mot de passe et confirmation | serveur de test (port 8097) sur une base temporaire |
 | `perf_listes.php` | Temps des listes avec 50 000 clients et 20 000 produits (moins de 200 ms par page) | copie temporaire de la base |
+| `preferences.php` | Table des préférences : valeurs par défaut, une ligne par compte, valeurs refusées, migration relancée deux fois | mémoire et base temporaire |
+| `langues.php` | Fichiers de langue : mêmes clés en français et en anglais, aucun texte vide, fonction `t()` | aucune |
+| `preferences-http.php` | Page des préférences, interface traduite, notifications selon le rôle, préférences retrouvées depuis un autre navigateur | serveur de test (port 8094) sur une base temporaire |
+
+Les scripts du journal, de l'historique des statuts, de la restauration et des alertes sont décrits dans leurs sections, plus bas.
 
 Aucun script ne modifie la vraie base : ils travaillent en mémoire, sur une copie, ou suppriment ce qu'ils ont créé.
 
@@ -922,3 +930,62 @@ démonstration ; ouvrir le tableau de bord avec un gestionnaire ou administrateu
 puis suivre chacun des deux liens. Vérifier les critères affichés et les résultats
 des listes. Modifier ensuite le stock ou livrer la commande pour constater la
 mise à jour des compteurs après rechargement.
+
+
+## Préférences de l'utilisateur (niveau 3-2, étape 3 — terminée)
+
+Chaque compte choisit sa **langue** (français ou anglais) et, pour le gestionnaire et
+l'administrateur, s'il veut voir les **notifications** (alertes de stock bas et de
+commandes en retard sur le tableau de bord). Page : **Profil › Mes préférences**
+(`/profil/preferences`).
+
+**Enregistrées côté serveur.** Les choix sont dans la table `user_preferences`
+(une ligne par compte : `locale`, `notifications`, `updated_at`), pas dans un cookie.
+Ils sont relus dans la base à chaque page : après une déconnexion, on les retrouve
+en se connectant depuis n'importe quel navigateur. Un compte qui n'a rien enregistré
+a les valeurs par défaut : français, notifications activées. Un visiteur non connecté
+voit l'interface en français.
+
+**Notifications.** Décochées, les alertes ne sont ni calculées ni affichées sur le
+tableau de bord ; une phrase l'indique, avec un lien pour les réactiver. Le rôle
+Utilisateur n'a pas accès au tableau de bord : la case ne lui est pas proposée, et
+une valeur envoyée à la main est ignorée par le serveur. Les e-mails de sécurité
+(mot de passe oublié, vérification et changement d'adresse) sont toujours envoyés.
+
+**Textes traduits.** Un fichier par langue dans `app/lang/` (`fr.php`, `en.php`),
+chacun renvoie un tableau `clé => texte`. Dans une vue : `<?= e(t('nav.orders')) ?>`
+affiche « Commandes » ou « Orders ». Une valeur variable s'écrit `:nom` dans le texte :
+`t('form.errors_many', ['count' => 3])`. Une clé absente affiche le texte français.
+La langue est aussi déclarée dans `<html lang="…">` pour les lecteurs d'écran.
+Sont traduits les libellés principaux : menu, en-tête, titres d'onglet, fil d'Ariane,
+messages « Succès / Erreur », résumé des erreurs de formulaire, accueil, message de
+connexion et page des préférences. Le contenu des listes et des formulaires reste
+en français.
+
+Pour ajouter une langue : copier `app/lang/en.php` sous le nouveau code (par exemple
+`es.php`), traduire les textes, l'ajouter dans `UserPreferenceModel::LOCALES` et dans
+la contrainte `CHECK (locale IN (…))` du schéma. `php tests/langues.php` signale
+toute clé oubliée.
+
+**Base existante.** Une base créée avant cette étape n'a pas la table : la créer sans
+perdre de données avec
+
+```bash
+php database/migrate-preferences.php
+```
+
+La migration peut être relancée sans erreur. Une base neuve (`php database/init.php`)
+contient déjà la table.
+
+**Tests :**
+
+```bash
+php tests/preferences.php        # 20 contrôles : table, modèle, migration
+php tests/langues.php            # 95 contrôles : fichiers de langue complets, fonction t()
+php tests/preferences-http.php   # 73 contrôles HTTP : page, traduction, notifications, deux navigateurs
+```
+
+Les 27 scripts du dossier passent sur une copie neuve (14/12/26). Chaque test a aussi
+été relancé après des erreurs ajoutées exprès dans le code (CSRF retiré, langue non
+vérifiée, compte pris dans le formulaire, langue gardée en session ou en cookie,
+alertes toujours affichées…) : ces erreurs sont toutes détectées.
