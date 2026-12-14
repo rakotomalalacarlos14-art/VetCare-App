@@ -60,6 +60,7 @@ function sendInBackground(form) {
         credentials: 'same-origin',
         headers: { 'X-Background-Submit': '1' },
     }).then(function (response) {
+        forgetDraft(form); // le serveur a reçu le formulaire : plus besoin de la copie
         var target = response.headers.get('X-Redirect-To');
         if (target) {
             window.location.assign(target);
@@ -73,9 +74,91 @@ function sendInBackground(form) {
         });
     }).catch(function () {
         resetForm(form);
+        saveDraft(form);
         showSendError(form);
     });
 }
+
+// --- Copie de la saisie après un envoi raté --------------------------------------------
+// Gardée dans sessionStorage : propre à cet onglet, effacée à sa fermeture, jamais envoyée
+// au serveur. Si la page est rechargée, la saisie est remise dans le formulaire.
+// Jamais copiés : les mots de passe et les champs cachés (jetons de sécurité).
+
+function draftKey(form) {
+    return 'vetcare-brouillon:' + location.pathname + '|' + form.getAttribute('action');
+}
+
+function draftFields(form) {
+    return Array.prototype.filter.call(form.elements, function (field) {
+        return field.name && !field.disabled
+            && ['password', 'hidden', 'file', 'submit', 'button', 'reset'].indexOf(field.type) === -1;
+    });
+}
+
+function saveDraft(form) {
+    var fields = draftFields(form).map(function (field) {
+        return { name: field.name, value: field.value, checked: field.checked };
+    });
+    try {
+        sessionStorage.setItem(draftKey(form), JSON.stringify(fields));
+    } catch (error) { /* stockage indisponible (navigation privée stricte) : la page garde la saisie */ }
+}
+
+function forgetDraft(form) {
+    try {
+        sessionStorage.removeItem(draftKey(form));
+    } catch (error) { /* rien à effacer */ }
+}
+
+function restoreDraft(form) {
+    var saved;
+    try {
+        saved = JSON.parse(sessionStorage.getItem(draftKey(form)) || 'null');
+    } catch (error) {
+        return;
+    }
+    if (!Array.isArray(saved) || saved.length === 0) {
+        return;
+    }
+    // Commande : ajouter d'abord les lignes de produits qui manquent (bouton « + Ajouter un produit »).
+    var addLine = form.querySelector('[data-add-order-line]');
+    var lines = saved.reduce(function (max, field) {
+        var match = /^lines\[(\d+)\]/.exec(field.name);
+        return match ? Math.max(max, Number(match[1]) + 1) : max;
+    }, 0);
+    while (addLine && form.querySelectorAll('[data-order-line]').length < Math.min(lines, 100)) {
+        addLine.click();
+    }
+    var used = {};
+    saved.forEach(function (field) {
+        var same = draftFields(form).filter(function (element) { return element.name === field.name; });
+        var element;
+        if (same.length && (same[0].type === 'radio' || same[0].type === 'checkbox') && same.length > 1) {
+            element = same.filter(function (choice) { return choice.value === field.value; })[0];
+        } else {
+            used[field.name] = (used[field.name] || 0) + 1;
+            element = same[used[field.name] - 1];
+        }
+        if (!element) {
+            return;
+        }
+        if (element.type === 'radio' || element.type === 'checkbox') {
+            element.checked = field.checked;
+        } else {
+            element.value = field.value;
+        }
+    });
+    var banner = document.getElementById('network-status');
+    var notice = document.createElement('p');
+    notice.className = 'draft-notice';
+    notice.setAttribute('role', 'status');
+    notice.textContent = banner ? banner.dataset.draftRestored : 'Votre saisie précédente a été remise dans le formulaire.';
+    form.parentNode.insertBefore(notice, form);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('main form[method="post"]').forEach(restoreDraft);
+});
 
 /** Message d'échec placé juste avant le formulaire (en haut de la page pour celui du menu). */
 function showSendError(form) {

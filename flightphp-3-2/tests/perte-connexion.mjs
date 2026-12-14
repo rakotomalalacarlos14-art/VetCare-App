@@ -224,6 +224,71 @@ try {
     check(p.error === null, 'réseau rétabli : plus de message d’échec');
     check(sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Rivo'") === String(Number(before) + 1), 'réseau rétabli : un seul client créé');
 
+    // 3. Saisie conservée après l'échec, même si la page est rechargée
+    const field = (id) => evaluate(`document.getElementById(${JSON.stringify(id)}).value`);
+    const storage = () => evaluate('JSON.stringify(Object.assign({}, sessionStorage))');
+    await open('/clients/nouveau');
+    const oldFormToken = await evaluate(`document.querySelector('main form input[name="form_token"]').value`);
+    await evaluate(`document.getElementById('first_name').value = 'Hanta';
+                    document.getElementById('last_name').value = 'Rabe';
+                    document.getElementById('phone').value = '034 00 000 00';`);
+    await network(false);
+    await click('main form button[type="submit"]');
+    check((await storage()).includes('Hanta'), 'échec : saisie copiée dans l’onglet (sessionStorage)');
+    check(!(await storage()).includes(oldFormToken), 'échec : les champs cachés (jetons) ne sont pas copiés');
+    await network(true);
+    await open('/clients/nouveau');                       // page rechargée
+    check(await field('first_name') === 'Hanta' && await field('last_name') === 'Rabe' && await field('phone') === '034 00 000 00',
+        'page rechargée : la saisie est remise dans le formulaire');
+    check((await evaluate(`document.querySelector('.draft-notice')?.textContent ?? ''`)).startsWith('↺ Votre saisie précédente'),
+        'page rechargée : un message explique que la saisie a été remise');
+    check(await evaluate(`document.querySelector('main form input[name="form_token"]').value`) !== oldFormToken,
+        'page rechargée : les jetons sont ceux de la nouvelle page');
+    await clickAndWait('main form button[type="submit"]');
+    check(/^\/clients\/\d+$/.test((await page()).path) && sql("SELECT COUNT(*) FROM clients WHERE first_name = 'Hanta'") === '1',
+        'saisie remise puis envoyée : le client est créé');
+    check(!(await storage()).includes('Hanta'), 'envoi réussi : la copie est effacée');
+    await open('/clients/nouveau');
+    check(await field('first_name') === '' && await evaluate(`!document.querySelector('.draft-notice')`), 'envoi réussi : le formulaire suivant est vide');
+
+    // Mots de passe jamais copiés
+    await open('/profil');
+    await evaluate(`document.getElementById('name').value = 'Gestionnaire Brouillon';
+                    document.getElementById('current_password_email').value = 'SecretNonCopie1';
+                    document.getElementById('current_password').value = 'SecretNonCopie2';
+                    document.getElementById('new_password').value = 'SecretNonCopie3';
+                    document.getElementById('new_password_confirm').value = 'SecretNonCopie3';`);
+    await network(false);
+    await click('main form[action="/profil"] button[type="submit"]');
+    await click('main form[action="/profil/mot-de-passe"] button[type="submit"]');
+    const saved = await storage();
+    check(saved.includes('Gestionnaire Brouillon') && !saved.includes('SecretNonCopie'), 'échec : le nom est copié, aucun mot de passe');
+    await network(true);
+    await open('/profil');
+    check(await field('name') === 'Gestionnaire Brouillon' && await field('current_password_email') === '' && await field('new_password') === '',
+        'page rechargée : nom remis, champs mot de passe vides');
+    await open('/');   // on quitte le profil sans l'envoyer
+    await evaluate('sessionStorage.clear()');
+
+    // Commande à deux lignes de produits
+    await open('/commandes/nouveau');
+    const options = await evaluate(`[...document.querySelectorAll('#product-0 option')].map((o) => o.value).filter(Boolean)`);
+    await evaluate(`document.getElementById('client_id').selectedIndex = 1;
+                    document.getElementById('product-0').value = ${JSON.stringify(options[0])};
+                    document.getElementById('quantity-0').value = '2';
+                    document.querySelector('[data-add-order-line]').click();
+                    document.getElementById('product-1').value = ${JSON.stringify(options[1])};
+                    document.getElementById('quantity-1').value = '3';`);
+    const client = await evaluate(`document.getElementById('client_id').value`);
+    await network(false);
+    await click('main form button[type="submit"]');
+    await network(true);
+    await open('/commandes/nouveau');
+    check(await evaluate(`document.querySelectorAll('[data-order-line]').length`) === 2, 'commande rechargée : les deux lignes de produits sont recréées');
+    check(await field('client_id') === client && await field('product-0') === options[0] && await field('quantity-0') === '2'
+        && await field('product-1') === options[1] && await field('quantity-1') === '3', 'commande rechargée : client, produits et quantités remis');
+    await evaluate('sessionStorage.clear()');
+
     // Réponses du serveur inchangées : erreurs de formulaire, page 403, déconnexion
     await open('/clients/nouveau');
     await evaluate(`document.querySelectorAll('[required]').forEach((f) => f.removeAttribute('required'));`);
